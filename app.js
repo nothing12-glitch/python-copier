@@ -27,6 +27,24 @@
   }
   global.App = { toast };
 
+  /* ---------- Haptic Feedback (мобільні) ---------- */
+  function haptic(type) {
+    try {
+      if (!navigator.vibrate) return;
+      const patterns = {
+        light: [5],           // легкий тап
+        medium: [10],         // середній
+        heavy: [20],          // важкий
+        selection: [2, 50, 2], // вибір (для перемикачів)
+        success: [10, 50, 10, 50, 10], // успіх
+        error: [50, 100, 50],  // помилка
+        warning: [30, 30, 30, 30] // попередження
+      };
+      navigator.vibrate(patterns[type] || patterns.light);
+    } catch (e) {}
+  }
+  global.App.haptic = haptic;
+
   /* ---------- Розблокування розділів за досвідом (XP) ----------
      Три «підсумкові» розділи ховаються за замком, доки гравець не накопичить
      потрібний досвід (Season.xp). Числа нижче — підказка «що зробити», а не штраф. */
@@ -164,15 +182,19 @@
       if (!el) return;
       e.preventDefault();
       const name = el.dataset.route || el.dataset.goto;
-      if (name) route(name);
+      if (name) {
+        haptic("light");
+        route(name);
+      }
     });
   }
 
   /* ---------- Ріппл ефект ---------- */
   function bindRipple() {
     document.addEventListener("click", (e) => {
-      const btn = e.target.closest(".btn, .chip-btn, .icon-btn, .chip");
+      const btn = e.target.closest(".btn, .chip-btn, .icon-btn, .chip, .rail-btn, .game-card, .tool-card");
       if (!btn) return;
+      haptic("light");
       const r = document.createElement("span");
       r.className = "ripple";
       const rect = btn.getBoundingClientRect();
@@ -222,14 +244,40 @@
         if (!global.Audio2) return;
         global.Audio2.setSfx(!global.Audio2.sfxOn);
         toast(global.Audio2.sfxOn ? t("audio.sfxOn") : t("audio.sfxOff"));
+        haptic("selection");
         sync();
       };
     }
     if (focusBtn && !focusBtn.dataset.shield) {
-      focusBtn.onclick = () => setFocusMode(!document.body.classList.contains("focus-mode"), true);
+      focusBtn.onclick = () => {
+        setFocusMode(!document.body.classList.contains("focus-mode"), true);
+        haptic("selection");
+      };
     }
     document.addEventListener("settingschange", sync);
     sync();
+
+    // Theme toggle in appbar
+    const themeBtn = $("#themeToggle");
+    if (themeBtn && !themeBtn.dataset.shield) {
+      const updateThemeBtn = () => {
+        const isDark = document.body.classList.contains("dark");
+        const ico = themeBtn.querySelector(".material-icons");
+        if (ico) ico.textContent = isDark ? "light_mode" : "dark_mode";
+        themeBtn.setAttribute("aria-pressed", String(isDark));
+      };
+      themeBtn.onclick = () => {
+        haptic("selection");
+        const isDark = document.body.classList.toggle("dark");
+        try {
+          if (global.Settings) global.Settings.set("theme", isDark ? "dark" : "light");
+        } catch (e) {}
+        updateThemeBtn();
+        toast(t(isDark ? "settings.themeDark" : "settings.themeLight"));
+      };
+      updateThemeBtn();
+      document.addEventListener("settingschange", updateThemeBtn);
+    }
   }
 
   /* ---------- Режим фокусу ---------- */
@@ -929,7 +977,216 @@
     try { mirrorNote(); } catch (e) { console.warn("mirrorNote", e); }
     try { githubReturn(); } catch (e) { console.warn("githubReturn", e); }
     document.addEventListener("langchange", () => { try { mirrorNote(); } catch (e) {} });
+
+    // Command Palette (Ctrl+K)
+    try { bindCommandPalette(); } catch (e) { console.warn("bindCommandPalette", e); }
+
     console.info("[app.js] init done");
+  }
+
+  /* ---------- Command Palette (Ctrl+K) ---------- */
+  function bindCommandPalette() {
+    const palette = $("#cmdPalette");
+    const input = $("#cmdInput");
+    const list = $("#cmdList");
+    const backdrop = palette ? palette.querySelector(".cmd-backdrop") : null;
+    if (!palette || !input || !list || !backdrop) return;
+
+    let items = [];
+    let selected = 0;
+
+    function buildIndex() {
+      items = [];
+      const t = (k) => global.I18n && global.I18n.t ? global.I18n.t(k) : k;
+
+      // Sections
+      document.querySelectorAll("#mainnav .rail-btn[data-route]").forEach((b) => {
+        const lab = b.querySelector(".rail-label");
+        const ico = b.querySelector(".material-icons");
+        const name = b.dataset.route;
+        if (!lab) return;
+        items.push({
+          kind: t("search.kindSection"), name: lab.textContent.trim(), icon: ico ? ico.textContent : "arrow_forward",
+          shortcut: "", run: () => { route(name); close(); }
+        });
+      });
+
+      // Modules
+      try {
+        if (global.Modules) global.Modules.all().forEach((p) => items.push({
+          kind: t("search.kindModule"), name: p.name, icon: "storefront",
+          shortcut: "", run: () => { route("modules"); close(); const i = $("#modulesSearch"); if (i) { i.value = p.name; i.dispatchEvent(new Event("input", { bubbles: true })); } }
+        }));
+      } catch (e) {}
+
+      // Tasks
+      try {
+        if (global.Tasks) global.Tasks.list().forEach((x) => items.push({
+          kind: t("search.kindTask"), name: global.I18n ? global.I18n.localize(x.title) : (x.title?.uk || ""), icon: "assignment",
+          shortcut: "", run: () => { route("tasks"); close(); global.Tasks.open(x.id); }
+        }));
+      } catch (e) {}
+
+      // Course lessons
+      try {
+        if (global.Course) global.Course.lessons().forEach((x) => items.push({
+          kind: t("search.kindLesson"), name: global.I18n ? global.I18n.localize(x.title) : (x.title?.uk || ""), icon: "school",
+          shortcut: "", run: () => { route("course"); close(); global.Course.open(x.id); }
+        }));
+      } catch (e) {}
+
+      // Games
+      try {
+        if (global.Games) global.Games.list().forEach((g) => items.push({
+          kind: t("search.kindGame"), name: t(g.name), icon: "sports_esports",
+          shortcut: "", run: () => { route("games"); close(); global.Games.open(g.id); }
+        }));
+      } catch (e) {}
+
+      // Glossary terms
+      try {
+        if (global.Glossary) global.Glossary.terms.forEach((x) => items.push({
+          kind: t("search.kindTerm"), name: x.term, icon: "menu_book",
+          shortcut: "", run: () => { route("glossary"); close(); const i = $("#glossSearch"); if (i) { i.value = x.term; i.dispatchEvent(new Event("input", { bubbles: true })); } }
+        }));
+      } catch (e) {}
+
+      // Settings shortcuts
+      const settingsActions = [
+        { id: "theme", label: t("settings.theme"), icon: "dark_mode", shortcut: "", run: () => { route("settings"); close(); const s = $("#themeSelect"); if (s) s.focus(); } },
+        { id: "language", label: t("settings.language"), icon: "language", shortcut: "", run: () => { route("settings"); close(); const s = $("#langSelect"); if (s) s.focus(); } },
+        { id: "sound", label: t("settings.sound"), icon: "volume_up", shortcut: "", run: () => { route("settings"); close(); const s = $("#sfxToggle"); if (s) s.click(); } },
+        { id: "focus", label: t("settings.focusMode"), icon: "center_focus_strong", shortcut: "", run: () => { setFocusMode(!document.body.classList.contains("focus-mode"), true); close(); } },
+        { id: "glass", label: t("settings.glass"), icon: "blur_on", shortcut: "", run: () => { route("settings"); close(); const s = $("#glassToggle"); if (s) s.click(); } },
+        { id: "reducedMotion", label: t("settings.reducedMotion"), icon: "accessibility", shortcut: "", run: () => { route("settings"); close(); const s = $("#reduceMotion"); if (s) s.click(); } },
+        { id: "navStyle", label: t("settings.navStyle"), icon: "view_sidebar", shortcut: "", run: () => { route("settings"); close(); const s = $("#navStyleSelect"); if (s) s.focus(); } },
+        { id: "clearData", label: t("settings.clearData"), icon: "delete_sweep", shortcut: "", run: () => { route("settings"); close(); const s = $("#clearDataBtn"); if (s) s.click(); } },
+      ];
+      settingsActions.forEach(a => items.push({ ...a, kind: t("settings.title") }));
+
+      // Global actions
+      items.push(
+        { kind: t("cmd.actions"), label: t("cmd.refresh"), icon: "refresh", shortcut: "", run: () => { location.reload(); } },
+        { kind: t("cmd.actions"), label: t("cmd.toggleTheme"), icon: "brightness_4", shortcut: "", run: () => { document.body.classList.toggle("dark"); try { if (global.Settings) global.Settings.set("theme", document.body.classList.contains("dark") ? "dark" : "light"); } catch(e) {} close(); } },
+        { kind: t("cmd.actions"), label: t("cmd.openProfile"), icon: "person", shortcut: "", run: () => { route("profile"); close(); } },
+        { kind: t("cmd.actions"), label: t("cmd.openPython"), icon: "code", shortcut: "", run: () => { route("python"); close(); } },
+        { kind: t("cmd.actions"), label: t("cmd.openGames"), icon: "sports_esports", shortcut: "", run: () => { route("games"); close(); } },
+        { kind: t("cmd.actions"), label: t("cmd.openTasks"), icon: "assignment", shortcut: "", run: () => { route("tasks"); close(); } },
+        { kind: t("cmd.actions"), label: t("cmd.openCourse"), icon: "school", shortcut: "", run: () => { route("course"); close(); } },
+        { kind: t("cmd.actions"), label: t("cmd.openModules"), icon: "storefront", shortcut: "", run: () => { route("modules"); close(); } }
+      );
+    }
+
+    function norm(s) { return String(s).toLowerCase().replace(/['’`]/g, "").replace(/i̇/g, "i"); }
+
+    function filter(query) {
+      const q = norm(query.trim());
+      if (!q) return items;
+      return items.filter((it) => norm(it.name).includes(q) || norm(it.label).includes(q) || norm(it.kind).includes(q));
+    }
+
+    function render(filtered) {
+      list.innerHTML = "";
+      selected = 0;
+      if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "cmd-empty";
+        empty.textContent = global.I18n ? global.I18n.t("cmd.empty") : "Нічого не знайдено";
+        list.appendChild(empty);
+        return;
+      }
+      let lastKind = null;
+      filtered.forEach((it, i) => {
+        if (it.kind !== lastKind) {
+          const group = document.createElement("div");
+          group.className = "cmd-group";
+          group.textContent = it.kind;
+          group.style.cssText = "padding:8px 10px 4px;font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--md-primary)";
+          list.appendChild(group);
+          lastKind = it.kind;
+        }
+        const row = document.createElement("div");
+        row.className = "cmd-item" + (i === selected ? " cmd-sel" : "");
+        row.setAttribute("role", "option");
+        row.dataset.index = i;
+        row.innerHTML = '<span class="material-icons cmd-ico">' + (it.icon || "radio_button_unchecked") + '</span>' +
+          '<span class="cmd-name"></span>' +
+          '<span class="cmd-kind"></span>' +
+          (it.shortcut ? '<kbd class="cmd-shortcut"></kbd>' : "");
+        row.querySelector(".cmd-name").textContent = it.name;
+        row.querySelector(".cmd-kind").textContent = it.label;
+        if (it.shortcut) row.querySelector(".cmd-shortcut").textContent = it.shortcut;
+        row.addEventListener("mousedown", (e) => { e.preventDefault(); });
+        row.addEventListener("click", () => { select(i); });
+        list.appendChild(row);
+      });
+      updateSelection();
+    }
+
+    function updateSelection() {
+      list.querySelectorAll(".cmd-item").forEach((el, i) => {
+        el.classList.toggle("cmd-sel", i === selected);
+        if (i === selected) el.scrollIntoView({ block: "nearest" });
+      });
+    }
+
+    function select(idx) {
+      const filtered = filter(input.value);
+      if (filtered[idx] && filtered[idx].run) {
+        try { filtered[idx].run(); } catch (e) { console.warn("cmd run", e); }
+      }
+      close();
+    }
+
+    function open() {
+      buildIndex();
+      input.value = "";
+      render(items);
+      palette.hidden = false;
+      document.body.classList.add("cmd-open");
+      setTimeout(() => input.focus(), 0);
+    }
+
+    function close() {
+      palette.hidden = true;
+      document.body.classList.remove("cmd-open");
+      input.blur();
+    }
+
+    // Keyboard
+    document.addEventListener("keydown", (e) => {
+      // Open with Ctrl/Cmd+K
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        if (!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
+          e.preventDefault();
+          if (palette.hidden) open(); else close();
+        }
+      }
+      if (palette.hidden) return;
+
+      if (e.key === "Escape") { e.preventDefault(); close(); return; }
+      if (e.key === "ArrowDown") { e.preventDefault(); selected = (selected + 1) % filter(input.value).length; updateSelection(); return; }
+      if (e.key === "ArrowUp") { e.preventDefault(); selected = (selected - 1 + filter(input.value).length) % filter(input.value).length; updateSelection(); return; }
+      if (e.key === "Enter") { e.preventDefault(); select(selected); return; }
+    });
+
+    // Input filtering
+    input.addEventListener("input", () => {
+      selected = 0;
+      render(filter(input.value));
+    });
+
+    // Click outside
+    backdrop.addEventListener("click", close);
+    palette.addEventListener("click", (e) => { if (e.target === palette) close(); });
+
+    // Rebuild on language change
+    document.addEventListener("langchange", () => {
+      if (!palette.hidden) {
+        buildIndex();
+        render(filter(input.value));
+      }
+    });
   }
 
   function syncNavTitles() {

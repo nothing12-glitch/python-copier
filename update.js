@@ -3,10 +3,55 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.09";
+  const VERSION = "26.12.10";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.10": {
+      major: false,
+      uk: [
+        "Command Palette (⌘K / Ctrl+K): миттєвий доступ до розділів, модулів, задач, уроків, ігор, налаштувань та дій",
+        "Haptic Feedback на мобільних: легкі вібрації при тапах по кнопках, навігації, перемикачах",
+        "Theme Toggle в Appbar: швидке перемикання світлої/темної теми однією кнопкою",
+        "Покращено UX пошуку: клавіша '/' фокусує пошук, Enter вибирає результат"
+      ],
+      en: [
+        "Command Palette (⌘K / Ctrl+K): instant access to sections, modules, tasks, lessons, games, settings, and actions",
+        "Haptic Feedback on mobile: subtle vibrations on button taps, navigation, toggles",
+        "Theme Toggle in Appbar: quick light/dark theme switch with one button",
+        "Improved search UX: '/' key focuses search, Enter selects result"
+      ],
+      pl: [
+        "Command Palette (⌘K / Ctrl+K): natychmiastowy dostęp do sekcji, modułów, zadań, lekcji, gier, ustawień i akcji",
+        "Haptic Feedback na mobile: subtelne wibracje przy tapnięciach w przyciski, nawigację, przełączniki",
+        "Theme Toggle w Appbar: szybkie przełączanie jasnego/ciemnego motywu jednym przyciskiem",
+        "Ulepszone UX wyszukiwania: klawisz '/' fokusuje wyszukiwanie, Enter wybiera wynik"
+      ],
+      es: [
+        "Command Palette (⌘K / Ctrl+K): acceso instantáneo a secciones, módulos, tareas, lecciones, juegos, ajustes y acciones",
+        "Haptic Feedback en móvil: vibraciones sutiles al tocar botones, navegación, interruptores",
+        "Theme Toggle en Appbar: cambio rápido de tema claro/oscuro con un botón",
+        "UX de búsqueda mejorado: tecla '/' enfoca búsqueda, Enter selecciona resultado"
+      ],
+      fr: [
+        "Command Palette (⌘K / Ctrl+K) : accès instantané aux sections, modules, tâches, leçons, jeux, réglages et actions",
+        "Haptic Feedback sur mobile : vibrations subtiles sur appuis de boutons, navigation, bascules",
+        "Theme Toggle dans l'Appbar : bascule rapide clair/sombre en un clic",
+        "UX de recherche amélioré : touche '/' focus la recherche, Entrée sélectionne le résultat"
+      ],
+      de: [
+        "Command Palette (⌘K / Strg+K): Sofortzugriff auf Bereiche, Module, Aufgaben, Lektionen, Spiele, Einstellungen und Aktionen",
+        "Haptic Feedback auf Mobile: subtile Vibrationen bei Button-Taps, Navigation, Umschaltern",
+        "Theme Toggle in der Appbar: schnelles Hell/Dunkel-Umschalten mit einem Button",
+        "Verbessertes Such-UX: '/' fokussiert Suche, Enter wählt Ergebnis"
+      ],
+      tr: [
+        "Command Palette (⌘K / Ctrl+K): bölümlere, modüllere, görevlere, derslere, oyarlara, ayarlara ve aksiyonlara anında erişim",
+        "Mobilde Haptic Feedback: butonlara, navigasyona, anahtarlara dokunulduğunda ince titreme",
+        "Appbar'da Theme Toggle: tek bir butonla açık/koyu tema hızlı değiştirme",
+        "Arama UX iyileştirildi: '/' tuşu aramayı odaklar, Enter sonuç seçer"
+      ]
+    },
     "26.12.09": {
       major: false,
       uk: [
