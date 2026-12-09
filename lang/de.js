@@ -414,7 +414,7 @@
     "contest.resultTimeout": "Die Runde endete, weil die Zeit abgelaufen war",
     "mines.flags": "Flaggen",
     "contest.score": "{n} von {max} Punkten",
-    "python.copy": "Code kopieren",
+    "python.copy": "Code kopieren", "python.copyAsImage": "Als Bild kopieren",
     "guess.lower": "Meine Zahl ist niedriger!",
     "nav.modules": "Modulshop",
     "audio.close": "Schließen",

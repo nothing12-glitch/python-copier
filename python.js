@@ -205,7 +205,7 @@
   let py = null;
   let pyState = "idle";
   let out, codeEl, runBtn, statusEl, lineNums, hintList, exSel, acBox, hlEl;
-  let statsText, statsTime, copyBtn, saveBtn, stdinBar, stdinEl;
+  let statsText, statsTime, copyBtn, saveBtn, copyAsImageBtn, stdinBar, stdinEl;
   let lastLoadMs = null, lastExecMs = null;
   let snList, snName;
   // Провенанс редактора: хто останній наповнив textarea. «own» — набрала людина.
@@ -1593,7 +1593,7 @@
     out = $("#out"); codeEl = $("#code"); runBtn = $("#run"); statusEl = $("#pyStatus");
     lineNums = $("#lineNumbers"); hintList = $("#hintList"); exSel = $("#examples");
     statsText = $("#pyStatsText"); statsTime = $("#pyStatsTime");
-    copyBtn = $("#copyCode"); saveBtn = $("#savePy");
+    copyBtn = $("#copyCode"); saveBtn = $("#savePy"); copyAsImageBtn = $("#copyAsImage");
     stdinBar = $("#pyStdinBar"); stdinEl = $("#pyStdin");
     hlEl = $("#highlight");
     if (!codeEl) return;
@@ -1667,6 +1667,13 @@
     runBtn.onclick = run;
     if (copyBtn) copyBtn.onclick = copyCode;
     if (saveBtn) saveBtn.onclick = savePyFile;
+    if (copyAsImageBtn) copyAsImageBtn.onclick = () => {
+      if (global.App && global.App.openCopyAsImage) {
+        global.App.openCopyAsImage(codeEl.value, "python");
+        if (global.Audio2 && global.Audio2.SFX) global.Audio2.SFX.click();
+        if (global.App && global.App.haptic) global.App.haptic("light");
+      }
+    };
     $("#clearCode").onclick = () => { codeEl.value = ""; setOrigin(ORIGIN.OWN, null); updateLineNumbers(); global.Audio2 && global.Audio2.SFX.click(); };
     $("#clearOut").onclick = () => { hideAsk(); out.innerHTML = ""; };
     if (stdinEl) stdinEl.addEventListener("input", syncStdinBar);

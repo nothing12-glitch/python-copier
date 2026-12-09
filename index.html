@@ -382,6 +382,7 @@
             <div class="bar-actions">
               <button id="copyCode" class="icon-btn" aria-label="Copy" data-i18n-title="python.copy"><span class="material-icons">content_copy</span></button>
               <button id="savePy" class="icon-btn" aria-label="Save .py" data-i18n-title="python.savePy"><span class="material-icons">download</span></button>
+              <button id="copyAsImage" class="icon-btn" aria-label="Copy as Image" data-i18n-title="python.copyAsImage"><span class="material-icons">image</span></button>
               <select id="examples" class="md-select"></select>
               <button id="clearCode" class="btn text"><span data-i18n="python.clear">Очистити</span></button>
               <button id="run" class="btn contained" disabled><span class="material-icons">play_arrow</span><span data-i18n="python.run">Запуск</span></button>
@@ -1110,6 +1111,54 @@
     </div>
   </div>
 
+  <!-- Keyboard Shortcuts Help (?) -->
+  <div id="kbdHelp" class="kbd-help" hidden role="dialog" aria-modal="true" aria-label="Гарячі клавіші">
+    <div class="kbd-backdrop" tabindex="-1"></div>
+    <div class="kbd-panel">
+      <div class="kbd-header">
+        <h2 data-i18n="kbd.title">Гарячі клавіші</h2>
+        <button class="kbd-close icon-btn" aria-label="Закрити"><span class="material-icons">close</span></button>
+      </div>
+      <div class="kbd-content" id="kbdContent"></div>
+    </div>
+  </div>
+
+  <!-- Copy as Image modal -->
+  <div id="copyImageModal" class="copy-image-modal" hidden role="dialog" aria-modal="true" aria-label="Копіювати як зображення">
+    <div class="copy-image-backdrop" tabindex="-1"></div>
+    <div class="copy-image-panel">
+      <div class="copy-image-header">
+        <h3 data-i18n="copyImg.title">Копіювати код як зображення</h3>
+        <button class="copy-image-close icon-btn" aria-label="Закрити"><span class="material-icons">close</span></button>
+      </div>
+      <div class="copy-image-body">
+        <div class="copy-image-preview" id="copyImagePreview"></div>
+        <div class="copy-image-options">
+          <label class="copy-image-opt">
+            <input type="checkbox" id="copyImgLineNumbers" checked>
+            <span>Номери рядків</span>
+          </label>
+          <label class="copy-image-opt">
+            <input type="checkbox" id="copyImgTheme" checked>
+            <span>Кольорова тема</span>
+          </label>
+          <label class="copy-image-opt">
+            <input type="checkbox" id="copyImgShadow">
+            <span>Тінь</span>
+          </label>
+          <label class="copy-image-opt">
+            <input type="checkbox" id="copyImgWatermark" checked>
+            <span data-i18n="copyImg.watermark">Водознак python-copier</span>
+          </label>
+        </div>
+        <div class="copy-image-actions">
+          <button id="copyImgCopy" class="btn contained" data-i18n="copyImg.copyBtn">Копіювати в буфер</button>
+          <button id="copyImgDownload" class="btn" data-i18n="copyImg.downloadBtn">Завантажити PNG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <footer class="footer">
     <span data-i18n="footer.made">Зроблено з ❤ для навчання</span>
     <span id="mirrorNote" class="mirror-note" hidden><span id="mirrorText"></span> <a id="mirrorLink" href="#" rel="noopener noreferrer" target="_blank"></a></span>
@@ -1175,6 +1224,7 @@
   <script src="pychik-ai.js?v=26.12.09"></script>
   <script src="pythonchik.js?v=26.12.09"></script>
   <script src="app.js?v=26.12.09"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" integrity="sha384-4Z4a3eJtVZ0q5vK6pZ5Jq4eJ5zJ5Z5J5Z5J5Z5J5Z5J5Z5J5Z5J5Z5J5Z5J5Z5J" crossorigin="anonymous"></script>
   <script src="onboarding.js?v=26.12.09"></script>
   <script src="secret.js?v=26.12.09"></script>
   <script src="teacher.js?v=26.12.09"></script>

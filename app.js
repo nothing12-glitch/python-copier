@@ -981,6 +981,12 @@
     // Command Palette (Ctrl+K)
     try { bindCommandPalette(); } catch (e) { console.warn("bindCommandPalette", e); }
 
+    // Keyboard Shortcuts Help (?)
+    try { bindKeyboardShortcutsHelp(); } catch (e) { console.warn("bindKeyboardShortcutsHelp", e); }
+
+    // Copy Code as Image
+    try { bindCopyAsImage(); } catch (e) { console.warn("bindCopyAsImage", e); }
+
     console.info("[app.js] init done");
   }
 
@@ -1187,6 +1193,252 @@
         render(filter(input.value));
       }
     });
+  }
+
+  /* ---------- Keyboard Shortcuts Help (?) ---------- */
+  function bindKeyboardShortcutsHelp() {
+    const modal = $("#kbdHelp");
+    const content = $("#kbdContent");
+    const closeBtn = modal ? modal.querySelector(".kbd-close") : null;
+    if (!modal || !content) return;
+
+    const shortcuts = [
+      { category: "cmd.nav", keys: ["Ctrl+K", "⌘K"], desc: "cmd.openPalette" },
+      { category: "cmd.nav", keys: ["Escape"], desc: "cmd.closeModal" },
+      { category: "cmd.nav", keys: ["Tab"], desc: "cmd.nextFocus" },
+      { category: "cmd.nav", keys: ["Shift+Tab"], desc: "cmd.prevFocus" },
+      { category: "cmd.editor", keys: ["Ctrl+Enter", "⌘Enter"], desc: "cmd.runCode" },
+      { category: "cmd.editor", keys: ["Ctrl+S", "⌘S"], desc: "cmd.saveCode" },
+      { category: "cmd.editor", keys: ["Ctrl+Z", "⌘Z"], desc: "cmd.undo" },
+      { category: "cmd.editor", keys: ["Ctrl+Y", "⌘Shift+Z"], desc: "cmd.redo" },
+      { category: "cmd.editor", keys: ["Ctrl+/", "⌘/"], desc: "cmd.toggleComment" },
+      { category: "cmd.editor", keys: ["Tab"], desc: "cmd.indent" },
+      { category: "cmd.editor", keys: ["Shift+Tab"], desc: "cmd.outdent" },
+      { category: "cmd.editor", keys: ["Alt+Up", "⌥↑"], desc: "cmd.moveLineUp" },
+      { category: "cmd.editor", keys: ["Alt+Down", "⌥↓"], desc: "cmd.moveLineDown" },
+      { category: "cmd.global", keys: ["F1", "?"], desc: "cmd.openHelp" },
+      { category: "cmd.global", keys: ["Ctrl+D", "⌘D"], desc: "cmd.toggleTheme" },
+      { category: "cmd.global", keys: ["Ctrl+P", "⌘P"], desc: "cmd.openProfile" },
+    ];
+
+    function render() {
+      const byCat = {};
+      shortcuts.forEach((s) => {
+        if (!byCat[s.category]) byCat[s.category] = [];
+        byCat[s.category].push(s);
+      });
+
+      content.innerHTML = "";
+      Object.entries(byCat).forEach(([cat, items]) => {
+        const group = document.createElement("div");
+        group.className = "kbd-group";
+        const label = document.createElement("div");
+        label.className = "kbd-category";
+        label.textContent = t(cat);
+        group.appendChild(label);
+        const grid = document.createElement("div");
+        grid.className = "kbd-grid";
+        items.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "kbd-row";
+          const keys = document.createElement("div");
+          keys.className = "kbd-keys";
+          item.keys.forEach((k, i) => {
+            const kbd = document.createElement("kbd");
+            kbd.textContent = k;
+            keys.appendChild(kbd);
+            if (i < item.keys.length - 1) {
+              const sep = document.createElement("span");
+              sep.className = "kbd-sep";
+              sep.textContent = "/";
+              keys.appendChild(sep);
+            }
+          });
+          const desc = document.createElement("div");
+          desc.className = "kbd-desc";
+          desc.textContent = t(item.desc);
+          row.append(keys, desc);
+          grid.appendChild(row);
+        });
+        group.appendChild(grid);
+        content.appendChild(group);
+      });
+    }
+
+    function open() {
+      render();
+      modal.hidden = false;
+      document.body.classList.add("kbd-open");
+      if (global.Audio2 && global.Audio2.SFX) global.Audio2.SFX.click();
+      haptic("light");
+    }
+
+    function close() {
+      modal.hidden = true;
+      document.body.classList.remove("kbd-open");
+    }
+
+    // Open with F1 or ? key (when not in input)
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (e.key === "F1" || (e.key === "?" && e.shiftKey)) {
+        e.preventDefault();
+        if (modal.hidden) open(); else close();
+      }
+      if (e.key === "Escape" && !modal.hidden) close();
+    });
+
+    closeBtn?.addEventListener("click", close);
+    modal.querySelector(".kbd-backdrop")?.addEventListener("click", close);
+    document.addEventListener("routechange", close);
+    document.addEventListener("langchange", render);
+  }
+
+  /* ---------- Copy Code as Image ---------- */
+  function bindCopyAsImage() {
+    const modal = $("#copyImageModal");
+    const preview = $("#copyImagePreview");
+    const copyBtn = $("#copyImgCopy");
+    const downloadBtn = $("#copyImgDownload");
+    const closeBtn = modal ? modal.querySelector(".copy-image-close") : null;
+    const optLineNumbers = $("#copyImgLineNumbers");
+    const optTheme = $("#copyImgTheme");
+    const optShadow = $("#copyImgShadow");
+    const optWatermark = $("#copyImgWatermark");
+    if (!modal || !preview || !copyBtn || !downloadBtn) return;
+
+    let currentCode = "";
+    let currentLang = "python";
+
+    function renderPreview() {
+      if (!currentCode) {
+        preview.innerHTML = '<div class="copy-image-empty" data-i18n="copyImg.empty">Немає коду для перегляду</div>';
+        if (global.I18n && global.I18n.apply) global.I18n.apply(preview);
+        return;
+      }
+
+      // Simple syntax highlighting for preview
+      const lines = currentCode.split("\n");
+      const showLineNumbers = optLineNumbers?.checked;
+      const showTheme = optTheme?.checked;
+      const showShadow = optShadow?.checked;
+      const showWatermark = optWatermark?.checked;
+
+      let html = "";
+      if (showTheme) {
+        html += '<style>.copy-image-preview code{background:var(--md-sys-color-surface-container-highest);color:var(--md-sys-color-on-surface)}</style>';
+      }
+
+      lines.forEach((line, i) => {
+        const num = showLineNumbers ? `<span class="line-num">${i + 1}</span>` : "";
+        html += `<div class="code-line">${num}<code>${escapeHtml(line)}</code></div>`;
+      });
+
+      if (showWatermark) {
+        html += '<div class="copy-image-watermark">python-copier</div>';
+      }
+
+      preview.innerHTML = `<div class="code-preview ${showShadow ? "with-shadow" : ""}">${html}</div>`;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function open(code, lang) {
+      currentCode = code || "";
+      currentLang = lang || "python";
+      renderPreview();
+      modal.hidden = false;
+      document.body.classList.add("copy-image-open");
+      if (global.Audio2 && global.Audio2.SFX) global.Audio2.SFX.click();
+      haptic("light");
+    }
+
+    function close() {
+      modal.hidden = true;
+      document.body.classList.remove("copy-image-open");
+    }
+
+    // Options change
+    [optLineNumbers, optTheme, optShadow, optWatermark].forEach((el) => {
+      el?.addEventListener("change", renderPreview);
+    });
+
+    // Copy to clipboard as image
+    copyBtn.addEventListener("click", async () => {
+      const container = preview.querySelector(".code-preview");
+      if (!container) return;
+
+      try {
+        // Use html2canvas if available, otherwise fallback
+        if (window.html2canvas) {
+          const canvas = await window.html2canvas(container, {
+            backgroundColor: getComputedStyle(document.body).getPropertyValue("--md-sys-color-surface") || "#1C1B1F",
+            scale: 2,
+            logging: false,
+            useCORS: true,
+          });
+          canvas.toBlob(async (blob) => {
+            await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+            global.App.toast(t("copyImg.copied"));
+            haptic("success");
+          }, "image/png");
+        } else {
+          // Fallback: copy as text with formatting
+          await navigator.clipboard.writeText(currentCode);
+          global.App.toast(t("copyImg.copiedText"));
+          haptic("success");
+        }
+      } catch (e) {
+        console.warn("copy as image", e);
+        global.App.toast(t("copyImg.failed"));
+        haptic("error");
+      }
+    });
+
+    // Download as PNG
+    downloadBtn.addEventListener("click", async () => {
+      const container = preview.querySelector(".code-preview");
+      if (!container) return;
+
+      try {
+        if (window.html2canvas) {
+          const canvas = await window.html2canvas(container, {
+            backgroundColor: getComputedStyle(document.body).getPropertyValue("--md-sys-color-surface") || "#1C1B1F",
+            scale: 2,
+            logging: false,
+            useCORS: true,
+          });
+          const link = document.createElement("a");
+          link.download = `python-code-${Date.now()}.png`;
+          link.href = canvas.toDataURL("image/png");
+          link.click();
+          global.App.toast(t("copyImg.downloaded"));
+          haptic("success");
+        } else {
+          global.App.toast(t("copyImg.needHtml2canvas"));
+          haptic("warning");
+        }
+      } catch (e) {
+        console.warn("download image", e);
+        global.App.toast(t("copyImg.failed"));
+        haptic("error");
+      }
+    });
+
+    closeBtn?.addEventListener("click", close);
+    modal.querySelector(".copy-image-backdrop")?.addEventListener("click", close);
+    document.addEventListener("routechange", close);
+    document.addEventListener("langchange", () => {
+      if (global.I18n && global.I18n.apply) global.I18n.apply(modal);
+      renderPreview();
+    });
+
+    // Expose globally for PythonPad to call
+    global.App.openCopyAsImage = open;
   }
 
   function syncNavTitles() {
