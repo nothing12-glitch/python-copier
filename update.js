@@ -92,7 +92,91 @@
         "more-sheet: z-index 70'ten 1100'e mobilde değiştirildi",
         "Keyboard Shortcuts Help (?): kısayollar modalı (F1 / Shift+?) — kategoriler: navigasyon, editör, genel",
         "Copy Code as Image: kodu görsel olarak kopyala (PNG) — önizleme, seçenekler (satır numaraları, tema, gölge, filigran) ve indirme"
-      ]
+      ],
+      ja: [
+        "Command Palette (⌘K / Ctrl+K): セクション、モジュール、タスク、レッスン、ゲーム、設定、アクションへの即時アクセス",
+        "モバイルでの Haptic Feedback: ボタンタップ、ナビゲーション、トグルでの微細な振動",
+        "AppbarのTheme Toggle: 1ボタンでライト/ダークテーマの素早い切り替え",
+        "検索UXの改善: '/'キーで検索にフォーカス、Enterで結果選択",
+        "モバイルz-index修正: 検索ドロップダウン、トースト、'もっと見る'シートが下部ナビゲーションの上に正しく表示されるように (navrail z-index: 1000)",
+        "search-pop: モバイルでz-indexを60から1100に変更、検索開時のappbar-searchも1100",
+        "snackbar: モバイルでz-index: 1100を追加",
+        "more-sheet: モバイルでz-indexを70から1100に変更",
+        "Keyboard Shortcuts Help (?): ショートカット付きモーダル (F1 / Shift+?) — カテゴリ: ナビゲーション、エディター、グローバル",
+        "Copy Code as Image: コードを画像としてコピー (PNG) — プレビュー、オプション (行番号、テーマ、影、ウォーターマーク) とダウンロード"
+      ],
+      it: [
+        "Command Palette (⌘K / Ctrl+K): accesso istantaneo a sezioni, moduli, task, lezioni, giochi, impostazioni e azioni",
+        "Haptic Feedback su mobile: vibrazioni sottili su tap dei pulsanti, navigazione, interruttori",
+        "Theme Toggle in Appbar: cambio rapido tema chiaro/scuro con un pulsante",
+        "UX di ricerca migliorato: tasto '/' mette a fuoco la ricerca, Invio seleziona risultato",
+        "z-index mobile corretto: dropdown ricerca, toast e sheet 'Altro' ora appaiono correttamente SOPRA la navigazione inferiore (navrail z-index: 1000)",
+        "search-pop: z-index cambiato da 60 a 1100 su mobile, appbar-search con ricerca aperta anche 1100",
+        "snackbar: aggiunto z-index: 1100 su mobile",
+        "more-sheet: z-index cambiato da 70 a 1100 su mobile",
+        "Keyboard Shortcuts Help (?): modal con scorciatoie (F1 / Shift+?) — categorie: navigazione, editor, globali",
+        "Copy Code as Image: copia codice come immagine (PNG) con anteprima, opzioni (numeri riga, tema, ombra, filigrana) e download"
+      ],
+      pt: [
+        "Command Palette (⌘K / Ctrl+K): acesso instantâneo a seções, módulos, tarefas, lições, jogos, configurações e ações",
+        "Haptic Feedback no mobile: vibrações sutis ao tocar botões, navegação, interruptores",
+        "Theme Toggle na Appbar: troca rápida de tema claro/escuro com um botão",
+        "UX de busca melhorado: tecla '/' foca busca, Enter seleciona resultado",
+        "z-index mobile corrigido: dropdown de busca, toasts e sheet 'Mais' agora aparecem corretamente ACIMA da navegação inferior (navrail z-index: 1000)",
+        "search-pop: z-index alterado de 60 para 1100 no mobile, appbar-search com busca aberta também 1100",
+        "snackbar: adicionado z-index: 1100 no mobile",
+        "more-sheet: z-index alterado de 70 para 1100 no mobile",
+        "Keyboard Shortcuts Help (?): modal com atalhos (F1 / Shift+?) — categorias: navegação, editor, globais",
+        "Copy Code as Image: copiar código como imagem (PNG) com preview, opções (números de linha, tema, sombra, marca d'água) e download"
+      ],
+      zh: [
+        "命令面板 (⌘K / Ctrl+K): 即时访问章节、模块、任务、课程、游戏、设置和操作",
+        "移动端触觉反馈: 点击按钮、导航、切换时的轻微振动",
+        "Appbar 主题切换: 一键快速切换亮色/暗色主题",
+        "改进搜索 UX: '/' 键聚焦搜索, 回车选择结果",
+        "修复移动端 z-index: 搜索下拉菜单、toast 提示和「更多」面板现在正确显示在底部导航之上 (navrail z-index: 1000)",
+        "search-pop: 移动端 z-index 从 60 改为 1100, 搜索打开时 appbar-search 也是 1100",
+        "snackbar: 移动端增加 z-index: 1100",
+        "more-sheet: 移动端 z-index 从 70 改为 1100",
+        "键盘快捷键帮助 (?): 带快捷键的模态框 (F1 / Shift+?) — 分类: 导航、编辑器、全局",
+        "代码复制为图片: 将代码复制为图片 (PNG) — 预览、选项 (行号、主题、阴影、水印) 和下载"
+      ],
+      ko: [
+        "명령 팔레트 (⌘K / Ctrl+K): 섹션, 모듈, 작업, 레슨, 게임, 설정, 작업에 즉시 액세스",
+        "모바일 햅틱 피드백: 버튼 탭, 탐색, 토글 시 미세한 진동",
+        "앱바 테마 토글: 한 번의 버튼으로 라이트/다크 테마 빠른 전환",
+        "검색 UX 개선: '/' 키로 검색 포커스, Enter로 결과 선택",
+        "모바일 z-index 수정: 검색 드롭다운, 토스트, '더보기' 시트가 하단 탐색 위에 올바르게 표시됨 (navrail z-index: 1000)",
+        "search-pop: 모바일에서 z-index를 60에서 1100으로 변경, 검색 열 때 appbar-search도 1100",
+        "snackbar: 모바일에 z-index: 1100 추가",
+        "more-sheet: 모바일에서 z-index를 70에서 1100으로 변경",
+        "키보드 단축키 도움말 (?): 단축키가 있는 모달 (F1 / Shift+?) — 카테고리: 탐색, 편집기, 전역",
+        "코드를 이미지로 복사: 코드를 이미지로 복사 (PNG) — 미리보기, 옵션 (줄 번호, 테마, 그림자, 워터마크) 및 다운로드"
+      ],
+      hi: [
+        "कमांड पैलेट (⌘K / Ctrl+K): सेक्शन, मॉड्यूल, टास्क, लेसन, गेम, सेटिंग्स और एक्शन तक त्वरित पहुंच",
+        "मोबाइल पर हैप्टिक फीडबैक: बटन टैप, नेविगेशन, टॉगल पर सूक्ष्म कंपन",
+        "ऐपबार में थीम टॉगल: एक बटन से लाइट/डार्क थीम का त्वरित स्विच",
+        "खोज UX में सुधार: '/' कुंजी खोज को फोकस करती है, एंटर परिणाम चुनता है",
+        "मोबाइल z-index ठीक किया गया: खोज ड्रॉपडाउन, टोस्ट, और 'अधिक' शीट अब नीचे नेविगेशन के ऊपर सही ढंग से दिखाई देते हैं (navrail z-index: 1000)",
+        "search-pop: मोबाइल पर z-index को 60 से 1100 में बदला गया, खोज खुले होने पर appbar-search भी 1100",
+        "snackbar: मोबाइल पर z-index: 1100 जोड़ा गया",
+        "more-sheet: मोबाइल पर z-index को 70 से 1100 में बदला गया",
+        "कीबोर्ड शॉर्टकट मदद (?): शॉर्टकट के साथ मॉडल (F1 / Shift+?) — श्रेणियाँ: नेविगेशन, एडिटर, ग्लोबल",
+        "कोड को इमेज के रूप में कॉपी करें: कोड को इमेज (PNG) के रूप में कॉपी करें — पूर्वावलोकन, विकल्प (लाइन नंबर, थीम, छाया, वॉटरमार्क) और डाउनलोड"
+      ],
+      id: [
+        "Command Palette (⌘K / Ctrl+K): akses instan ke bagian, modul, tugas, pelajaran, game, pengaturan, dan aksi",
+        "Haptic Feedback di mobile: getaran halus saat mengetuk tombol, navigasi, toggle",
+        "Theme Toggle di Appbar: penggantian cepat tema terang/gelap dengan satu tombol",
+        "UX pencarian ditingkatkan: tombol '/' fokuskan pencarian, Enter memilih hasil",
+        "z-index mobile diperbaiki: dropdown pencarian, toasts, dan sheet 'Lainnya' sekarang muncul dengan benar DI ATAS navigasi bawah (navrail z-index: 1000)",
+        "search-pop: z-index diubah dari 60 ke 1100 di mobile, appbar-search saat pencarian dibuka juga 1100",
+        "snackbar: ditambahkan z-index: 1100 di mobile",
+        "more-sheet: z-index diubah dari 70 ke 1100 di mobile",
+        "Keyboard Shortcuts Help (?): modal dengan pintasan (F1 / Shift+?) — kategori: navigasi, editor, global",
+        "Copy Code as Image: salin kode sebagai gambar (PNG) dengan pratinjau, opsi (nomor baris, tema, bayangan, watermark) dan unduh"
+      ],
     },
     "26.11.25": {
       major: true,

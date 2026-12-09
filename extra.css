@@ -3846,3 +3846,283 @@ body[data-style="new"] .glass-on .kbd-panel{border-color:var(--glass-brd);backgr
   .copy-image-actions{flex-direction:column}
   .copy-image-actions .btn{width:100%}
 }
+
+/* ========== Smooth Animations & Transitions ========== */
+
+/* Button base transitions */
+button, .btn, .icon-btn {
+  transition: background-color .15s ease, color .15s ease, box-shadow .15s ease, transform .1s ease, border-color .15s ease;
+}
+
+/* Button active/pressed state */
+button:active, .btn:active, .icon-btn:active {
+  transform: scale(0.98);
+}
+
+/* Focus visible for accessibility */
+button:focus-visible, .btn:focus-visible, .icon-btn:focus-visible,
+a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 2px;
+}
+
+/* Card hover effects */
+.card {
+  transition: box-shadow .2s ease, transform .15s ease, border-color .2s ease;
+}
+.card:hover {
+  box-shadow: var(--md-elev2);
+  transform: translateY(-1px);
+}
+.card:active {
+  transform: translateY(0);
+}
+
+/* Tab button smooth transitions */
+.tab-btn, .rail-btn, .more-sheet-btn {
+  transition: color .15s ease, background-color .15s ease, transform .1s ease;
+}
+.tab-btn:active, .rail-btn:active {
+  transform: scale(0.97);
+}
+
+/* Input field smooth transitions */
+input, select, textarea {
+  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--md-primary);
+  box-shadow: 0 0 0 3px rgba(var(--md-primary-rgb), .18);
+}
+
+/* Search input specific */
+#globalSearch, #cmdInput, #glossSearch, #modulesSearch {
+  transition: width .2s ease, border-color .15s ease, box-shadow .15s ease;
+}
+
+/* Snackbar smooth animation */
+.snackbar.show {
+  animation: snackbarIn .3s cubic-bezier(.2,.7,.3,1) both;
+}
+@keyframes snackbarIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(24px) scale(.95); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+.snackbar:not(.show) {
+  animation: snackbarOut .2s ease both;
+}
+@keyframes snackbarOut {
+  from { opacity: 1; transform: translateX(-50%) translateY(0); }
+  to { opacity: 0; transform: translateX(-50%) translateY(24px); }
+}
+
+/* Modal backdrop fade */
+[class$="-backdrop"], .wn-backdrop, .ht-backdrop, .gs-backdrop,
+.cmd-backdrop, .kbd-backdrop, .copy-image-backdrop {
+  transition: opacity .2s ease;
+  opacity: 1;
+}
+[class$="-backdrop"].hidden, .wn-backdrop.wn-out, .ht-backdrop.ht-out,
+.gs-backdrop.gs-out, .cmd-backdrop[hidden], .kbd-backdrop[hidden],
+.copy-image-backdrop[hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Panel slide/fade animations */
+[class$="-panel"], .wn-card, .ht-card, .gs-card,
+.cmd-panel, .kbd-panel, .copy-image-panel {
+  animation: panelIn .25s cubic-bezier(.2,.7,.3,1) both;
+}
+@keyframes panelIn {
+  from { opacity: 0; transform: scale(.96) translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* More sheet animation */
+.more-sheet {
+  animation: sheetIn .25s cubic-bezier(.2,.7,.3,1) both;
+}
+@keyframes sheetIn {
+  from { opacity: 0; transform: translateY(100%); }
+  to { opacity: 1; transform: none; }
+}
+.sheet-open .more-sheet {
+  animation: sheetOut .2s ease both;
+}
+@keyframes sheetOut {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(100%); }
+}
+
+/* Navrail item hover */
+.rail-btn {
+  transition: background-color .12s ease, color .12s ease, transform .1s ease;
+}
+.rail-btn:hover {
+  background-color: rgba(var(--md-primary-rgb), .08);
+}
+.rail-btn:active {
+  transform: scale(0.96);
+}
+
+/* Settings toggles */
+.settings-toggle, .md-switch, [role="switch"] {
+  transition: background-color .15s ease, border-color .15s ease;
+}
+
+/* List item hover */
+.list-item, .gloss-item, .task-item, .module-item {
+  transition: background-color .1s ease, transform .1s ease;
+}
+.list-item:hover, .gloss-item:hover, .task-item:hover, .module-item:hover {
+  background-color: rgba(var(--md-primary-rgb), .04);
+}
+
+/* Avatar hover */
+#avatarBig, .avatar-preview {
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+#avatarBig:hover, .avatar-preview:hover {
+  transform: scale(1.02);
+  box-shadow: 0 8px 24px -8px rgba(0,0,0,.4);
+}
+
+/* Chip hover */
+.chip, .md-chip {
+  transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+.chip:hover, .md-chip:hover {
+  box-shadow: var(--md-elev1);
+}
+
+/* Progress bar smooth */
+.progress-bar, .mp-bar-fill, #navProgressFill {
+  transition: width .4s ease;
+}
+
+/* Code preview */
+.code-preview, .copy-image-preview pre {
+  transition: opacity .15s ease;
+}
+
+/* Tooltip-like elements */
+.tooltip, [data-tooltip]::after {
+  transition: opacity .15s ease, transform .15s ease;
+}
+
+/* Language selector */
+#langSelect, .md-select {
+  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+
+/* Smooth scroll for anchor links */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Reduced motion respect */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Page load fade in */
+@keyframes pageFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+body.loaded {
+  animation: pageFadeIn .3s ease;
+}
+
+/* Smooth theme transition */
+body {
+  transition: background-color .3s ease, color .3s ease;
+}
+body * {
+  transition: background-color .3s ease, border-color .3s ease, color .3s ease;
+}
+
+/* Loading states */
+.loading, [data-loading] {
+  position: relative;
+  overflow: hidden;
+}
+.loading::after {
+  content: "";
+  position: absolute;
+  top: 0; left: -100%; width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.1), transparent);
+  animation: shimmer 1.5s infinite;
+}
+@keyframes shimmer {
+  100% { left: 100%; }
+}
+
+/* Ripple effect enhancement */
+.ripple {
+  animation: rippleEffect .5s ease-out;
+}
+@keyframes rippleEffect {
+  0% { transform: scale(0); opacity: .3; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
+/* Help section expand/collapse */
+.help-ver-list {
+  transition: max-height .3s ease, opacity .2s ease, padding .2s ease;
+  overflow: hidden;
+}
+.help-ver.open .help-ver-list {
+  max-height: 500px;
+  opacity: 1;
+  padding-top: 8px;
+}
+.help-ver:not(.open) .help-ver-list {
+  max-height: 0;
+  opacity: 0;
+  padding-top: 0;
+}
+
+/* Command palette item hover */
+.cmd-item {
+  transition: background-color .1s ease;
+}
+.cmd-item:hover, .cmd-item.cmd-sel {
+  background-color: rgba(var(--md-primary-rgb), .1);
+}
+
+/* Search results */
+.search-result-item {
+  transition: background-color .1s ease;
+}
+.search-result-item:hover {
+  background-color: rgba(var(--md-primary-rgb), .08);
+}
+
+/* Tree/accordion */
+.tree-node > summary {
+  transition: color .15s ease;
+}
+.tree-node > summary:hover {
+  color: var(--md-primary);
+}
+
+/* Badge animations */
+.badge, .help-tag, .rail-lock {
+  transition: transform .15s ease, opacity .15s ease;
+}
+.badge:not(:empty), .help-tag:not(:empty) {
+  animation: badgePop .3s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes badgePop {
+  0% { transform: scale(0); opacity: 0; }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
