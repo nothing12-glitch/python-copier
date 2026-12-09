@@ -2432,17 +2432,17 @@
   };
 
   const T = {
-    title: { uk: "Що нового", en: "What's new", tr: "Yenilikler" },
-    newUp: { uk: "Нове оновлення!", en: "New update!", tr: "Yeni güncelleme!" },
-    sub:   { uk: "Сайт щойно оновився до версії", en: "The site just updated to", tr: "Site yeni sürüme güncellendi:" },
-    ok:    { uk: "Класно!", en: "Nice!", tr: "Harika!" },
-    ver:   { uk: "Версія", en: "Version", tr: "Sürüm" },
-    show:  { uk: "Показати що нового", en: "Show what's new", tr: "Yenilikleri göster" },
-    allLog: { uk: "Уся історія оновлень", en: "Full update history", tr: "Tüm güncelleme geçmişi" },
-    latest: { uk: "поточна", en: "latest", tr: "güncel" },
-    major: { uk: "МАСШТАБНЕ ОНОВЛЕННЯ!", en: "MAJOR UPDATE!", tr: "BÜYÜK GÜNCELLEME!" },
-    expandAll: { uk: "Розгорнути все", en: "Expand all", tr: "Tümünü aç" },
-    collapseAll: { uk: "Згорнути все", en: "Collapse all", tr: "Tümünü kapat" }
+    title: { uk: "Що нового", en: "What's new", tr: "Yenilikler", de: "Neuigkeiten", pl: "Co nowego", es: "Novedades", fr: "Nouveautés", it: "Novità", pt: "Novidades", nl: "Nieuw", sv: "Nyheter", cs: "Novinky", hu: "Újdonságok", ro: "Noutăți", el: "Νέα", id: "Baru", hi: "नया", zh: "新功能", ja: "新機能", ko: "새로운 기능", ar: "ما الجديد", he: "מה חדש", vi: "Moi", th: "ใหม่" },
+    newUp: { uk: "Нове оновлення!", en: "New update!", tr: "Yeni güncelleme!", de: "Neues Update!", pl: "Nowa aktualizacja!", es: "¡Nueva actualización!", fr: "Nouvelle mise à jour !", it: "Nuovo aggiornamento!", pt: "Nova atualização!", nl: "Nieuwe update!", sv: "Ny uppdatering!", cs: "Nová aktualizace!", hu: "Új frissítés!", ro: "Actualizare nouă!", el: "Νέα ενημέρωση!", id: "Pembaruan baru!", hi: "नया अपडेट!", zh: "新更新！", ja: "新しいアップデート！", ko: "새 업데이트!", ar: "تحديث جديد!", he: "עדכון חדש!", vi: "Cập nhật mới!", th: "อัปเดตใหม่!" },
+    sub:   { uk: "Сайт щойно оновився до версії", en: "The site just updated to", tr: "Site yeni sürüme güncellendi:", de: "Die Seite wurde gerade auf Version", pl: "Strona właśnie zaktualizowała się do wersji", es: "El sitio se acaba de actualizar a la versión", fr: "Le site vient d'être mis à jour vers la version", it: "Il sito è appena aggiornato alla versione", pt: "O site acabou de atualizar para a versão", nl: "De site is zojuist bijgewerkt naar versie", sv: "Webben uppdaterades just till version", cs: "Stránka se právě aktualizovala na verzi", hu: "Az oldal most frissült a verzióra", ro: "Site-ul tocmai s-a actualizat la versiunea", el: "Ο ιστότοπος ενημερώθηκε μόλις στην έκδοση", id: "Situs baru saja diperbarui ke versi", hi: "साइट अभी संस्करण में अपडेट हुई", zh: "网站刚刚更新到版本", ja: "サイトがバージョンに更新されました", ko: "사이트가 버전으로 업데이트되었습니다", ar: "تم تحديث الموقع للتو إلى الإصدار", he: "האתר עודכן זה עתה לגרסה", vi: "Trang web vừa cập nhật lên phiên bản", th: "เว็บไซต์เพิ่งอัปเดตเป็นเวอร์ชัน" },
+    ok:    { uk: "Класно!", en: "Nice!", tr: "Harika!", de: "Super!", pl: "Super!", es: "¡Genial!", fr: "Super !", it: "Ottimo!", pt: "Legal!", nl: "Top!", sv: "Nice!", cs: "Skvělé!", hu: "Szuper!", ro: "Super!", el: "Καλά!", id: "Keren!", hi: "बढ़िया!", zh: "不错！", ja: "いいね！", ko: "좋아요!", ar: "رائع!", he: "נחמד!", vi: "Tuyệt!", th: "เยี่ยม!" },
+    ver:   { uk: "Версія", en: "Version", tr: "Sürüm", de: "Version", pl: "Wersja", es: "Versión", fr: "Version", it: "Versione", pt: "Versão", nl: "Versie", sv: "Version", cs: "Verze", hu: "Verzió", ro: "Versiune", el: "Έκδοση", id: "Versi", hi: "संस्करण", zh: "版本", ja: "バージョン", ko: "버전", ar: "إصدار", he: "גרסה", vi: "Phiên bản", th: "เวอร์ชัน" },
+    show:  { uk: "Показати що нового", en: "Show what's new", tr: "Yenilikleri göster", de: "Neuigkeiten anzeigen", pl: "Pokaż co nowego", es: "Mostrar novedades", fr: "Afficher les nouveautés", it: "Mostra novità", pt: "Mostrar novidades", nl: "Toon wat nieuw is", sv: "Visa nyheter", cs: "Zobrazit novinky", hu: "Megjelenít újdonságok", ro: "Arată noutățile", el: "Εμφάνιση νέων", id: "Tampilkan yang baru", hi: "नया दिखाएं", zh: "显示新功能", ja: "新機能を表示", ko: "새로운 기능 보기", ar: "إظهار الجديد", he: "הצג מה חדש", vi: "Hiển thị tính năng mới", th: "แสดงสิ่งใหม่" },
+    allLog: { uk: "Уся історія оновлень", en: "Full update history", tr: "Tüm güncelleme geçmişi", de: "Komplette Update-Historie", pl: "Pełna historia aktualizacji", es: "Historial completo de actualizaciones", fr: "Historique complet des mises à jour", it: "Storico completo aggiornamenti", pt: "Histórico completo de atualizações", nl: "Volledige updategeschiedenis", sv: "Fullständig uppdateringshistorik", cs: "Plná historie aktualizací", hu: "Teljes frissítési előzmények", ro: "Istoric complet actualizări", el: "Πλήρης ιστορικό ενημερώσεων", id: "Riwayat pembaruan penuh", hi: "पूर्ण अद्यतन इतिहास", zh: "完整更新历史", ja: "完全な更新履歴", ko: "전체 업데이트 기록", ar: "سجل التحديثات الكامل", he: "היסטוריית עדכונים מלאה", vi: "Lịch sử cập nhật đầy đủ", th: "ประวัติการอัปเดตเต็ม" },
+    latest: { uk: "поточна", en: "latest", tr: "güncel", de: "aktuell", pl: "obecna", es: "actual", fr: "actuelle", it: "attuale", pt: "atual", nl: "huidig", sv: "senaste", cs: "aktuální", hu: "jelenlegi", ro: "actuală", el: "τρέχουσα", id: "terkini", hi: "नवीनतम", zh: "最新", ja: "最新", ko: "최신", ar: "الأحدث", he: "נוכחי", vi: "mới nhất", th: "ล่าสุด" },
+    major: { uk: "МАСШТАБНЕ ОНОВЛЕННЯ!", en: "MAJOR UPDATE!", tr: "BÜYÜK GÜNCELLEME!", de: "GROSSES UPDATE!", pl: "DUŻA AKTUALIZACJA!", es: "¡GRAN ACTUALIZACIÓN!", fr: "MISE À JOUR MAJEURE !", it: "AGGIORNAMENTO IMPORTANTE!", pt: "GRANDE ATUALIZAÇÃO!", nl: "GROTE UPDATE!", sv: "STOR UPPDATERING!", cs: "VELKÁ AKTUALIZACE!", hu: "NAGY FRISSÍTÉS!", ro: "ACTUALIZARE MAJORĂ!", el: "ΜΕΓΑΛΗ ΕΝΗΜΕΡΩΣΗ!", id: "PEMBARUAN UTAMA!", hi: "बड़ा अपडेट!", zh: "重大更新！", ja: "大型アップデート！", ko: "대형 업데이트!", ar: "تحديث رئيسي!", he: "עדכון גדול!", vi: "CẬP NHẬT LỚN!", th: "อัปเดตใหญ่!" },
+    expandAll: { uk: "Розгорнути все", en: "Expand all", tr: "Tümünü aç", de: "Alles aufklappen", pl: "Rozwiń wszystko", es: "Expandir todo", fr: "Tout développer", it: "Espandi tutto", pt: "Expandir tudo", nl: "Alles uitklappen", sv: "Expandera allt", cs: "Rozbalit vše", hu: "Összes kibontása", ro: "Extinde tot", el: "Ανάπτυξη όλων", id: "Buka semua", hi: "सभी विस्तारित करें", zh: "展开全部", ja: "すべて展開", ko: "모두 펼치기", ar: "توسيع الكل", he: "הרחב הכל", vi: "Mở rộng tất cả", th: "ขยายทั้งหมด" },
+    collapseAll: { uk: "Згорнути все", en: "Collapse all", tr: "Tümünü kapat", de: "Alles zuklappen", pl: "Zwiń wszystko", es: "Contraer todo", fr: "Tout réduire", it: "Comprimi tutto", pt: "Contrair tudo", nl: "Alles inklappen", sv: "Fäll ihop allt", cs: "Sbalit vše", hu: "Összes becsukása", ro: "Comprimă tot", el: "Σύμπτυξη όλων", id: "Tutup semua", hi: "सभी संक्षिप्त करें", zh: "折叠全部", ja: "すべて折りたたみ", ko: "모두 접기", ar: "طي الكل", he: "כנס הכל", vi: "Thu gọn tất cả", th: "ยุบทั้งหมด" }
   };
   const lang = () => (global.I18n ? global.I18n.lang : "uk");
   const pick = (o) => (global.I18n ? global.I18n.langMap(o) : (o.uk || o.en));
@@ -2608,7 +2608,11 @@
   function linesOf(v) {
     const e = LOG[v];
     if (!e) return [];
-    return global.I18n ? global.I18n.langMap(e) : (e.uk || e.en || []);
+    const currentLang = global.I18n ? global.I18n.lang : "uk";
+    // Try to get translation for current language, fall back to English, then Ukrainian
+    if (e[currentLang]) return e[currentLang];
+    if (e.en) return e.en;
+    return e.uk || [];
   }
 
   let helpOpenAll = false;
