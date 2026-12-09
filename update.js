@@ -17,7 +17,9 @@
         "Виправлено z-index на мобільному: пошуковий випадайка, тости й шторка «Ще» тепер коректно з'являються НАД нижньою навігацією (navrail z-index: 1000)",
         "search-pop: змінено z-index з 60 на 1100 на мобільному, appbar-search при відкритому пошуку теж 1100",
         "snackbar: додано z-index: 1100 на мобільному",
-        "more-sheet: змінено z-index з 70 на 1100 на мобільному"
+        "more-sheet: змінено z-index з 70 на 1100 на мобільному",
+        "Keyboard Shortcuts Help (?): модальне вікно з гарячими клавішами (F1 / Shift+?) — категорії: навігація, редактор, глобальні",
+        "Copy Code as Image: копіювання коду як зображення (PNG) з попереднім переглядом, параметрами (номери рядків, тема, тінь, водознак) та завантаженням"
       ],
       en: [
         "Command Palette (⌘K / Ctrl+K): instant access to sections, modules, tasks, lessons, games, settings, and actions",
@@ -27,7 +29,9 @@
         "Fixed mobile z-index: search dropdown, toasts, and 'More' sheet now correctly appear ABOVE bottom navigation (navrail z-index: 1000)",
         "search-pop: changed z-index from 60 to 1100 on mobile, appbar-search when search open also 1100",
         "snackbar: added z-index: 1100 on mobile",
-        "more-sheet: changed z-index from 70 to 1100 on mobile"
+        "more-sheet: changed z-index from 70 to 1100 on mobile",
+        "Keyboard Shortcuts Help (?): modal with hotkeys (F1 / Shift+?) — categories: navigation, editor, global",
+        "Copy Code as Image: copy code as image (PNG) with preview, options (line numbers, theme, shadow, watermark) and download"
       ],
       pl: [
         "Command Palette (⌘K / Ctrl+K): natychmiastowy dostęp do sekcji, modułów, zadań, lekcji, gier, ustawień i akcji",
@@ -37,7 +41,9 @@
         "Naprawiono z-index na mobile: rozwijane wyszukiwanie, toasty i arkusz «Więcej» teraz poprawnie pojawiają się NAD dolną nawigacją (navrail z-index: 1000)",
         "search-pop: zmieniono z-index z 60 na 1100 na mobile, appbar-search przy otwartym wyszukiwaniu również 1100",
         "snackbar: dodano z-index: 1100 na mobile",
-        "more-sheet: zmieniono z-index z 70 na 1100 na mobile"
+        "more-sheet: zmieniono z-index z 70 na 1100 na mobile",
+        "Keyboard Shortcuts Help (?): modalne z skrótami (F1 / Shift+?) — kategorie: nawigacja, edytor, globalne",
+        "Copy Code as Image: kopiowanie kodu jako obraz (PNG) z podglądem, opcjami (numery linii, motyw, cień, znak wodny) i pobieraniem"
       ],
       es: [
         "Command Palette (⌘K / Ctrl+K): acceso instantáneo a secciones, módulos, tareas, lecciones, juegos, ajustes y acciones",
@@ -47,7 +53,9 @@
         "Corregido z-index en móvil: el desplegable de búsqueda, toasts y la hoja «Más» ahora aparecen correctamente POR ENCIMA de la navegación inferior (navrail z-index: 1000)",
         "search-pop: z-index cambiado de 60 a 1100 en móvil, appbar-search con búsqueda abierta también 1100",
         "snackbar: añadido z-index: 1100 en móvil",
-        "more-sheet: z-index cambiado de 70 a 1100 en móvil"
+        "more-sheet: z-index cambiado de 70 a 1100 en móvil",
+        "Keyboard Shortcuts Help (?): modal con atajos (F1 / Shift+?) — categorías: navegación, editor, globales",
+        "Copy Code as Image: copiar código como imagen (PNG) con vista previa, opciones (números de línea, tema, sombra, marca de agua) y descarga"
       ],
       fr: [
         "Command Palette (⌘K / Ctrl+K) : accès instantané aux sections, modules, tâches, leçons, jeux, réglages et actions",
@@ -57,7 +65,9 @@
         "z-index mobile corrigé : la liste déroulante de recherche, les toasts et le tiroir « Plus » apparaissent maintenant correctement AU-DESSUS de la navigation inférieure (navrail z-index: 1000)",
         "search-pop : z-index passé de 60 à 1100 sur mobile, appbar-search recherche ouverte aussi 1100",
         "snackbar : ajouté z-index: 1100 sur mobile",
-        "more-sheet : z-index passé de 70 à 1100 sur mobile"
+        "more-sheet : z-index passé de 70 à 1100 sur mobile",
+        "Keyboard Shortcuts Help (?) : modal avec raccourcis (F1 / Shift+?) — catégories : navigation, éditeur, global",
+        "Copy Code as Image : copier le code en image (PNG) avec aperçu, options (numéros de ligne, thème, ombre, filigrane) et téléchargement"
       ],
       de: [
         "Command Palette (⌘K / Strg+K): Sofortzugriff auf Bereiche, Module, Aufgaben, Lektionen, Spiele, Einstellungen und Aktionen",
@@ -67,7 +77,9 @@
         "Mobile z-index korrigiert: Such-Dropdown, Toasts und «Mehr»-Sheet erscheinen jetzt korrekt ÜBER der unteren Navigation (navrail z-index: 1000)",
         "search-pop: z-index von 60 auf 1100 auf Mobile geändert, appbar-search bei offener Suche auch 1100",
         "snackbar: z-index: 1100 auf Mobile hinzugefügt",
-        "more-sheet: z-index von 70 auf 1100 auf Mobile geändert"
+        "more-sheet: z-index von 70 auf 1100 auf Mobile geändert",
+        "Keyboard Shortcuts Help (?): Modal mit Tastenkombinationen (F1 / Shift+?) — Kategorien: Navigation, Editor, Global",
+        "Copy Code as Image: Code als Bild kopieren (PNG) mit Vorschau, Optionen (Zeilennummern, Theme, Schatten, Wasserzeichen) und Download"
       ],
       tr: [
         "Command Palette (⌘K / Ctrl+K): bölümlere, modüllere, görevlere, derslere, oyarlara, ayarlara ve aksiyonlara anında erişim",
@@ -77,7 +89,9 @@
         "Mobil z-index düzeltildi: arama açılır menüsü, toasts ve «Daha fazla» sayfası artık alt navigasyonun ÜSTÜNDE doğru görüntüleniyor (navrail z-index: 1000)",
         "search-pop: z-index 60'tan 1100'e mobilde değiştirildi, arama açıkken appbar-search de 1100",
         "snackbar: mobilde z-index: 1100 eklendi",
-        "more-sheet: z-index 70'ten 1100'e mobilde değiştirildi"
+        "more-sheet: z-index 70'ten 1100'e mobilde değiştirildi",
+        "Keyboard Shortcuts Help (?): kısayollar modalı (F1 / Shift+?) — kategoriler: navigasyon, editör, genel",
+        "Copy Code as Image: kodu görsel olarak kopyala (PNG) — önizleme, seçenekler (satır numaraları, tema, gölge, filigran) ve indirme"
       ]
     },
     "26.11.25": {
