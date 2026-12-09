@@ -3,10 +3,55 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.11.25";
+  const VERSION = "26.12.09";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.09": {
+      major: false,
+      uk: [
+        "Виправлено z-index на мобільному: пошуковий випадайка, тости й шторка «Ще» тепер коректно з'являються НАД нижньою навігацією (navrail z-index: 1000)",
+        "search-pop: змінено z-index з 60 на 1100 на мобільному, appbar-search при відкритому пошуку теж 1100",
+        "snackbar: додано z-index: 1100 на мобільному",
+        "more-sheet: змінено z-index з 70 на 1100 на мобільному"
+      ],
+      en: [
+        "Fixed mobile z-index: search dropdown, toasts, and 'More' sheet now correctly appear ABOVE bottom navigation (navrail z-index: 1000)",
+        "search-pop: changed z-index from 60 to 1100 on mobile, appbar-search when search open also 1100",
+        "snackbar: added z-index: 1100 on mobile",
+        "more-sheet: changed z-index from 70 to 1100 on mobile"
+      ],
+      pl: [
+        "Naprawiono z-index na mobile: rozwijane wyszukiwanie, toasty i arkusz «Więcej» teraz poprawnie pojawiają się NAD dolną nawigacją (navrail z-index: 1000)",
+        "search-pop: zmieniono z-index z 60 na 1100 na mobile, appbar-search przy otwartym wyszukiwaniu również 1100",
+        "snackbar: dodano z-index: 1100 na mobile",
+        "more-sheet: zmieniono z-index z 70 na 1100 na mobile"
+      ],
+      es: [
+        "Corregido z-index en móvil: el desplegable de búsqueda, toasts y la hoja «Más» ahora aparecen correctamente POR ENCIMA de la navegación inferior (navrail z-index: 1000)",
+        "search-pop: z-index cambiado de 60 a 1100 en móvil, appbar-search con búsqueda abierta también 1100",
+        "snackbar: añadido z-index: 1100 en móvil",
+        "more-sheet: z-index cambiado de 70 a 1100 en móvil"
+      ],
+      fr: [
+        "z-index mobile corrigé : la liste déroulante de recherche, les toasts et le tiroir « Plus » apparaissent maintenant correctement AU-DESSUS de la navigation inférieure (navrail z-index: 1000)",
+        "search-pop : z-index passé de 60 à 1100 sur mobile, appbar-search recherche ouverte aussi 1100",
+        "snackbar : ajouté z-index: 1100 sur mobile",
+        "more-sheet : z-index passé de 70 à 1100 sur mobile"
+      ],
+      de: [
+        "Mobile z-index korrigiert: Such-Dropdown, Toasts und «Mehr»-Sheet erscheinen jetzt korrekt ÜBER der unteren Navigation (navrail z-index: 1000)",
+        "search-pop: z-index von 60 auf 1100 auf Mobile geändert, appbar-search bei offener Suche auch 1100",
+        "snackbar: z-index: 1100 auf Mobile hinzugefügt",
+        "more-sheet: z-index von 70 auf 1100 auf Mobile geändert"
+      ],
+      tr: [
+        "Mobil z-index düzeltildi: arama açılır menüsü, toasts ve «Daha fazla» sayfası artık alt navigasyonun ÜSTÜNDE doğru görüntüleniyor (navrail z-index: 1000)",
+        "search-pop: z-index 60'tan 1100'e mobilde değiştirildi, arama açıkken appbar-search de 1100",
+        "snackbar: mobilde z-index: 1100 eklendi",
+        "more-sheet: z-index 70'ten 1100'e mobilde değiştirildi"
+      ]
+    },
     "26.11.25": {
       major: true,
       uk: [

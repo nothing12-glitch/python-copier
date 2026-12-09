@@ -280,6 +280,7 @@
        його від 16px до 16px, тому той самий зсув на -50% виштовхував би
        повідомлення за лівий край. Лишаємо лише вертикальне виїжджання. */
     transform: translateY(24px) !important;
+    z-index: 1100 !important; /* над navrail (z-index: 1000) */
   }
   .snackbar.show {
     transform: translateY(0) !important;
