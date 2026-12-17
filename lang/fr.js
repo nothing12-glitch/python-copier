@@ -414,7 +414,7 @@
     "contest.resultTimeout": "Le tour s'est terminé parce que le temps était écoulé",
     "mines.flags": "Drapeaux",
     "contest.score": "{n} sur {max} points",
-    "python.copy": "Copier le code", "python.copyAsImage": "Copier comme image",
+    "python.copy": "Copier le code",
     "guess.lower": "Mon numéro est plus bas !",
     "nav.modules": "Boutique de modules",
     "audio.close": "Fermer",

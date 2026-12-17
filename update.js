@@ -3,370 +3,10 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.09";
+  const VERSION = "26.12.21";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
-    "26.12.09": {
-      major: false,
-      uk: [
-        "Command Palette (⌘K / Ctrl+K): миттєвий доступ до розділів, модулів, задач, уроків, ігор, налаштувань та дій",
-        "Haptic Feedback на мобільних: легкі вібрації при тапах по кнопках, навігації, перемикачах",
-        "Theme Toggle в Appbar: швидке перемикання світлої/темної теми однією кнопкою",
-        "Покращено UX пошуку: клавіша '/' фокусує пошук, Enter вибирає результат",
-        "Виправлено z-index на мобільному: пошуковий випадайка, тости й шторка «Ще» тепер коректно з'являються НАД нижньою навігацією (navrail z-index: 1000)",
-        "search-pop: змінено z-index з 60 на 1100 на мобільному, appbar-search при відкритому пошуку теж 1100",
-        "snackbar: додано z-index: 1100 на мобільному",
-        "more-sheet: змінено z-index з 70 на 1100 на мобільному",
-        "Keyboard Shortcuts Help (?): модальне вікно з гарячими клавішами (F1 / Shift+?) — категорії: навігація, редактор, глобальні",
-        "Copy Code as Image: копіювання коду як зображення (PNG) з попереднім переглядом, параметрами (номери рядків, тема, тінь, водознак) та завантаженням",
-        "Тости на мобільному більше не ховаються за лівий край — усе речення видно цілком",
-        "Кнопки в налаштуваннях на мобільному не обрізають другий рядок підпису — «Увійти через Google», «Скинути налаштування», хмарні кнопки видно повністю",
-        "Email у «Про застосунок» переноситься на свій рядок і не вилазе за край картки",
-        "«Рідке скло» тепер і в «Класичному» стилі: перемикач «Стиль» не дає два різні застосунки — склом вкрите однаково і нове, і класичне оформлення",
-        "На телефоні в класиці нижнє меню стало плаваючою скляною капсулою — пункти котяться вбік, підпис в один рядок",
-        "На комп'ютері бічна панель класики теж стала склом — із відблиском уздовж краю й м'яким сяйвом",
-        "Пайтончик: виправлено перекриття кнопки поверх повноекранних вікон і калькулятора; асистент ховається при скролі вниз і під модальними вікнами; чіпи, вкладки, поля, іконки — 44 px для великого пальця"
-      ],
-      en: [
-        "Command Palette (⌘K / Ctrl+K): instant access to sections, modules, tasks, lessons, games, settings, and actions",
-        "Haptic Feedback on mobile: subtle vibrations on button taps, navigation, toggles",
-        "Theme Toggle in Appbar: quick light/dark theme switch with one button",
-        "Improved search UX: '/' key focuses search, Enter selects result",
-        "Fixed mobile z-index: search dropdown, toasts, and 'More' sheet now correctly appear ABOVE bottom navigation (navrail z-index: 1000)",
-        "search-pop: changed z-index from 60 to 1100 on mobile, appbar-search when search open also 1100",
-        "snackbar: added z-index: 1100 on mobile",
-        "more-sheet: changed z-index from 70 to 1100 on mobile",
-        "Keyboard Shortcuts Help (?): modal with hotkeys (F1 / Shift+?) — categories: navigation, editor, global",
-        "Copy Code as Image: copy code as image (PNG) with preview, options (line numbers, theme, shadow, watermark) and download",
-        "Toasts on the phone no longer hide behind the left edge — the whole sentence is visible, in both the new and the classic style",
-        "Buttons in settings on the phone no longer clip their second label line — «Sign in with Google», «Reset settings» and the cloud buttons are fully visible",
-        "The email in «About the app» now wraps onto its own line and no longer spills past the card edge",
-        "«Liquid Glass» now also covers the «Classic» style: the «Style» switch in settings no longer gives you two different apps — glass is applied the same way to both the new and the classic look",
-        "On the phone, the classic bottom menu became the same floating glass capsule as the new style: the items scroll sideways, and a label stays on one line instead of splitting into two",
-        "On the computer the classic side menu is glass too — with a shine along the edge and a soft glow",
-        "Pythonchik: fixed button overlapping fullscreen windows and calculator; assistant hides on scroll down and under modal windows; chips, tabs, fields, icons — 44 px for thumb"
-      ],
-      pl: [
-        "Command Palette (⌘K / Ctrl+K): natychmiastowy dostęp do sekcji, modułów, zadań, lekcji, gier, ustawień i akcji",
-        "Haptic Feedback na mobile: subtelne wibracje przy tapnięciach w przyciski, nawigację, przełączniki",
-        "Theme Toggle w Appbar: szybkie przełączanie jasnego/ciemnego motywu jednym przyciskiem",
-        "Ulepszone UX wyszukiwania: klawisz '/' fokusuje wyszukiwanie, Enter wybiera wynik",
-        "Naprawiono z-index na mobile: rozwijane wyszukiwanie, toasty i arkusz «Więcej» teraz poprawnie pojawiają się NAD dolną nawigacją (navrail z-index: 1000)",
-        "search-pop: zmieniono z-index z 60 na 1100 na mobile, appbar-search przy otwartym wyszukiwaniu również 1100",
-        "snackbar: dodano z-index: 1100 na mobile",
-        "more-sheet: zmieniono z-index z 70 na 1100 na mobile",
-        "Keyboard Shortcuts Help (?): modalne z skrótami (F1 / Shift+?) — kategorie: nawigacja, edytor, globalne",
-        "Copy Code as Image: kopiowanie kodu jako obraz (PNG) z podglądem, opcjami (numery linii, motyw, cień, znak wodny) i pobieraniem",
-        "Toasty w telefonie nie chowają się już za lewą krawędź — całe zdanie jest widoczne, w nowym i klasycznym stylu",
-        "Przyciski w ustawieniach na telefonie nie przycinają już drugiego wiersza podpisu — «Zaloguj przez Google», «Zresetuj ustawienia» i przyciski chmurowe w pełni widoczne",
-        "E-mail w sekcji «O aplikacji» teraz przenosi się na własny wiersz i nie wystaje poza krawędź karty",
-        "«Płynne szkło» teraz też w stylu «Klasycznym»: przełącznik «Styl» nie daje dwóch różnych aplikacji — szkło nakłada się tak samo na nowy i klasyczny wygląd",
-        "W telefonie w klasycznym stylu dolne menu stało się płynącą szklaną kapsułą — elementy przesuwają się w bok, podpis w jednym wierszu",
-        "Na komputerze boczny panel klasyczny też jest ze szkła — z połyskiem wzdłuż krawędzi i miękkim poświatą",
-        "Pythonchik: naprawiono przykrywanie przyciskiem okien na pełnym ekranie i kalkulatora; asystent chowa się przy przewijaniu w dół i pod oknami modalnymi; chipy, zakładki, pola, ikony — 44 px dla kciuka"
-      ],
-      es: [
-        "Command Palette (⌘K / Ctrl+K): acceso instantáneo a secciones, módulos, tareas, lecciones, juegos, ajustes y acciones",
-        "Haptic Feedback en móvil: vibraciones sutiles al tocar botones, navegación, interruptores",
-        "Theme Toggle en Appbar: cambio rápido de tema claro/oscuro con un botón",
-        "UX de búsqueda mejorado: tecla '/' enfoca búsqueda, Enter selecciona resultado",
-        "Corregido z-index en móvil: el desplegable de búsqueda, toasts y la hoja «Más» ahora aparecen correctamente POR ENCIMA de la navegación inferior (navrail z-index: 1000)",
-        "search-pop: z-index cambiado de 60 a 1100 en móvil, appbar-search con búsqueda abierta también 1100",
-        "snackbar: añadido z-index: 1100 en móvil",
-        "more-sheet: z-index cambiado de 70 a 1100 en móvil",
-        "Keyboard Shortcuts Help (?): modal con atajos (F1 / Shift+?) — categorías: navegación, editor, globales",
-        "Copy Code as Image: copiar código como imagen (PNG) con vista previa, opciones (números de línea, tema, sombra, marca de agua) y descarga",
-        "Los toasts en el móvil ya no se esconden detrás del borde izquierdo — la frase entera se ve completa, en ambos estilos",
-        "Los botones en ajustes en el móvil ya no cortan la segunda línea de la etiqueta — «Iniciar sesión con Google», «Restablecer ajustes» y los botones de nube se ven completos",
-        "El email en «Sobre la aplicación» ahora pasa a su propia línea y no se desborda del borde de la tarjeta",
-        "«Liquid Glass» ahora también cubre el estilo «Clásico»: el interruptor «Estilo» en ajustes ya no da dos apps distintas — el cristal se aplica igual al nuevo y al clásico",
-        "En el móvil, el menú inferior clásico se convirtió en la misma cápsula de cristal flotante que el nuevo estilo: los elementos se desplazan lateralmente, y la etiqueta se queda en una línea",
-        "En el ordenador el menú lateral clásico también es de cristal — con un brillo a lo largo del borde y un suave resplandor",
-        "Pythonchik: corregido solapamiento del botón sobre ventanas a pantalla completa y calculadora; el asistente se oculta al hacer scroll hacia abajo y bajo ventanas modales; chips, pestañas, campos, iconos — 44 px para el pulgar"
-      ],
-      fr: [
-        "Command Palette (⌘K / Ctrl+K) : accès instantané aux sections, modules, tâches, leçons, jeux, réglages et actions",
-        "Haptic Feedback sur mobile : vibrations subtiles sur appuis de boutons, navigation, bascules",
-        "Theme Toggle dans l'Appbar : bascule rapide clair/sombre en un clic",
-        "UX de recherche amélioré : touche '/' focus la recherche, Entrée sélectionne le résultat",
-        "z-index mobile corrigé : la liste déroulante de recherche, les toasts et le tiroir « Plus » apparaissent maintenant correctement AU-DESSUS de la navigation inférieure (navrail z-index: 1000)",
-        "search-pop : z-index passé de 60 à 1100 sur mobile, appbar-search recherche ouverte aussi 1100",
-        "snackbar : ajouté z-index: 1100 sur mobile",
-        "more-sheet : z-index passé de 70 à 1100 sur mobile",
-        "Keyboard Shortcuts Help (?) : modal avec raccourcis (F1 / Shift+?) — catégories : navigation, éditeur, global",
-        "Copy Code as Image : copier le code en image (PNG) avec aperçu, options (numéros de ligne, thème, ombre, filigrane) et téléchargement",
-        "Les toasts sur mobile ne se cachent plus derrière le bord gauche — la phrase entière est visible, dans les deux styles",
-        "Les boutons dans les réglages sur mobile ne coupent plus la deuxième ligne du libellé — « Se connecter avec Google », « Réinitialiser les réglages » et les boutons cloud sont entièrement visibles",
-        "L'email dans « À propos de l'app » passe maintenant à sa propre ligne et ne dépasse plus du bord de la carte",
-        "« Liquid Glass » couvre maintenant aussi le style « Classique » : l'interrupteur « Style » ne donne plus deux apps différentes — le verre s'applique de la même façon au nouveau et au classique",
-        "Sur mobile, le menu bas classique est devenu la même capsule de verre flottante que le nouveau style : les éléments défilent latéralement, et l'étiquette reste sur une ligne",
-        "Sur l'ordinateur le menu latéral classique est aussi en verre — avec un éclat le long du bord et une douce lueur",
-        "Pythonchik : correction du bouton qui chevauchait les fenêtres plein écran et la calculatrice ; l'assistant se masque au scroll vers le bas et sous les modales ; puces, onglets, champs, icônes — 44 px pour le pouce"
-      ],
-      de: [
-        "Command Palette (⌘K / Strg+K): Sofortzugriff auf Bereiche, Module, Aufgaben, Lektionen, Spiele, Einstellungen und Aktionen",
-        "Haptic Feedback auf Mobile: subtile Vibrationen bei Button-Taps, Navigation, Umschaltern",
-        "Theme Toggle in der Appbar: schnelles Hell/Dunkel-Umschalten mit einem Button",
-        "Verbessertes Such-UX: '/' fokussiert Suche, Enter wählt Ergebnis",
-        "Mobile z-index korrigiert: Such-Dropdown, Toasts und «Mehr»-Sheet erscheinen jetzt korrekt ÜBER der unteren Navigation (navrail z-index: 1000)",
-        "search-pop: z-index von 60 auf 1100 auf Mobile geändert, appbar-search bei offener Suche auch 1100",
-        "snackbar: z-index: 1100 auf Mobile hinzugefügt",
-        "more-sheet: z-index von 70 auf 1100 auf Mobile geändert",
-        "Keyboard Shortcuts Help (?): Modal mit Tastenkombinationen (F1 / Shift+?) — Kategorien: Navigation, Editor, Global",
-        "Copy Code as Image: Code als Bild kopieren (PNG) mit Vorschau, Optionen (Zeilennummern, Theme, Schatten, Wasserzeichen) und Download",
-        "Toasts auf dem Handy verstecken sich nicht mehr hinter dem linken Rand — der ganze Satz ist sichtbar, in beiden Styles",
-        "Buttons in den Einstellungen auf dem Handy schneiden die zweite Beschriftungszeile nicht mehr ab — «Mit Google anmelden», «Einstellungen zurücksetzen» und die Cloud-Buttons sind vollständig sichtbar",
-        "Die E-Mail in «Über die App» bricht jetzt in ihre eigene Zeile um und ragt nicht mehr über den Kartenrand hinaus",
-        "«Liquid Glass» deckt jetzt auch den «Klassischen» Stil ab: der «Stil»-Schalter in den Einstellungen liefert nicht mehr zwei verschiedene Apps — Glas wird gleich auf beide Looks angewendet",
-        "Auf dem Handy wurde das klassische untere Menü zur gleichen schwebenden Glaskapsel wie der neue Stil: Einträge scrollen seitwärts, das Label bleibt in einer Zeile",
-        "Am Computer ist das klassische Seitenmenü auch Glas — mit einem Glanz entlang der Kante und einem weichen Schimmer",
-        "Pythonchik: Button-Überlagerung über Vollbildfenster und Rechner behoben; Assistent blendet beim Scrollen nach unten und unter Modalen aus; Chips, Tabs, Felder, Icons — 44 px für den Daumen"
-      ],
-      tr: [
-        "Command Palette (⌘K / Ctrl+K): bölümlere, modüllere, görevlere, derslere, oyarlara, ayarlara ve aksiyonlara anında erişim",
-        "Mobilde Haptic Feedback: butonlara, navigasyona, anahtarlara dokunulduğunda ince titreme",
-        "Appbar'da Theme Toggle: tek bir butonla açık/koyu tema hızlı değiştirme",
-        "Arama UX iyileştirildi: '/' tuşu aramayı odaklar, Enter sonuç seçer",
-        "Mobil z-index düzeltildi: arama açılır menüsü, toasts ve «Daha fazla» sayfası artık alt navigasyonun ÜSTÜNDE doğru görüntüleniyor (navrail z-index: 1000)",
-        "search-pop: z-index 60'tan 1100'e mobilde değiştirildi, arama açıkken appbar-search de 1100",
-        "snackbar: mobilde z-index: 1100 eklendi",
-        "more-sheet: z-index 70'ten 1100'e mobilde değiştirildi",
-        "Keyboard Shortcuts Help (?): kısayollar modalı (F1 / Shift+?) — kategoriler: navigasyon, editör, genel",
-        "Copy Code as Image: kodu görsel olarak kopyala (PNG) — önizleme, seçenekler (satır numaraları, tema, gölge, filigran) ve indirme",
-        "Telefondaki bildirimler artık sol kenarın arkasına gizlenmiyor — cümlenin tamamı hem yeni hem klasik tarzda görünüyor",
-        "Ayarlardaki düğmeler telefonda etiketin ikinci satırını artık kesmiyor — «Google ile giriş», «Ayarları sıfırla» ve bulut düğmeleri tam görünüyor",
-        "«Uygulama hakkında» bölümündeki e-posta artık kendi satırına kayıyor ve kartın kenarından taşmıyor",
-        "«Liquid Glass» artık «Klasik» tarzı da kapsıyor: ayarlardaki «Tarz» anahtarı artık iki farklı uygulama üretmiyor — cam hem yeni hem klasik görünüme aynı şekilde uygulanıyor",
-        "Telefonda klasik alt menü, yeni tarzla aynı yüzen cam kapsül oldu: öğeler yana kayar, etiket ikiye bölünmeden tek satırda kalır",
-        "Bilgisayarda klasik yan menü de cam oldu — kenarda parlama ve altında yumuşak ışıkla",
-        "Pythonchik: tam ekran pencereler ve hesap makinesi üzerindeki buton örtüşmesi düzeltildi; asistan aşağı kaydırınca ve modal pencereler altında gizleniyor; çipler, sekmeler, alanlar, ikonlar — 44 px başparmak için"
-      ],
-      ja: [
-        "Command Palette (⌘K / Ctrl+K): セクション、モジュール、タスク、レッスン、ゲーム、設定、アクションへの即時アクセス",
-        "モバイルでの Haptic Feedback: ボタンタップ、ナビゲーション、トグルでの微細な振動",
-        "AppbarのTheme Toggle: 1ボタンでライト/ダークテーマの素早い切り替え",
-        "検索UXの改善: '/'キーで検索にフォーカス、Enterで結果選択",
-        "モバイルz-index修正: 検索ドロップダウン、トースト、'もっと見る'シートが下部ナビゲーションの上に正しく表示されるように (navrail z-index: 1000)",
-        "search-pop: モバイルでz-indexを60から1100に変更、検索開時のappbar-searchも1100",
-        "snackbar: モバイルでz-index: 1100を追加",
-        "more-sheet: モバイルでz-indexを70から1100に変更",
-        "Keyboard Shortcuts Help (?): ショートカット付きモーダル (F1 / Shift+?) — カテゴリ: ナビゲーション、エディター、グローバル",
-        "Copy Code as Image: コードを画像としてコピー (PNG) — プレビュー、オプション (行番号、テーマ、影、ウォーターマーク) とダウンロード",
-        "モバイルでトーストが左端の裏に隠れなくなりました — 文章全体が両スタイルで見えます",
-        "モバイルの設定画面でボタンが2行目のラベルを切り取らなくなりました — 「Googleでログイン」「設定をリセット」とクラウドボタンが完全に表示されます",
-        "「アプリについて」のメールアドレスが自分の行に折り返され、カードの端からはみ出しません",
-        "「Liquid Glass」が「クラシック」スタイルにも適用されるようになりました: 設定の「スタイル」スイッチが2つの異なるアプリを作らなくなり、ガラス効果が新旧両方に同じように適用されます",
-        "モバイルでクラシックの下部メニューが新スタイルと同じ浮遊ガラスカプセルに — アイテムが横スクロールし、ラベルが1行に収まります",
-        "デスクトップではクラシックのサイドメニューもガラスに — エッジに沿った輝きと柔らかな光彩",
-        "Pythonchik: 全画面ウィンドウと計算機の上にボタンが重なる問題を修正; 下スクロール時とモーダル下でアシスタントが隠れる; チップ、タブ、フィールド、アイコン — 親指用に 44 px"
-      ],
-      it: [
-        "Command Palette (⌘K / Ctrl+K): accesso istantaneo a sezioni, moduli, task, lezioni, giochi, impostazioni e azioni",
-        "Haptic Feedback su mobile: vibrazioni sottili su tap dei pulsanti, navigazione, interruttori",
-        "Theme Toggle in Appbar: cambio rapido tema chiaro/scuro con un pulsante",
-        "UX di ricerca migliorato: tasto '/' mette a fuoco la ricerca, Invio seleziona risultato",
-        "z-index mobile corretto: dropdown ricerca, toast e sheet 'Altro' ora appaiono correttamente SOPRA la navigazione inferiore (navrail z-index: 1000)",
-        "search-pop: z-index cambiato da 60 a 1100 su mobile, appbar-search con ricerca aperta anche 1100",
-        "snackbar: aggiunto z-index: 1100 su mobile",
-        "more-sheet: z-index cambiato da 70 a 1100 su mobile",
-        "Keyboard Shortcuts Help (?): modal con scorciatoie (F1 / Shift+?) — categorie: navigazione, editor, globali",
-        "Copy Code as Image: copia codice come immagine (PNG) con anteprima, opzioni (numeri riga, tema, ombra, filigrana) e download",
-        "I toast sul mobile non si nascondono più dietro il bordo sinistro — la frase intera è visibile, in entrambi gli stili",
-        "I bottoni nelle impostazioni sul mobile non tagliano più la seconda riga dell'etichetta — «Accedi con Google», «Ripristina impostazioni» e i bottoni cloud sono completamente visibili",
-        "L'email in «Informazioni sull'app» ora va a capo sulla sua riga e non esce dal bordo della card",
-        "«Liquid Glass» ora copre anche lo stile «Classico»: l'interruttore «Stile» nelle impostazioni non dà più due app diverse — il vetro si applica allo stesso modo sia al nuovo che al classico",
-        "Sul mobile il menu inferiore classico è diventato la stessa capsula di vetro fluttuante del nuovo stile: le voci scorrono lateralmente, e l'etichetta sta su una riga",
-        "Sul computer il menu laterale classico è vetro anche lui — con un riflesso lungo il bordo e un bagliore morbido",
-        "Pythonchik: corretta sovrapposizione del pulsante su finestre a schermo intero e calcolatrice; l'assistente si nasconde scrollando in basso e sotto le finestre modali; chip, tab, campi, icone — 44 px per il pollice"
-      ],
-      pt: [
-        "Command Palette (⌘K / Ctrl+K): acesso instantâneo a seções, módulos, tarefas, lições, jogos, configurações e ações",
-        "Haptic Feedback no mobile: vibrações sutis ao tocar botões, navegação, interruptores",
-        "Theme Toggle na Appbar: troca rápida de tema claro/escuro com um botão",
-        "UX de busca melhorado: tecla '/' foca busca, Enter seleciona resultado",
-        "z-index mobile corrigido: dropdown de busca, toasts e sheet 'Mais' agora aparecem corretamente ACIMA da navegação inferior (navrail z-index: 1000)",
-        "search-pop: z-index alterado de 60 para 1100 no mobile, appbar-search com busca aberta também 1100",
-        "snackbar: adicionado z-index: 1100 no mobile",
-        "more-sheet: z-index alterado de 70 para 1100 no mobile",
-        "Keyboard Shortcuts Help (?): modal com atalhos (F1 / Shift+?) — categorias: navegação, editor, globais",
-        "Copy Code as Image: copiar código como imagem (PNG) com preview, opções (números de linha, tema, sombra, marca d'água) e download",
-        "Toasts no mobile não se escondem mais atrás da borda esquerda — a frase inteira é visível, em ambos os estilos",
-        "Botões nas configurações no mobile não cortam mais a segunda linha do rótulo — «Entrar com Google», «Redefinir configurações» e botões da nuvem totalmente visíveis",
-        "O email em «Sobre o app» agora quebra na sua própria linha e não transborda da borda do card",
-        "«Liquid Glass» agora também cobre o estilo «Clássico»: a chave «Estilo» nas configurações não dá mais dois apps diferentes — o vidro é aplicado igual ao novo e ao clássico",
-        "No mobile o menu inferior clássico virou a mesma cápsula de vidro flutuante do novo estilo: itens rolam lateralmente, rótulo em uma linha",
-        "No computador o menu lateral clássico também é vidro — com brilho ao longo da borda e brilho suave",
-        "Pythonchik: corrigido botão sobrepondo janelas fullscreen e calculadora; assistente esconde ao rolar para baixo e sob modais; chips, abas, campos, ícones — 44 px para o polegar"
-      ],
-      zh: [
-        "命令面板 (⌘K / Ctrl+K): 即时访问章节、模块、任务、课程、游戏、设置和操作",
-        "移动端触觉反馈: 点击按钮、导航、切换时的轻微振动",
-        "Appbar 主题切换: 一键快速切换亮色/暗色主题",
-        "改进搜索 UX: '/' 键聚焦搜索, 回车选择结果",
-        "修复移动端 z-index: 搜索下拉菜单、toast 提示和「更多」面板现在正确显示在底部导航之上 (navrail z-index: 1000)",
-        "search-pop: 移动端 z-index 从 60 改为 1100, 搜索打开时 appbar-search 也是 1100",
-        "snackbar: 移动端增加 z-index: 1100",
-        "more-sheet: 移动端 z-index 从 70 改为 1100",
-        "键盘快捷键帮助 (?): 带快捷键的模态框 (F1 / Shift+?) — 分类: 导航、编辑器、全局",
-        "代码复制为图片: 将代码复制为图片 (PNG) — 预览、选项 (行号、主题、阴影、水印) 和下载",
-        "移动端 Toast 不再隐藏在左侧边缘后 — 完整句子在新旧两种风格下均可见",
-        "移动端设置中的按钮不再截断第二行标签 — 「使用 Google 登录」、「重置设置」和云按钮完整可见",
-        "「关于应用」中的邮件地址现在自动换行到新行，不再溢出卡片边缘",
-        "「液态玻璃」现也覆盖「经典」风格：设置中的「风格」开关不再产生两个不同的应用 — 玻璃效果同等应用于新旧两种外观",
-        "手机上经典底部菜单变成了与新风格相同的悬浮玻璃胶囊：项目横向滚动，标签保持在单行",
-        "电脑上经典侧边菜单也是玻璃 — 带边缘高光和柔和光晕",
-        "Pythonchik: 修复按钮遮挡全屏窗口和计算器；助手在向下滚动和模态窗口下隐藏；芯片、标签页、字段、图标 — 44 px 适配大拇指"
-      ],
-      ko: [
-        "명령 팔레트 (⌘K / Ctrl+K): 섹션, 모듈, 작업, 레슨, 게임, 설정, 작업에 즉시 액세스",
-        "모바일 햅틱 피드백: 버튼 탭, 탐색, 토글 시 미세한 진동",
-        "앱바 테마 토글: 한 번의 버튼으로 라이트/다크 테마 빠른 전환",
-        "검색 UX 개선: '/' 키로 검색 포커스, Enter로 결과 선택",
-        "모바일 z-index 수정: 검색 드롭다운, 토스트, '더보기' 시트가 하단 탐색 위에 올바르게 표시됨 (navrail z-index: 1000)",
-        "search-pop: 모바일에서 z-index를 60에서 1100으로 변경, 검색 열 때 appbar-search도 1100",
-        "snackbar: 모바일에 z-index: 1100 추가",
-        "more-sheet: 모바일에서 z-index를 70에서 1100으로 변경",
-        "키보드 단축키 도움말 (?): 단축키가 있는 모달 (F1 / Shift+?) — 카테고리: 탐색, 편집기, 전역",
-        "코드를 이미지로 복사: 코드를 이미지로 복사 (PNG) — 미리보기, 옵션 (줄 번호, 테마, 그림자, 워터마크) 및 다운로드",
-        "휴대폰에서 토스트가 왼쪽 가장자리 뒤에 숨지 않음 — 전체 문장이 두 스타일 모두에서 보임",
-        "휴대폰 설정에서 버튼이 두 번째 레이블 줄을 자르지 않음 — 「Google로 로그인」, 「설정 재설정」, 클라우드 버튼이 완전히 보임",
-        "「앱 정보」의 이메일이 이제 별도 줄로 줄바꿈되어 카드 가장자리를 넘어가지 않음",
-        "「리퀴드 글래스」가 이제 「클래식」 스타일도 커버: 설정의 「스타일」 스위치가 두 개의 다른 앱을 만들지 않음 — 글래스가 새/클래식 룩에 동일하게 적용됨",
-        "휴대폰에서 클래식 하단 메뉴가 새 스타일과 같은 떠다니는 글래스 캡슐이 됨: 항목이 옆으로 스크롤, 레이블이 한 줄에 유지",
-        "컴퓨터에서 클래식 사이드 메뉴도 글래스 — 가장자리를 따른 광택과 부드러운 빛",
-        "Pythonchik: 전체 화면 창과 계산기 위 버튼 겹침 수정; 아래로 스크롤 시 및 모달 창 아래에서 어시스턴트 숨김; 칩, 탭, 필드, 아이콘 — 엄지손가락용 44 px"
-      ],
-      hi: [
-        "कमांड पैलेट (⌘K / Ctrl+K): सेक्शन, मॉड्यूल, टास्क, लेसन, गेम, सेटिंग्स और एक्शन तक त्वरित पहुंच",
-        "मोबाइल पर हैप्टिक फीडबैक: बटन टैप, नेविगेशन, टॉगल पर सूक्ष्म कंपन",
-        "ऐपबार में थीम टॉगल: एक बटन से लाइट/डार्क थीम का त्वरित स्विच",
-        "खोज UX में सुधार: '/' कुंजी खोज को फोकस करती है, एंटर परिणाम चुनता है",
-        "मोबाइल z-index ठीक किया गया: खोज ड्रॉपडाउन, टोस्ट, और 'अधिक' शीट अब नीचे नेविगेशन के ऊपर सही ढंग से दिखाई देते हैं (navrail z-index: 1000)",
-        "search-pop: मोबाइल पर z-index को 60 से 1100 में बदला गया, खोज खुले होने पर appbar-search भी 1100",
-        "snackbar: मोबाइल पर z-index: 1100 जोड़ा गया",
-        "more-sheet: मोबाइल पर z-index को 70 से 1100 में बदला गया",
-        "कीबोर्ड शॉर्टकट मदद (?): शॉर्टकट के साथ मॉडल (F1 / Shift+?) — श्रेणियाँ: नेविगेशन, एडिटर, ग्लोबल",
-        "कोड को इमेज के रूप में कॉपी करें: कोड को इमेज (PNG) के रूप में कॉपी करें — पूर्वावलोकन, विकल्प (लाइन नंबर, थीम, छाया, वॉटरमार्क) और डाउनलोड",
-        "फोन पर टोस्ट अब बाएं किनारे के पीछे नहीं छिपते — पूरा वाक्य दोनों स्टाइल में दिखाई देता है",
-        "फोन पर सेटिंग्स में बटन अब दूसरे लेबल लाइन को नहीं काटते — «Google से साइन इन करें», «सेटिंग्स रीसेट करें» और क्लाउड बटन पूरी तरह से दिखाई देते हैं",
-        "«ऐप के बारे में» में ईमेल अब अपनी लाइन पर जाता है और कार्ड के किनारे से बाहर नहीं निकलता",
-        "«लिक्विड ग्लास» अब «क्लासिक» स्टाइल में भी: सेटिंग्स में «स्टाइल» स्विच दो अलग ऐप नहीं देता — ग्लास नए और क्लासिक लुक पर समान रूप से लागू होता है",
-        "फोन पर क्लासिक में नीचे का मेनू नए स्टाइल जैसा फ्लोटिंग ग्लास कैप्सूल बन गया — आइटम साइडवेज स्क्रॉल करते हैं, लेबल एक लाइन में रहता है",
-        "कंप्यूटर पर क्लासिक साइड पैनल भी ग्लास है — किनारे के साथ चमक और मुलायम चमक के साथ",
-        "पायथनचिक: फुलस्क्रीन विंडो और कैलकुलेटर पर बटन ओवरलैप ठीक किया गया; असिस्टेंट नीचे स्क्रॉल पर और मोडल विंडो के नीचे छिपता है; चिप्स, टैब, फील्ड, आइकन — अंगूठे के लिए 44 px"
-      ],
-      id: [
-        "Command Palette (⌘K / Ctrl+K): akses instan ke bagian, modul, tugas, pelajaran, game, pengaturan, dan aksi",
-        "Haptic Feedback di mobile: getaran halus saat mengetuk tombol, navigasi, toggle",
-        "Theme Toggle di Appbar: penggantian cepat tema terang/gelap dengan satu tombol",
-        "UX pencarian ditingkatkan: tombol '/' fokuskan pencarian, Enter memilih hasil",
-        "z-index mobile diperbaiki: dropdown pencarian, toasts, dan sheet 'Lainnya' sekarang muncul dengan benar DI ATAS navigasi bawah (navrail z-index: 1000)",
-        "search-pop: z-index diubah dari 60 ke 1100 di mobile, appbar-search saat pencarian dibuka juga 1100",
-        "snackbar: ditambahkan z-index: 1100 di mobile",
-        "more-sheet: z-index diubah dari 70 ke 1100 di mobile",
-        "Keyboard Shortcuts Help (?): modal dengan pintasan (F1 / Shift+?) — kategori: navigasi, editor, global",
-        "Copy Code as Image: salin kode sebagai gambar (PNG) dengan pratinjau, opsi (nomor baris, tema, bayangan, watermark) dan unduh",
-        "Toast di mobile tidak lagi tersembunyi di balik tepi kiri — seluruh kalimat terlihat penuh, di kedua gaya",
-        "Tombol di pengaturan mobile tidak lagi memotong baris label kedua — «Masuk dengan Google», «Atur Ulang Pengaturan», dan tombol cloud terlihat penuh",
-        "Email di «Tentang Aplikasi» sekarang pindah ke baris sendiri dan tidak keluar dari tepi kartu",
-        "«Liquid Glass» kini juga menutupi gaya «Klasik»: saklar «Gaya» di pengaturan tidak lagi membuat dua aplikasi berbeda — kaca diterapkan sama pada tampilan baru dan klasik",
-        "Di ponsel, menu bawah klasik menjadi kapsul kaca melayang yang sama seperti gaya baru: item bergeser ke samping, label tetap di satu baris",
-        "Di komputer, panel sisi klasik juga menjadi kaca — dengan kilatan di tepi dan cahaya lembut",
-        "Pythonchik: diperbaiki tombol tumpang tindih di atas jendela layar penuh dan kalkulator; asisten tersembunyi saat scroll ke bawah dan di bawah jendela modal; chip, tab, field, ikon — 44 px untuk ibu jari"
-      ],
-    },
-    "26.11.25": {
-      major: true,
-      uk: [
-        "Service Worker кеш оновлено: виправлено ситуацію, коли старий update.js кешувався і Історія оновлень не показувала нові версії",
-        "Додано відсутні записи в LOG для версій 26.11.24 та 26.11.25 — тепер «Що нового» знову з'являється при вході"
-      ],
-      en: [
-        "Service Worker cache updated: fixed stale update.js caching causing missing update history entries",
-        "Added missing LOG entries for 26.11.24 and 26.11.25 — «What's new» modal now appears on sign-in again"
-      ],
-      pl: [
-        "Zaktualizowano cache Service Workera: naprawiono buforowanie starego update.js, przez co historia aktualizacji nie pokazywała nowych wersji",
-        "Dodano brakujące wpisy w LOG dla wersji 26.11.24 i 26.11.25 — modalne «Co nowego» znów pojawia się przy logowaniu"
-      ],
-      es: [
-        "Caché de Service Worker actualizado: corregido el almacenamiento en caché del update.js antiguo que causaba entradas faltantes en el historial",
-        "Añadidas entradas LOG faltantes para 26.11.24 y 26.11.25 — el modal «Qué hay de nuevo» vuelve a aparecer al iniciar sesión"
-      ],
-      fr: [
-        "Cache Service Worker mis à jour : correction de la mise en cache de l'ancien update.js causant des entrées d'historique manquantes",
-        "Ajout des entrées LOG manquantes pour 26.11.24 et 26.11.25 — la modale « Quoi de neuf » réapparaît à la connexion"
-      ],
-      de: [
-        "Service Worker Cache aktualisiert: veraltetes update.js-Caching behoben, das fehlende Update-Verlaufseinträge verursachte",
-        "Fehlende LOG-Einträge für 26.11.24 und 26.11.25 hinzugefügt — «Was ist neu»-Modal erscheint wieder bei Anmeldung"
-      ],
-      tr: [
-        "Service Worker önbelleği güncellendi: eski update.js önbelleği sorunu düzeltildi, güncelleme geçmişi girişleri eksik kalıyordu",
-        "26.11.24 ve 26.11.25 için eksik LOG girdileri eklendi — «Yenilikler» modalı girişte tekrar görünüyor"
-      ]
-    },
-    "26.11.24": {
-      uk: [
-        "Виправлено кешування офлайн-даних: Service Worker тепер коректно оновлює кеш при зміні версії, уникнуто ситуацій зі старим кодом після деплою",
-        "Версія кешу SW піднята до pc-v116 — примусове очищення застарілих файлів у браузері користувача"
-      ],
-      en: [
-        "Fixed offline data caching: Service Worker now correctly updates cache on version change, avoided stale code after deploy",
-        "SW cache version bumped to pc-v116 — forced cleanup of stale files in user's browser"
-      ],
-      pl: [
-        "Naprawiono buforowanie danych offline: Service Worker teraz poprawnie aktualizuje cache przy zmianie wersji, uniknięto sytuacji ze starym kodem po wdrożeniu",
-        "Wersja cache'u SW podniesiona do pc-v116 — wymuszone czyszczenie przestarzałych plików w przeglądarce użytkownika"
-      ],
-      es: [
-        "Corregido el almacenamiento en caché de datos offline: Service Worker ahora actualiza correctamente la caché al cambiar de versión, evitado código obsoleto tras el despliegue",
-        "Versión de caché SW subida a pc-v116 — limpieza forzada de archivos obsoletos en el navegador del usuario"
-      ],
-      fr: [
-        "Correction de la mise en cache des données hors ligne : le Service Worker met maintenant correctement à jour le cache lors du changement de version, évité le code obsolète après le déploiement",
-        "Version du cache SW passée à pc-v116 — nettoyage forcé des fichiers obsolètes dans le navigateur de l'utilisateur"
-      ],
-      de: [
-        "Offline-Caching repariert: Service Worker aktualisiert den Cache jetzt korrekt beim Versionswechsel, veralteter Code nach dem Deploy wird vermieden",
-        "SW-Cache-Version auf pc-v116 erhöht — erzwungene Bereinigung veralteter Dateien im Browser des Nutzers"
-      ],
-      tr: [
-        "Çevrimdışı veri önbelleği düzeltildi: Service Worker sürüm değişikliğinde önbelleği artık doğru güncelliyor, dağıtımdan sonra eski kod önlendi",
-        "SW önbellek sürümü pc-v116'ya yükseltildi — kullanıcının tarayıcısında eski dosyaların zorla temizlenmesi"
-      ]
-    },
-    "26.11.22": {
-      uk: [
-        "Пункти навігації «Інструменти» та «Відгуки» тепер перекладаються при зміні мови — раніше вони залишалися українською",
-        "Додано переклади для 7 мов: українська, англійська, польська, іспанська, французька, німецька, турецька"
-      ],
-      en: [
-        "Navigation items «Tools» and «Feedback» now translate when switching languages — they used to stay in Ukrainian",
-        "Added translations for 7 languages: Ukrainian, English, Polish, Spanish, French, German, Turkish"
-      ],
-      pl: [
-        "Elementy nawigacji «Narzędzia» i «Opinie» teraz tłumaczą się przy zmianie języka — wcześniej pozostały po ukraińsku",
-        "Dodano tłumaczenia dla 7 języków: ukraiński, angielski, polski, hiszpański, francuski, niemiecki, turecki"
-      ],
-      es: [
-        "Los elementos de navegación «Herramientas» y «Comentarios» ahora se traducen al cambiar de idioma — antes se quedaban en ucraniano",
-        "Añadidas traducciones para 7 idiomas: ucraniano, inglés, polaco, español, francés, alemán, turco"
-      ],
-      fr: [
-        "Les éléments de navigation «Outils» et «Commentaires» se traduisent maintenant lors du changement de langue — ils restaient en ukrainien",
-        "Ajout des traductions pour 7 langues : ukrainien, anglais, polonais, espagnol, français, allemand, turc"
-      ],
-      de: [
-        "Die Navigationspunkte «Werkzeuge» und «Feedback» werden jetzt beim Sprachwechsel übersetzt — sie blieben zuvor auf Ukrainisch",
-        "Übersetzungen für 7 Sprachen hinzugefügt: Ukrainisch, Englisch, Polnisch, Spanisch, Französisch, Deutsch, Türkisch"
-      ],
-      tr: [
-        "Gezinme öğeleri «Araçlar» ve «Geri Bildirim» artık dil değiştirildiğinde çevriliyor — daha önce Ukraynaca kalıyordu",
-        "7 dil için çeviriler eklendi: Ukraynaca, İngilizce, Lehçe, İspanyolca, Fransızca, Almanca, Türkçe"
-      ]
-    },
     "26.12.21": {
       uk: [
         "У вікні «Відгуки» з'явився третій спосіб — «Через Telegram»: кнопка відкриває чат із ботом, де коротка анкета проведе тебе крок за кроком",
@@ -546,6 +186,40 @@
       tr: [
         "«Liquid Glass» Apple'ın tasarım dili olduğu için artık yalnızca iPhone ve iPad'de. Bilgisayarda ve Android'de cam bir daha görünmüyor — arayüz düz ve opak, yarı saydam panel yok",
         "Ayarlardaki «Cam» anahtarı artık yalnızca Apple cihazlarda görünüyor — bilgisayarda kaldırıldı, böylece oraya ait olmayan bir şey yanlışlıkla açılamaz"
+      ]
+    },
+    "26.12.10": {
+      uk: [
+        "Повідомлення-тости на телефоні більше не ховаються за лівий край — усе речення видно цілком, і в новому, і в класичному стилі",
+        "Кнопки в налаштуваннях на телефоні більше не обрізають другий рядок підпису — «Увійти через Google», «Скинути налаштування» та хмарні кнопки видно повністю",
+        "Email у розділі «Про застосунок» тепер переноситься на свій рядок і не вилазе за край картки"
+      ],
+      en: [
+        "Toasts on the phone no longer hide behind the left edge — the whole sentence is visible, in both the new and the classic style",
+        "Buttons in settings on the phone no longer clip their second label line — «Sign in with Google», «Reset settings» and the cloud buttons are fully visible",
+        "The email in «About the app» now wraps onto its own line and no longer spills past the card edge"
+      ],
+      tr: [
+        "Telefondaki bildirimler artık sol kenarın arkasına gizlenmiyor — cümlenin tamamı hem yeni hem klasik tarzda görünüyor",
+        "Ayarladaki düğmeler telefonda etiketin ikinci satırını artık kesmiyor — «Google ile giriş», «Ayarları sıfırla» ve bulut düğmeleri tam görünüyor",
+        "«Uygulama hakkında» bölümündeki e-posta artık kendi satırına kayıyor ve kartın kenarından taşmıyor"
+      ]
+    },
+    "26.12.9": {
+      uk: [
+        "«Рідке скло» тепер і в «Класичному» стилі: перемикач «Стиль» у налаштуваннях більше не дає два різні застосунки — склом вкрите однаково і нове, і класичне оформлення",
+        "На телефоні в класиці нижнє меню з 25 пунктів стало тією самою плаваючою скляною капсулою, що й у новому стилі: пункти котяться вбік, а підпис тримається в один рядок і не розлізається на два",
+        "На комп'ютері бічна панель класичного стилю теж стала склом — із відблиском уздовж краю й м'яким сяйвом"
+      ],
+      en: [
+        "«Liquid Glass» now also covers the «Classic» style: the «Style» switch in settings no longer gives you two different apps — glass is applied the same way to both the new and the classic look",
+        "On the phone, the classic 25-item bottom menu became the same floating glass capsule as the new style: the items scroll sideways, and a label stays on one line instead of splitting into two",
+        "On the computer the classic side menu is glass too — with a shine along the edge and a soft glow"
+      ],
+      tr: [
+        "«Liquid Glass» artık «Klasik» tarzı da kapsıyor: ayarlardaki «Tarz» anahtarı artık iki farklı uygulama üretmiyor — cam hem yeni hem klasik görünüme aynı şekilde uygulanıyor",
+        "Telefonda klasik 25 öğeli alt menü, yeni tarzla aynı yüzen cam kapsül oldu: öğeler yana kayar, etiket ikiye bölünmeden tek satırda kalır",
+        "Bilgisayarda klasik yan menü de cam oldu — kenarda parlama ve altında yumuşak ışıkla"
       ]
     },
     "26.12.8": {
@@ -2580,17 +2254,17 @@
   };
 
   const T = {
-    title: { uk: "Що нового", en: "What's new", tr: "Yenilikler", de: "Neuigkeiten", pl: "Co nowego", es: "Novedades", fr: "Nouveautés", it: "Novità", pt: "Novidades", nl: "Nieuw", sv: "Nyheter", cs: "Novinky", hu: "Újdonságok", ro: "Noutăți", el: "Νέα", id: "Baru", hi: "नया", zh: "新功能", ja: "新機能", ko: "새로운 기능", ar: "ما الجديد", he: "מה חדש", vi: "Moi", th: "ใหม่" },
-    newUp: { uk: "Нове оновлення!", en: "New update!", tr: "Yeni güncelleme!", de: "Neues Update!", pl: "Nowa aktualizacja!", es: "¡Nueva actualización!", fr: "Nouvelle mise à jour !", it: "Nuovo aggiornamento!", pt: "Nova atualização!", nl: "Nieuwe update!", sv: "Ny uppdatering!", cs: "Nová aktualizace!", hu: "Új frissítés!", ro: "Actualizare nouă!", el: "Νέα ενημέρωση!", id: "Pembaruan baru!", hi: "नया अपडेट!", zh: "新更新！", ja: "新しいアップデート！", ko: "새 업데이트!", ar: "تحديث جديد!", he: "עדכון חדש!", vi: "Cập nhật mới!", th: "อัปเดตใหม่!" },
-    sub:   { uk: "Сайт щойно оновився до версії", en: "The site just updated to", tr: "Site yeni sürüme güncellendi:", de: "Die Seite wurde gerade auf Version", pl: "Strona właśnie zaktualizowała się do wersji", es: "El sitio se acaba de actualizar a la versión", fr: "Le site vient d'être mis à jour vers la version", it: "Il sito è appena aggiornato alla versione", pt: "O site acabou de atualizar para a versão", nl: "De site is zojuist bijgewerkt naar versie", sv: "Webben uppdaterades just till version", cs: "Stránka se právě aktualizovala na verzi", hu: "Az oldal most frissült a verzióra", ro: "Site-ul tocmai s-a actualizat la versiunea", el: "Ο ιστότοπος ενημερώθηκε μόλις στην έκδοση", id: "Situs baru saja diperbarui ke versi", hi: "साइट अभी संस्करण में अपडेट हुई", zh: "网站刚刚更新到版本", ja: "サイトがバージョンに更新されました", ko: "사이트가 버전으로 업데이트되었습니다", ar: "تم تحديث الموقع للتو إلى الإصدار", he: "האתר עודכן זה עתה לגרסה", vi: "Trang web vừa cập nhật lên phiên bản", th: "เว็บไซต์เพิ่งอัปเดตเป็นเวอร์ชัน" },
-    ok:    { uk: "Класно!", en: "Nice!", tr: "Harika!", de: "Super!", pl: "Super!", es: "¡Genial!", fr: "Super !", it: "Ottimo!", pt: "Legal!", nl: "Top!", sv: "Nice!", cs: "Skvělé!", hu: "Szuper!", ro: "Super!", el: "Καλά!", id: "Keren!", hi: "बढ़िया!", zh: "不错！", ja: "いいね！", ko: "좋아요!", ar: "رائع!", he: "נחמד!", vi: "Tuyệt!", th: "เยี่ยม!" },
-    ver:   { uk: "Версія", en: "Version", tr: "Sürüm", de: "Version", pl: "Wersja", es: "Versión", fr: "Version", it: "Versione", pt: "Versão", nl: "Versie", sv: "Version", cs: "Verze", hu: "Verzió", ro: "Versiune", el: "Έκδοση", id: "Versi", hi: "संस्करण", zh: "版本", ja: "バージョン", ko: "버전", ar: "إصدار", he: "גרסה", vi: "Phiên bản", th: "เวอร์ชัน" },
-    show:  { uk: "Показати що нового", en: "Show what's new", tr: "Yenilikleri göster", de: "Neuigkeiten anzeigen", pl: "Pokaż co nowego", es: "Mostrar novedades", fr: "Afficher les nouveautés", it: "Mostra novità", pt: "Mostrar novidades", nl: "Toon wat nieuw is", sv: "Visa nyheter", cs: "Zobrazit novinky", hu: "Megjelenít újdonságok", ro: "Arată noutățile", el: "Εμφάνιση νέων", id: "Tampilkan yang baru", hi: "नया दिखाएं", zh: "显示新功能", ja: "新機能を表示", ko: "새로운 기능 보기", ar: "إظهار الجديد", he: "הצג מה חדש", vi: "Hiển thị tính năng mới", th: "แสดงสิ่งใหม่" },
-    allLog: { uk: "Уся історія оновлень", en: "Full update history", tr: "Tüm güncelleme geçmişi", de: "Komplette Update-Historie", pl: "Pełna historia aktualizacji", es: "Historial completo de actualizaciones", fr: "Historique complet des mises à jour", it: "Storico completo aggiornamenti", pt: "Histórico completo de atualizações", nl: "Volledige updategeschiedenis", sv: "Fullständig uppdateringshistorik", cs: "Plná historie aktualizací", hu: "Teljes frissítési előzmények", ro: "Istoric complet actualizări", el: "Πλήρης ιστορικό ενημερώσεων", id: "Riwayat pembaruan penuh", hi: "पूर्ण अद्यतन इतिहास", zh: "完整更新历史", ja: "完全な更新履歴", ko: "전체 업데이트 기록", ar: "سجل التحديثات الكامل", he: "היסטוריית עדכונים מלאה", vi: "Lịch sử cập nhật đầy đủ", th: "ประวัติการอัปเดตเต็ม" },
-    latest: { uk: "поточна", en: "latest", tr: "güncel", de: "aktuell", pl: "obecna", es: "actual", fr: "actuelle", it: "attuale", pt: "atual", nl: "huidig", sv: "senaste", cs: "aktuální", hu: "jelenlegi", ro: "actuală", el: "τρέχουσα", id: "terkini", hi: "नवीनतम", zh: "最新", ja: "最新", ko: "최신", ar: "الأحدث", he: "נוכחי", vi: "mới nhất", th: "ล่าสุด" },
-    major: { uk: "МАСШТАБНЕ ОНОВЛЕННЯ!", en: "MAJOR UPDATE!", tr: "BÜYÜK GÜNCELLEME!", de: "GROSSES UPDATE!", pl: "DUŻA AKTUALIZACJA!", es: "¡GRAN ACTUALIZACIÓN!", fr: "MISE À JOUR MAJEURE !", it: "AGGIORNAMENTO IMPORTANTE!", pt: "GRANDE ATUALIZAÇÃO!", nl: "GROTE UPDATE!", sv: "STOR UPPDATERING!", cs: "VELKÁ AKTUALIZACE!", hu: "NAGY FRISSÍTÉS!", ro: "ACTUALIZARE MAJORĂ!", el: "ΜΕΓΑΛΗ ΕΝΗΜΕΡΩΣΗ!", id: "PEMBARUAN UTAMA!", hi: "बड़ा अपडेट!", zh: "重大更新！", ja: "大型アップデート！", ko: "대형 업데이트!", ar: "تحديث رئيسي!", he: "עדכון גדול!", vi: "CẬP NHẬT LỚN!", th: "อัปเดตใหญ่!" },
-    expandAll: { uk: "Розгорнути все", en: "Expand all", tr: "Tümünü aç", de: "Alles aufklappen", pl: "Rozwiń wszystko", es: "Expandir todo", fr: "Tout développer", it: "Espandi tutto", pt: "Expandir tudo", nl: "Alles uitklappen", sv: "Expandera allt", cs: "Rozbalit vše", hu: "Összes kibontása", ro: "Extinde tot", el: "Ανάπτυξη όλων", id: "Buka semua", hi: "सभी विस्तारित करें", zh: "展开全部", ja: "すべて展開", ko: "모두 펼치기", ar: "توسيع الكل", he: "הרחב הכל", vi: "Mở rộng tất cả", th: "ขยายทั้งหมด" },
-    collapseAll: { uk: "Згорнути все", en: "Collapse all", tr: "Tümünü kapat", de: "Alles zuklappen", pl: "Zwiń wszystko", es: "Contraer todo", fr: "Tout réduire", it: "Comprimi tutto", pt: "Contrair tudo", nl: "Alles inklappen", sv: "Fäll ihop allt", cs: "Sbalit vše", hu: "Összes becsukása", ro: "Comprimă tot", el: "Σύμπτυξη όλων", id: "Tutup semua", hi: "सभी संक्षिप्त करें", zh: "折叠全部", ja: "すべて折りたたみ", ko: "모두 접기", ar: "طي الكل", he: "כנס הכל", vi: "Thu gọn tất cả", th: "ยุบทั้งหมด" }
+    title: { uk: "Що нового", en: "What's new", tr: "Yenilikler" },
+    newUp: { uk: "Нове оновлення!", en: "New update!", tr: "Yeni güncelleme!" },
+    sub:   { uk: "Сайт щойно оновився до версії", en: "The site just updated to", tr: "Site yeni sürüme güncellendi:" },
+    ok:    { uk: "Класно!", en: "Nice!", tr: "Harika!" },
+    ver:   { uk: "Версія", en: "Version", tr: "Sürüm" },
+    show:  { uk: "Показати що нового", en: "Show what's new", tr: "Yenilikleri göster" },
+    allLog: { uk: "Уся історія оновлень", en: "Full update history", tr: "Tüm güncelleme geçmişi" },
+    latest: { uk: "поточна", en: "latest", tr: "güncel" },
+    major: { uk: "МАСШТАБНЕ ОНОВЛЕННЯ!", en: "MAJOR UPDATE!", tr: "BÜYÜK GÜNCELLEME!" },
+    expandAll: { uk: "Розгорнути все", en: "Expand all", tr: "Tümünü aç" },
+    collapseAll: { uk: "Згорнути все", en: "Collapse all", tr: "Tümünü kapat" }
   };
   const lang = () => (global.I18n ? global.I18n.lang : "uk");
   const pick = (o) => (global.I18n ? global.I18n.langMap(o) : (o.uk || o.en));
@@ -2756,11 +2430,7 @@
   function linesOf(v) {
     const e = LOG[v];
     if (!e) return [];
-    const currentLang = global.I18n ? global.I18n.lang : "uk";
-    // Try to get translation for current language, fall back to English, then Ukrainian
-    if (e[currentLang]) return e[currentLang];
-    if (e.en) return e.en;
-    return e.uk || [];
+    return global.I18n ? global.I18n.langMap(e) : (e.uk || e.en || []);
   }
 
   let helpOpenAll = false;

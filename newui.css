@@ -142,9 +142,6 @@ body[data-style="new"] .appbar-search input::-webkit-search-cancel-button{-webki
   background:var(--nu-surface-solid);border:1px solid var(--nu-line);border-radius:16px;
   box-shadow:var(--nu-shadow);padding:6px;
 }
-@media (max-width: 768px) {
-  .search-pop { z-index: 1100; }
-}
 .search-row{
   display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;
   color:var(--nu-text);font-family:var(--nu-font);font-size:14px;text-align:left;
@@ -487,9 +484,6 @@ body[data-style="new"] .snackbar{background:var(--nu-surface-2);border:1px solid
 
 /* лист «Ще» для мобільної навігації */
 .more-sheet{position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;display:flex;align-items:flex-end;justify-content:center}
-@media (max-width: 768px) {
-  .more-sheet { z-index: 1100; }
-}
 .more-sheet[hidden]{display:none}
 .more-sheet-backdrop{position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(4,2,10,.66);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .more-sheet-panel{
@@ -543,7 +537,7 @@ body[data-style="new"].bg-animate-on .blob{opacity:.22}
 
   /* пошук у розгорнутому стані замінює вміст шапки */
   body[data-style="new"].search-open .appbar-search{
-    display:flex;position:absolute;left:10px;right:10px;top:calc(10px + var(--sat,0px));max-width:none;z-index:1100;
+    display:flex;position:absolute;left:10px;right:10px;top:calc(10px + var(--sat,0px));max-width:none;z-index:5;
   }
   body[data-style="new"].search-open .appbar-logo,
   body[data-style="new"].search-open .appbar-title,

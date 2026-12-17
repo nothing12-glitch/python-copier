@@ -1,6 +1,6 @@
 /* sw.js — Service Worker для офлайн-доступу.
    При зміні версії сайту піднімай CACHE_VERSION, щоб очистити старий кеш. */
-const CACHE_VERSION = "pc-v118";
+const CACHE_VERSION = "pc-v115";
 
 const STATIC_ASSETS = [
   "/",
@@ -85,8 +85,7 @@ const STATIC_ASSETS = [
   "/icon-512.png",
   "/manifest.json",
   "/img/secret-logo.png",
-  "/img/secret-nyam.jpg",
-  "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"
+  "/img/secret-nyam.jpg"
 ];
 
 self.addEventListener("install", (event) => {
