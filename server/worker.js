@@ -51,7 +51,25 @@ const TG_L = {
     myNone: "Ти ще не залишав відгуків — обери кнопку вище, щоб почати 🙂",
     stSent: "📨 надіслано",
     stRead: "👀 прочитано",
-    stReplied: "💬 є відповідь"
+    stReplied: "💬 є відповідь",
+    menuTitle: "Що робимо сьогодні? 🐍",
+    menuFb: "📝 Відгук",
+    menuQuiz: "🎯 Квіз",
+    menuNewsOn: "🔕 Новини: увімк",
+    menuNewsOff: "🔔 Новини: вимк",
+    newsOnMsg: "Новини увімкнено — писатиму, коли з'явиться щось важливе 📢",
+    newsOffMsg: "Новини вимкнено — більше не турбуватиму 🤫",
+    quizTitle: "🎯 Python-квіз\nЩо виведе цей код?",
+    quizCorrect: "✅ Правильно! Так тримати!",
+    quizWrong: "❌ Ні. Правильна відповідь: {x}",
+    quizNext: "➡️ Далі",
+    quizScoreBtn: "🏆 Рахунок",
+    quizScoreMsg: "🏆 Твій рахунок: {s} · серія: {st} 🔥",
+    thReply: "💬 Відповісти",
+    thAsk: "Напиши відповідь розробнику (або /cancel).",
+    thSent: "Відповідь передано розробнику ✅",
+    pollVoted: "Голос зараховано ✅",
+    pollClosedMsg: "Це опитування вже завершено 🙈"
   },
   en: {
     langAsk: "Hi! I'm the Python Copier feedback bot 🐍\nChoose your survey language:",
@@ -81,7 +99,25 @@ const TG_L = {
     myNone: "You haven't left any feedback yet — pick a button above to start 🙂",
     stSent: "📨 sent",
     stRead: "👀 read",
-    stReplied: "💬 developer replied"
+    stReplied: "💬 developer replied",
+    menuTitle: "What shall we do today? 🐍",
+    menuFb: "📝 Feedback",
+    menuQuiz: "🎯 Quiz",
+    menuNewsOn: "🔕 News: on",
+    menuNewsOff: "🔔 News: off",
+    newsOnMsg: "News are on — I'll write when something important happens 📢",
+    newsOffMsg: "News are off — I won't bother you 🤫",
+    quizTitle: "🎯 Python quiz\nWhat does this code print?",
+    quizCorrect: "✅ Correct! Keep going!",
+    quizWrong: "❌ Nope. Correct answer: {x}",
+    quizNext: "➡️ Next",
+    quizScoreBtn: "🏆 Score",
+    quizScoreMsg: "🏆 Your score: {s} · streak: {st} 🔥",
+    thReply: "💬 Reply",
+    thAsk: "Write your reply to the developer (or /cancel).",
+    thSent: "Your reply has been delivered to the developer ✅",
+    pollVoted: "Vote counted ✅",
+    pollClosedMsg: "This poll is already closed 🙈"
   },
   tr: {
     langAsk: "Merhaba! Ben Python Copier geri bildirim botuyum 🐍\nAnket dilini seç:",
@@ -111,10 +147,53 @@ const TG_L = {
     myNone: "Henüz geri bildirim bırakmadın — başlamak için yukarıdan bir düğme seç 🙂",
     stSent: "📨 gönderildi",
     stRead: "👀 okundu",
-    stReplied: "💬 yanıt var"
+    stReplied: "💬 yanıt var",
+    menuTitle: "Bugün ne yapıyoruz? 🐍",
+    menuFb: "📝 Geri bildirim",
+    menuQuiz: "🎯 Quiz",
+    menuNewsOn: "🔕 Haberler: aç",
+    menuNewsOff: "🔔 Haberler: kapat",
+    newsOnMsg: "Haberler açık — önemli bir şey olunca yazacağım 📢",
+    newsOffMsg: "Haberler kapalı — artık rahatsız etmeyeceğim 🤫",
+    quizTitle: "🎯 Python quiz\nBu kod ne yazdırır?",
+    quizCorrect: "✅ Doğru! Böyle devam!",
+    quizWrong: "❌ Hayır. Doğru yanıt: {x}",
+    quizNext: "➡️ Sonraki",
+    quizScoreBtn: "🏆 Skor",
+    quizScoreMsg: "🏆 Skorun: {s} · seri: {st} 🔥",
+    thReply: "💬 Yanıtla",
+    thAsk: "Geliştiriciye yanıtını yaz (ya da /cancel).",
+    thSent: "Yanıtın geliştiriciye iletildi ✅",
+    pollVoted: "Oy sayıldı ✅",
+    pollClosedMsg: "Bu anket zaten kapandı 🙈"
   }
 };
 const L = (lang) => TG_L[TG_LANGS.includes(lang) ? lang : "uk"];
+
+/* Python-квіз: код і відповіді мовонейтральні, тож банк один на всі мови.
+   Кожна задача — що виведе код; варіанти включають типові помилки новачків. */
+const QUIZ = [
+  { code: 'print(2 ** 3 ** 2)', opts: ["64", "512", "12", "81"], a: 1 },
+  { code: 'print(len("🐍"))', opts: ["1", "2", "4", "Error"], a: 0 },
+  { code: 'print([1, 2, 3][-1])', opts: ["1", "3", "-1", "Error"], a: 1 },
+  { code: 'print("ab" * 2 + "c")', opts: ["ababc", "abab c", "abc", "Error"], a: 0 },
+  { code: 'print(7 // 2, 7 % 2)', opts: ["3 1", "3.5 1", "3 0", "2 3"], a: 0 },
+  { code: 'print(bool(""))', opts: ["True", "False", "None", "Error"], a: 1 },
+  { code: 'print(type(3 / 1).__name__)', opts: ["int", "float", "str", "double"], a: 1 },
+  { code: 'print(sorted([3, 1, 2])[0])', opts: ["3", "1", "2", "Error"], a: 1 },
+  { code: 'print("Py" in "Python")', opts: ["True", "False", "Py", "Error"], a: 0 },
+  { code: 'print(list(range(3)))', opts: ["[1, 2, 3]", "[0, 1, 2]", "[0, 1, 2, 3]", "(0, 1, 2)"], a: 1 },
+  { code: 'print("a,b".split(","))', opts: ["['a', 'b']", "['ab']", "('a', 'b')", "['a,', 'b']"], a: 0 },
+  { code: 'print(round(2.5))', opts: ["3", "2", "2.5", "Error"], a: 1 },
+  { code: 'print(max("abc"))', opts: ["a", "c", "abc", "Error"], a: 1 },
+  { code: 'print("5" + str(5))', opts: ["10", "55", "5 5", "Error"], a: 1 },
+  { code: 'print([x * x for x in range(3)])', opts: ["[1, 4, 9]", "[0, 1, 4]", "[0, 1, 2]", "[1, 4]"], a: 1 },
+  { code: 'print(10 > 9 > 8)', opts: ["True", "False", "Error", "None"], a: 0 },
+  { code: 'print(sum([True, False, True]))', opts: ["2", "True", "3", "Error"], a: 0 },
+  { code: 'print({"a": 1, "a": 2}["a"])', opts: ["1", "2", "Error", "{'a': 2}"], a: 1 },
+  { code: 'print("Hi".swapcase())', opts: ["hI", "HI", "hi", "Hi"], a: 0 },
+  { code: 'print((1, 2) + (3,))', opts: ["(1, 2, 3)", "(4, 5)", "Error", "[1, 2, 3]"], a: 0 }
+];
 
 /* ---------- допоміжне ---------- */
 
@@ -259,6 +338,28 @@ const MIGRATIONS = [
   "ALTER TABLE feedback ADD COLUMN replied INTEGER NOT NULL DEFAULT 0",
   `CREATE TABLE IF NOT EXISTS tg_lang (
      chat_id INTEGER PRIMARY KEY, lang TEXT NOT NULL, updated INTEGER NOT NULL
+   )`,
+  `CREATE TABLE IF NOT EXISTS tg_quiz (
+     chat_id INTEGER PRIMARY KEY, score INTEGER NOT NULL DEFAULT 0,
+     streak INTEGER NOT NULL DEFAULT 0, last_q INTEGER NOT NULL DEFAULT -1, updated INTEGER NOT NULL
+   )`,
+  `CREATE TABLE IF NOT EXISTS tg_poll (
+     id INTEGER PRIMARY KEY AUTOINCREMENT, question TEXT NOT NULL,
+     opts TEXT NOT NULL, closed INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL
+   )`,
+  `CREATE TABLE IF NOT EXISTS tg_poll_vote (
+     poll_id INTEGER NOT NULL, chat_id INTEGER NOT NULL, idx INTEGER NOT NULL,
+     PRIMARY KEY (poll_id, chat_id)
+   )`,
+  `CREATE TABLE IF NOT EXISTS tg_thread (
+     chat_id INTEGER PRIMARY KEY, fid INTEGER NOT NULL, updated INTEGER NOT NULL
+   )`,
+  `CREATE TABLE IF NOT EXISTS tg_cast (
+     id INTEGER PRIMARY KEY AUTOINCREMENT, body TEXT NOT NULL,
+     status TEXT NOT NULL DEFAULT 'draft', created INTEGER NOT NULL
+   )`,
+  `CREATE TABLE IF NOT EXISTS tg_sub (
+     chat_id INTEGER PRIMARY KEY, off INTEGER NOT NULL DEFAULT 0
    )`
 ];
 let schema = null;
@@ -419,11 +520,11 @@ async function weeklyDigest(env) {
   }, env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN);
 }
 
-/* Листи власнику з кнопками: спільний рендер для /list і /unread */
+/* Листи власнику з кнопками: спільний рендер для /list, /unread і /search */
 const OWNER_LETTER_COLS = "SELECT id, cat, body, handle, lang, created, tgchat, rating, is_read, replied FROM feedback";
 
-async function tgOwnerLetters(env, chatId, sql, limit, emptyText) {
-  const rows = await env.DB.prepare(sql).bind(limit).all();
+async function tgOwnerLetters(env, chatId, sql, binds, emptyText) {
+  const rows = await env.DB.prepare(sql).bind(...binds).all();
   const items = rows.results || [];
   if (!items.length) {
     await tgCall(env, "sendMessage", { chat_id: chatId, text: emptyText }, env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN);
@@ -445,12 +546,164 @@ async function tgOwnerLetters(env, chatId, sql, limit, emptyText) {
 
 /* Останні відгуки для команди /list */
 async function tgOwnerList(env, chatId, limit = 5) {
-  await tgOwnerLetters(env, chatId, OWNER_LETTER_COLS + " ORDER BY id DESC LIMIT ?", limit, "Поки що немає відгуків.");
+  await tgOwnerLetters(env, chatId, OWNER_LETTER_COLS + " ORDER BY id DESC LIMIT ?", [limit], "Поки що немає відгуків.");
 }
 
 /* Непрочитані відгуки для команди /unread */
 async function tgOwnerUnread(env, chatId) {
-  await tgOwnerLetters(env, chatId, OWNER_LETTER_COLS + " WHERE is_read = 0 ORDER BY id DESC LIMIT ?", 10, "Усе прочитано ✅");
+  await tgOwnerLetters(env, chatId, OWNER_LETTER_COLS + " WHERE is_read = 0 ORDER BY id DESC LIMIT ?", [10], "Усе прочитано ✅");
+}
+
+/* /search слово — пошук у текстах відгуків і нікнеймах */
+async function tgOwnerSearch(env, chatId, q) {
+  const like = "%" + q + "%";
+  await tgOwnerLetters(env, chatId,
+    OWNER_LETTER_COLS + " WHERE body LIKE ? OR handle LIKE ? ORDER BY id DESC LIMIT ?",
+    [like, like, 5], `Нічого не знайдено на «${q.slice(0, 60)}» 🤷`);
+}
+
+/* ---------- розсилка новин (власник) ---------- */
+
+/* Аудиторія: усі, хто обирав мову в боті, мінус ті, хто вимкнув новини */
+async function tgAudience(env) {
+  const r = await env.DB.prepare(
+    "SELECT DISTINCT chat_id FROM tg_lang WHERE chat_id NOT IN (SELECT chat_id FROM tg_sub WHERE off = 1)"
+  ).all();
+  return (r.results || []).map((x) => x.chat_id);
+}
+
+/* /broadcast текст — чернетка розсилки з підтвердженням перед відправкою */
+async function tgOwnerBroadcast(env, chatId, body) {
+  const token2 = env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN;
+  if (body.length < 3) {
+    await tgCall(env, "sendMessage", { chat_id: chatId, text: "Формат: /broadcast текст оголошення" }, token2);
+    return;
+  }
+  const aud = await tgAudience(env);
+  const ins = await env.DB.prepare(
+    "INSERT INTO tg_cast (body, status, created) VALUES (?, 'draft', ?)"
+  ).bind(body.slice(0, 3900), now()).run();
+  const castId = (ins && ins.meta && ins.meta.last_row_id) || 0;
+  await tgCall(env, "sendMessage", {
+    chat_id: chatId,
+    text: `📢 Надіслати цей текст ${aud.length} людям?\n\n${body.slice(0, 3000)}`,
+    reply_markup: { inline_keyboard: [[
+      { text: "✅ Надіслати", callback_data: `bc:yes:${castId}` },
+      { text: "❌ Скасувати", callback_data: `bc:no:${castId}` }
+    ]] }
+  }, token2);
+}
+
+/* /poll питання | варіант1 | варіант2 — опитування всій аудиторії */
+async function tgOwnerPoll(env, chatId, arg) {
+  const token2 = env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN;
+  const parts = arg.split("|").map((s) => s.trim()).filter(Boolean);
+  if (parts.length < 3 || parts.length > 7) {
+    await tgCall(env, "sendMessage", {
+      chat_id: chatId,
+      text: "Формат: /poll питання | варіант1 | варіант2 | ...\nПриклад: /poll Який розділ використовуєш найчастіше? | Ігри | Python | Інструменти"
+    }, token2);
+    return;
+  }
+  const question = parts[0];
+  const opts = parts.slice(1).map((o) => o.slice(0, 60));
+  const ins = await env.DB.prepare(
+    "INSERT INTO tg_poll (question, opts, closed, created) VALUES (?, ?, 0, ?)"
+  ).bind(question.slice(0, 300), JSON.stringify(opts), now()).run();
+  const pid = (ins && ins.meta && ins.meta.last_row_id) || 0;
+  const aud = await tgAudience(env);
+  const markup = { inline_keyboard: [opts.map((o, i) => ({ text: o, callback_data: `pv:${pid}:${i}` }))] };
+  let sent = 0;
+  for (const cid of aud) {
+    const res = await tgCall(env, "sendMessage", {
+      chat_id: cid,
+      text: `📊 <b>${escHtml(question)}</b>`,
+      parse_mode: "HTML",
+      reply_markup: markup
+    });
+    if (res && res.ok) sent++;
+  }
+  await tgCall(env, "sendMessage", {
+    chat_id: chatId,
+    text: `📊 Опитування «${question}» надіслано ${sent} з ${aud.length} людей.`,
+    reply_markup: { inline_keyboard: [[
+      { text: "📊 Результати", callback_data: `pl:res:${pid}` },
+      { text: "🏁 Завершити", callback_data: `pl:close:${pid}` }
+    ]] }
+  }, token2);
+}
+
+/* Кнопки власника поза листами: підтвердження розсилки та результати опитувань */
+async function handleOwnerMiscCallback(env, cq) {
+  const chatId = cq.message && cq.message.chat && cq.message.chat.id;
+  const token2 = env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN;
+  const data = String(cq.data || "");
+  const bc = data.match(/^bc:(yes|no):(\d+)$/);
+  if (bc) {
+    const castId = Number(bc[2]);
+    const row = await env.DB.prepare("SELECT body, status FROM tg_cast WHERE id = ?").bind(castId).first();
+    if (!row || row.status !== "draft") {
+      await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Уже оброблено" });
+      return;
+    }
+    if (bc[1] === "no") {
+      await env.DB.prepare("UPDATE tg_cast SET status = 'cancelled' WHERE id = ?").bind(castId).run();
+      await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Скасовано ❌" });
+      return;
+    }
+    await env.DB.prepare("UPDATE tg_cast SET status = 'sending' WHERE id = ?").bind(castId).run();
+    await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Надсилаю…" });
+    const aud = await tgAudience(env);
+    let ok = 0;
+    for (const cid of aud) {
+      const res = await tgCall(env, "sendMessage", {
+        chat_id: cid, text: `📢 ${row.body}`.slice(0, 4000), disable_web_page_preview: true
+      });
+      if (res && res.ok) ok++;
+    }
+    await env.DB.prepare("UPDATE tg_cast SET status = 'sent' WHERE id = ?").bind(castId).run();
+    await tgCall(env, "sendMessage", {
+      chat_id: chatId, text: `Розсилку завершено: дійшла до ${ok} з ${aud.length} ✅`
+    }, token2);
+    return;
+  }
+  const pl = data.match(/^pl:(res|close):(\d+)$/);
+  if (pl) {
+    const poll = await env.DB.prepare("SELECT * FROM tg_poll WHERE id = ?").bind(Number(pl[2])).first();
+    if (!poll) return;
+    if (pl[1] === "close") {
+      await env.DB.prepare("UPDATE tg_poll SET closed = 1 WHERE id = ?").bind(poll.id).run();
+      await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Опитування завершено 🏁" });
+    } else {
+      await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id });
+    }
+    await tgCall(env, "sendMessage", { chat_id: chatId, text: await tgPollText(env, poll) }, token2);
+  }
+}
+
+/* /export — останні 200 відгуків у CSV, шматками під ліміт Telegram */
+async function tgOwnerExport(env, chatId) {
+  const token2 = env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN;
+  const rows = await env.DB.prepare(
+    "SELECT id, cat, lang, handle, email, body, created, is_read, replied FROM feedback ORDER BY id DESC LIMIT 200"
+  ).all();
+  const items = rows.results || [];
+  if (!items.length) {
+    await tgCall(env, "sendMessage", { chat_id: chatId, text: "Експортувати поки нічого." }, token2);
+    return;
+  }
+  const csvEsc = (v) => `"${String(v == null ? "" : v).replace(/"/g, '""').replace(/[\r\n]+/g, " ")}"`;
+  let out = "id,cat,lang,handle,email,created_utc,read,replied,body\n";
+  for (const r of items) {
+    out += [r.id, csvEsc(r.cat), csvEsc(r.lang), csvEsc(r.handle), csvEsc(r.email),
+      new Date((r.created || 0) * 1000).toISOString().slice(0, 16), r.is_read, r.replied, csvEsc(r.body)].join(",") + "\n";
+  }
+  let n = 0;
+  for (let i = 0; i < out.length && n < 3; i += 3900) {
+    await tgCall(env, "sendMessage", { chat_id: chatId, text: out.slice(i, i + 3900) }, token2);
+    n++;
+  }
+  await tgCall(env, "sendMessage", { chat_id: chatId, text: `📦 Експорт: ${items.length} рядків.` }, token2);
 }
 
 async function tgSend(env, html, markup) {
@@ -582,7 +835,8 @@ async function tgAskCats(env, chatId) {
   });
 }
 
-/* «📮 Мої відгуки»: останні 5 листів людини зі статусом відповіді */
+/* «📮 Мої відгуки»: останні 5 листів людини зі статусом відповіді,
+   бейджами досягнень і кнопкою «💬 Відповісти» під відповідженими листами. */
 async function tgMyFeedback(env, chatId) {
   const lang = (await tgLangGet(env, chatId)) || "uk";
   const t = L(lang);
@@ -594,16 +848,205 @@ async function tgMyFeedback(env, chatId) {
     await tgCall(env, "sendMessage", { chat_id: chatId, text: t.myNone });
     return;
   }
+  const cntAll = await env.DB.prepare("SELECT COUNT(*) AS n FROM feedback WHERE tgchat = ?").bind(chatId).first();
+  const cntRate = await env.DB.prepare("SELECT COUNT(*) AS n FROM feedback WHERE tgchat = ? AND cat = 'rating'").bind(chatId).first();
+  const qz = await tgQuizRow(env, chatId);
+  const badges = [];
+  if ((cntAll && cntAll.n) >= 1) badges.push("🌱");
+  if ((cntAll && cntAll.n) >= 5) badges.push("💬");
+  if ((cntRate && cntRate.n) >= 1) badges.push("⭐");
+  if (qz && qz.score >= 10) badges.push("🧠");
+  if (qz && qz.streak >= 3) badges.push("🔥");
   const lines = items.map((r) => {
     const when = new Date((r.created || 0) * 1000).toISOString().slice(0, 10);
     const st = r.replied ? t.stReplied : (r.is_read ? t.stRead : t.stSent);
     return `${FB_CATS[r.cat] || "•"} ${when} — ${st}\n${escHtml(String(r.body).slice(0, 120))}`;
   });
+  const replyRows = items.filter((r) => r.replied).map((r) => [{
+    text: `${t.thReply} · ${new Date((r.created || 0) * 1000).toISOString().slice(0, 10)}`,
+    callback_data: `th:${r.id}`
+  }]);
   await tgCall(env, "sendMessage", {
     chat_id: chatId,
-    text: `${t.myTitle}\n\n${lines.join("\n\n")}`.slice(0, 4000),
+    text: `${t.myTitle}${badges.length ? " " + badges.join(" ") : ""}\n\n${lines.join("\n\n")}`.slice(0, 4000),
+    parse_mode: "HTML", disable_web_page_preview: true,
+    reply_markup: replyRows.length ? { inline_keyboard: replyRows } : undefined
+  });
+}
+
+/* ---------- головне меню бота ---------- */
+
+async function tgSubOff(env, chatId) {
+  const r = await env.DB.prepare("SELECT off FROM tg_sub WHERE chat_id = ?").bind(chatId).first();
+  return r && r.off ? 1 : 0;
+}
+
+async function tgSubToggle(env, chatId) {
+  const off = (await tgSubOff(env, chatId)) ? 0 : 1;
+  await env.DB.prepare(
+    "INSERT INTO tg_sub (chat_id, off) VALUES (?, ?) ON CONFLICT(chat_id) DO UPDATE SET off = excluded.off"
+  ).bind(chatId, off).run();
+  return off;
+}
+
+function tgMenuKeyboard(t, off) {
+  return { inline_keyboard: [
+    [{ text: t.menuFb, callback_data: "mn:fb" }, { text: t.menuQuiz, callback_data: "mn:qz" }],
+    [{ text: t.myFb, callback_data: "mn:my" }, { text: t.langBtn, callback_data: "mn:lg" }],
+    [{ text: off ? t.menuNewsOff : t.menuNewsOn, callback_data: "mn:sub" }]
+  ] };
+}
+
+/* /start і /menu: спочатку мова, потім велике меню замість прямої анкети */
+async function tgStartMenu(env, chatId) {
+  const lang = await tgLangGet(env, chatId);
+  if (!lang) { await tgAskLang(env, chatId); return; }
+  const t = L(lang);
+  const off = await tgSubOff(env, chatId);
+  await tgCall(env, "sendMessage", {
+    chat_id: chatId, text: t.menuTitle, reply_markup: tgMenuKeyboard(t, off)
+  });
+}
+
+/* ---------- Python-квіз ---------- */
+
+async function tgQuizRow(env, chatId) {
+  return env.DB.prepare("SELECT score, streak, last_q FROM tg_quiz WHERE chat_id = ?").bind(chatId).first();
+}
+
+async function tgQuizPut(env, chatId, score, streak, lastQ) {
+  await env.DB.prepare(
+    "INSERT INTO tg_quiz (chat_id, score, streak, last_q, updated) VALUES (?, ?, ?, ?, ?)" +
+    " ON CONFLICT(chat_id) DO UPDATE SET score = excluded.score, streak = excluded.streak," +
+    " last_q = excluded.last_q, updated = excluded.updated"
+  ).bind(chatId, score, streak, lastQ, now()).run();
+}
+
+async function tgQuizAsk(env, chatId) {
+  const lang = await tgLangGet(env, chatId);
+  if (!lang) { await tgAskLang(env, chatId); return; }
+  const t = L(lang);
+  const prev = await tgQuizRow(env, chatId);
+  let qid = Math.floor(Math.random() * QUIZ.length);
+  if (prev && prev.last_q === qid) qid = (qid + 1) % QUIZ.length;
+  const q = QUIZ[qid];
+  await tgCall(env, "sendMessage", {
+    chat_id: chatId,
+    text: `${t.quizTitle}\n<code>${escHtml(q.code)}</code>`,
+    parse_mode: "HTML",
+    reply_markup: { inline_keyboard: q.opts.map((o, i) => [{ text: o.slice(0, 60), callback_data: `qz:${qid}:${i}` }]) }
+  });
+  await tgQuizPut(env, chatId, prev ? prev.score : 0, prev ? prev.streak : 0, qid);
+}
+
+async function tgQuizAnswer(env, cq, qid, idx) {
+  const chatId = cq.message.chat.id;
+  const t = L((await tgLangGet(env, chatId)) || "uk");
+  const q = QUIZ[qid];
+  if (!q) return;
+  const prev = (await tgQuizRow(env, chatId)) || { score: 0, streak: 0, last_q: qid };
+  /* Питання вже змінили — клік по старій кнопці ігноруємо */
+  if (prev.last_q !== qid) {
+    await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "…" });
+    return;
+  }
+  const ok = idx === q.a;
+  const score = ok ? prev.score + 1 : prev.score;
+  const streak = ok ? prev.streak + 1 : 0;
+  await tgQuizPut(env, chatId, score, streak, -1);
+  await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: ok ? "✅" : "❌" });
+  await tgCall(env, "editMessageText", {
+    chat_id: chatId, message_id: cq.message.message_id,
+    text: `${t.quizTitle}\n<code>${escHtml(q.code)}</code>\n\n` +
+      (ok ? t.quizCorrect : t.quizWrong.replace("{x}", "<code>" + escHtml(q.opts[q.a]) + "</code>")),
+    parse_mode: "HTML"
+  });
+  await tgCall(env, "sendMessage", {
+    chat_id: chatId,
+    text: t.quizScoreMsg.replace("{s}", String(score)).replace("{st}", String(streak)),
+    reply_markup: { inline_keyboard: [[
+      { text: t.quizNext, callback_data: "qz:next" },
+      { text: t.quizScoreBtn, callback_data: "qz:score" }
+    ]] }
+  });
+}
+
+async function tgQuizScore(env, chatId, cqId) {
+  const t = L((await tgLangGet(env, chatId)) || "uk");
+  const prev = (await tgQuizRow(env, chatId)) || { score: 0, streak: 0 };
+  await tgCall(env, "answerCallbackQuery", {
+    callback_query_id: cqId,
+    text: t.quizScoreMsg.replace("{s}", String(prev.score)).replace("{st}", String(prev.streak))
+  });
+}
+
+/* ---------- опитування: голос людини ---------- */
+
+async function tgPollText(env, poll) {
+  const votes = await env.DB.prepare(
+    "SELECT idx, COUNT(*) AS n FROM tg_poll_vote WHERE poll_id = ? GROUP BY idx"
+  ).bind(poll.id).all();
+  const counts = {};
+  let total = 0;
+  for (const v of (votes.results || [])) { counts[v.idx] = v.n; total += v.n; }
+  const opts = JSON.parse(poll.opts);
+  const lines = opts.map((o, i) => {
+    const n = counts[i] || 0;
+    const pct = total ? Math.round((n * 100) / total) : 0;
+    return `${escHtml(String(o))} — ${n} (${pct}%)`;
+  });
+  return `📊 <b>${escHtml(poll.question)}</b>\n\n${lines.join("\n")}\n👥 ${total}`;
+}
+
+async function tgPollVote(env, cq, pid, idx) {
+  const chatId = cq.message.chat.id;
+  const t = L((await tgLangGet(env, chatId)) || "uk");
+  const poll = await env.DB.prepare("SELECT * FROM tg_poll WHERE id = ?").bind(pid).first();
+  if (!poll) return;
+  if (poll.closed) {
+    await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: t.pollClosedMsg });
+    return;
+  }
+  await env.DB.prepare(
+    "INSERT INTO tg_poll_vote (poll_id, chat_id, idx) VALUES (?, ?, ?)" +
+    " ON CONFLICT(poll_id, chat_id) DO UPDATE SET idx = excluded.idx"
+  ).bind(pid, chatId, idx).run();
+  await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: t.pollVoted });
+  await tgCall(env, "sendMessage", {
+    chat_id: chatId, text: await tgPollText(env, poll),
     parse_mode: "HTML", disable_web_page_preview: true
   });
+}
+
+/* ---------- діалог: відповідь людини розробнику ---------- */
+
+async function tgThreadSet(env, chatId, fid) {
+  await env.DB.prepare(
+    "INSERT INTO tg_thread (chat_id, fid, updated) VALUES (?, ?, ?)" +
+    " ON CONFLICT(chat_id) DO UPDATE SET fid = excluded.fid, updated = excluded.updated"
+  ).bind(chatId, fid, now()).run();
+}
+
+async function tgThreadGet(env, chatId) {
+  return env.DB.prepare("SELECT fid FROM tg_thread WHERE chat_id = ?").bind(chatId).first();
+}
+
+/* Текст людини у відкритому діалозі — переслати власнику його ботом */
+async function tgThreadSend(env, from, chatId, text) {
+  const t = L((await tgLangGet(env, chatId)) || "uk");
+  const th = await tgThreadGet(env, chatId);
+  if (!th) return false;
+  await env.DB.prepare("DELETE FROM tg_thread WHERE chat_id = ?").bind(chatId).run();
+  const who = from.username ? "@" + escHtml(from.username) : escHtml(from.first_name || "анонімно");
+  if (env.TG_CHAT_ID) {
+    await tgCall(env, "sendMessage", {
+      chat_id: env.TG_CHAT_ID,
+      text: `↩️ <b>Відповідь людини (відгук #${th.fid})</b>\n${who}:\n${escHtml(text.slice(0, FB_MAX))}`.slice(0, 4000),
+      parse_mode: "HTML", disable_web_page_preview: true
+    }, env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN);
+  }
+  await tgCall(env, "sendMessage", { chat_id: chatId, text: t.thSent });
+  return true;
 }
 
 async function tgDraftGet(env, chatId) {
@@ -694,6 +1137,42 @@ async function handleFbFormCallback(env, cq) {
     await tgMyFeedback(env, chatId);
     return;
   }
+  /* Кнопки головного меню */
+  const mn = data.match(/^mn:(fb|qz|my|lg|sub)$/);
+  if (mn) {
+    await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id });
+    if (mn[1] === "fb") { await tgAskCats(env, chatId); return; }
+    if (mn[1] === "qz") { await tgQuizAsk(env, chatId); return; }
+    if (mn[1] === "my") { await tgMyFeedback(env, chatId); return; }
+    if (mn[1] === "lg") { await tgAskLang(env, chatId); return; }
+    const off = await tgSubToggle(env, chatId);
+    await tgCall(env, "sendMessage", { chat_id: chatId, text: off ? t.newsOffMsg : t.newsOnMsg });
+    return;
+  }
+  /* Квіз: наступне питання, рахунок і відповідь на конкретне */
+  if (data === "qz:next") {
+    await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id });
+    await tgQuizAsk(env, chatId);
+    return;
+  }
+  if (data === "qz:score") { await tgQuizScore(env, chatId, cq.id); return; }
+  const qz = data.match(/^qz:(\d+):(\d)$/);
+  if (qz) {
+    if (tooMany("tgqz:" + chatId, 20, 60)) return;
+    await tgQuizAnswer(env, cq, Number(qz[1]), Number(qz[2]));
+    return;
+  }
+  /* Голос в опитуванні */
+  const pv = data.match(/^pv:(\d+):(\d)$/);
+  if (pv) { await tgPollVote(env, cq, Number(pv[1]), Number(pv[2])); return; }
+  /* «💬 Відповісти» у «Моїх відгуках» — відкрити діалог із розробником */
+  const th = data.match(/^th:(\d+)$/);
+  if (th) {
+    await tgThreadSet(env, chatId, Number(th[1]));
+    await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id });
+    await tgCall(env, "sendMessage", { chat_id: chatId, text: t.thAsk });
+    return;
+  }
   if (data === "fc:rating") {
     await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: t.chosen });
     await tgCall(env, "sendMessage", {
@@ -735,13 +1214,20 @@ async function tgUserFlow(env, msg) {
   const t = L(lang);
   if (text === "/cancel") {
     if (d) await env.DB.prepare("DELETE FROM tg_draft WHERE chat_id = ?").bind(chatId).run();
+    await env.DB.prepare("DELETE FROM tg_thread WHERE chat_id = ?").bind(chatId).run();
     await tgCall(env, "sendMessage", { chat_id: chatId, text: t.cancelled });
     return;
   }
   if (text === "/my") { await tgMyFeedback(env, chatId); return; }
   if (text === "/lang") { await tgAskLang(env, chatId); return; }
+  if (text === "/quiz") { await tgQuizAsk(env, chatId); return; }
+  if (!d && (text === "/start" || text === "/menu")) { await tgStartMenu(env, chatId); return; }
+  if (!d && !text.startsWith("/")) {
+    /* Відкрите «віконце відповіді» розробнику має пріоритет над анкетою */
+    if (await tgThreadSend(env, msg.from || {}, chatId, text)) return;
+  }
   if (!d) {
-    await tgAskCats(env, chatId);
+    await tgStartMenu(env, chatId);
     return;
   }
   const from = msg.from || {};
@@ -1204,7 +1690,7 @@ async function handle2(request, env, ctx) {
     if (cq && String(chatId) === String(env.TG_CHAT_ID) && /^(r:|rd:|rp:)/.test(data)) {
       await ensureSchema(env);
       await handleFbCallback(env, cq);
-    } else if (cq && /^(fc:|fr:|fs$|lg:|my$|lang$)/.test(data)) {
+    } else if (cq && /^(fc:|fr:|fs$|lg:|my$|lang$|mn:|qz:|pv:|th:)/.test(data)) {
       await ensureSchema(env);
       await handleFbFormCallback(env, cq);
     }
@@ -1229,7 +1715,10 @@ async function handle2(request, env, ctx) {
     const cqChat = cq && cq.message && cq.message.chat && cq.message.chat.id;
     if (cq && String(cqChat) === String(env.TG_CHAT_ID)) {
       await ensureSchema(env);
-      await handleFbCallback(env, cq, env.TG2_BOT_TOKEN);
+      const cqd = String((cq && cq.data) || "");
+      /* Кнопки розсилки й опитувань — окремо від кнопок під листами */
+      if (/^(bc:|pl:)/.test(cqd)) await handleOwnerMiscCallback(env, cq);
+      else await handleFbCallback(env, cq, env.TG2_BOT_TOKEN);
     }
     const msg2 = upd && upd.message;
     const m2Chat = msg2 && msg2.chat && msg2.chat.id;
@@ -1242,10 +1731,18 @@ async function handle2(request, env, ctx) {
         await tgOwnerList(env, m2Chat);
       } else if (msg2.text === "/unread") {
         await tgOwnerUnread(env, m2Chat);
+      } else if (msg2.text.startsWith("/broadcast ")) {
+        await tgOwnerBroadcast(env, m2Chat, msg2.text.slice(11).trim());
+      } else if (msg2.text.startsWith("/poll ")) {
+        await tgOwnerPoll(env, m2Chat, msg2.text.slice(6).trim());
+      } else if (msg2.text.startsWith("/search ")) {
+        await tgOwnerSearch(env, m2Chat, msg2.text.slice(8).trim());
+      } else if (msg2.text === "/export") {
+        await tgOwnerExport(env, m2Chat);
       } else if (msg2.text === "/help" || msg2.text === "/start") {
         await tgCall(env, "sendMessage", {
           chat_id: m2Chat,
-          text: "Особистий бот відгуків 🐍\n\n/stats — зведена статистика\n/list — останні 5 відгуків із кнопками\n/unread — усі непрочитані відгуки\n\nЩопонеділка о 9:00 UTC бот сам надсилає дайджест за тиждень.\n\nЩоб відповісти людині — натисни «💬 Відповісти людині» під її листом і напиши текст. Скасувати — /cancel."
+          text: "Особистий бот відгуків 🐍\n\n/stats — зведена статистика\n/list — останні 5 відгуків із кнопками\n/unread — усі непрочитані відгуки\n/search слово — пошук у відгуках\n/export — останні 200 відгуків у CSV\n/broadcast текст — новина всім користувачам бота (з підтвердженням)\n/poll питання | варіант1 | варіант2 — опитування всіх\n\nЩопонеділка о 9:00 UTC бот сам надсилає дайджест за тиждень.\n\nЩоб відповісти людині — натисни «💬 Відповісти людині» під її листом і напиши текст. Її відповіді приходитимуть позначені ↩️. Скасувати — /cancel."
         }, env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN);
       } else {
         await tgOwnerReply(env, m2Chat, msg2.text.trim());

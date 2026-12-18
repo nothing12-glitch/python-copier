@@ -3,10 +3,27 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.25";
+  const VERSION = "26.12.26";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.26": {
+      uk: [
+        "Telegram-бот перетворився на цілу платформу: головне меню з розділами, «🎯 Python-квіз» із 20 задачами на код, рахунком і серією правильних відповідей, а в «📮 Моїх відгуках» — бейджі досягнень 🌱⭐🧠🔥",
+        "Тепер ти можеш відповісти розробнику прямо в боті: коли під твоїм відгуком з'явиться кнопка «💬 Відповісти», твій текст піде розробнику особисто",
+        "Керування новинами: кнопка «🔕/🔔 Новини» вмикає чи вимикає оголошення від розробника, а опитування приходять прямо в бот — голосуй одним дотиком"
+      ],
+      en: [
+        "The Telegram bot grew into a whole platform: a main menu, a \"🎯 Python quiz\" with 20 code challenges, score and answer streaks, plus achievement badges 🌱⭐🧠🔥 in \"📮 My feedback\"",
+        "You can now reply to the developer right in the bot: when a \"💬 Reply\" button appears under your feedback, your text goes to the developer personally",
+        "News control: the \"🔕/🔔 News\" button turns developer announcements on or off, and polls arrive right in the bot — vote with a single tap"
+      ],
+      tr: [
+        "Telegram botu kocaman bir platforma dönüştü: ana menü, 20 kod soruluk «🎯 Python quiz», skor ve seri takibi, ayrıca «📮 Geri bildirimlerim» içinde başarı rozetleri 🌱⭐🧠🔥",
+        "Artık geliştiriciye doğrudan bottan yanıt verebilirsin: geri bildiriminin altında «💬 Yanıtla» düğmesi çıktığında yazın geliştiriciye bizzat ulaşır",
+        "Haber yönetimi: «🔕/🔔 Haberler» düğmesi duyuruları açar ya da kapatır; anketler doğrud bota gelir — tek dokunuşla oy ver"
+      ]
+    },
     "26.12.25": {
       uk: [
         "Telegram-бот зворотного зв'язку тепер розмовляє трьома мовами — українською, англійською та турецькою: обери мову на старті або перемкни кнопкою «🌐 Мова» будь-коли",
