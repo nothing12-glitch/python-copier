@@ -3,10 +3,21 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.23";
+  const VERSION = "26.12.24";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.24": {
+      uk: [
+        "Майстер «З чого саме заходиш?» більше не питає одне й те саме після кожного перезавантаження — твоя відповідь запам'ятовується"
+      ],
+      en: [
+        "The \"What device are you visiting from?\" wizard no longer asks the same questions after every reload — your answer is now remembered"
+      ],
+      tr: [
+        "\"Hangi cihazdan giriyorsun?\" sihirbazı artık her yenilemede aynı soruları sormuyor — yanıtınız hatırlanıyor"
+      ]
+    },
     "26.12.23": {
       uk: [
         "Клавіатурна навігація стала зручнішою: кнопки, чипи, вкладки та посилання у класичній темі тепер показують чітке кільце фокуса під час переходу клавішею Tab",

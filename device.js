@@ -323,6 +323,7 @@
      залізо + реальний час кадра. Вирок запам'ятовується один раз, щоб не
      міряти щовходу; перемикач у Налаштуваннях перекриває його. */
   const PERF_KEY = "app.perfAuto";
+  const ASKED_KEY = "app.deviceAsked";
 
   function gpuName() {
     try {
@@ -430,6 +431,7 @@
      лишив інтерфейс у стані «ні наше, ні ваше». */
   function ask() {
     if (document.getElementById("deviceAsk")) { markAnswered(); return; }
+    try { if (global.localStorage.getItem(ASKED_KEY)) { markAnswered(); return; } } catch (e) {}
     const s = L();
     const detected = detect();
 
@@ -452,7 +454,10 @@
     function sfx(name) {
       if (global.Audio2 && global.Audio2.SFX) global.Audio2.SFX[name]();
     }
-    function close() { wrap.remove(); markAnswered(); }
+    function close() {
+      try { global.localStorage.setItem(ASKED_KEY, "1"); } catch (e) {}
+      wrap.remove(); markAnswered();
+    }
     function deny() {
       note.textContent = "";
       const b = document.createElement("b");
