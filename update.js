@@ -3,10 +3,24 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.21";
+  const VERSION = "26.12.22";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.22": {
+      uk: [
+        "Фонова сітка нової теми більше не перемальовує екран щомиті: її дрейф переведено на transform, тож кадри не просідають навіть на ноутбуках із усіма ефектами",
+        "Кеш Service Worker піднято до pc-v120, щоб після оновлення старі записи не могли віддавати давній CSS і сторінки"
+      ],
+      en: [
+        "The new theme's background grid no longer repaints the screen every frame: its drift now runs on transform, so frame rates hold up even on laptops with all effects on",
+        "Service Worker cache bumped to pc-v120 so stale entries can't serve old CSS or pages after an update"
+      ],
+      tr: [
+        "Yeni temanın arka plan ızgarası artık her karede ekranı yeniden boyamıyor: kayma transform'a taşındı, tüm efektler açıkken bile dizüstülerde kareler düşmüyor",
+        "Service Worker önbelleği pc-v120'ye yükseltildi; güncelleme sonrası eski kayıtlar bayat CSS veya sayfa veremez"
+      ]
+    },
     "26.12.21": {
       uk: [
         "У вікні «Відгуки» з'явився третій спосіб — «Через Telegram»: кнопка відкриває чат із ботом, де коротка анкета проведе тебе крок за кроком",
