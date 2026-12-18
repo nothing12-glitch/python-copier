@@ -653,7 +653,10 @@ async function ghUser(env, gh) {
 /* ---------- обробка ---------- */
 
 function allowsOrigin(env, origin) {
-  if (!origin || !env.ALLOWED_ORIGIN) return false;
+  if (!origin) return false;
+  /* локальна розробка: loopback-origin дозволяємо завжди, без bindings */
+  if (/^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(origin)) return true;
+  if (!env.ALLOWED_ORIGIN) return false;
   return env.ALLOWED_ORIGIN.split(",").some((o) => o.trim() === origin);
 }
 

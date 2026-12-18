@@ -3,10 +3,24 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.22";
+  const VERSION = "26.12.23";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.23": {
+      uk: [
+        "Клавіатурна навігація стала зручнішою: кнопки, чипи, вкладки та посилання у класичній темі тепер показують чітке кільце фокуса під час переходу клавішею Tab",
+        "Локальний запуск сайту (localhost або 127.0.0.1) більше не наштовхується на CORS у хмарному API — розробникам не потрібні додаткові налаштування"
+      ],
+      en: [
+        "Keyboard navigation is friendlier: buttons, chips, tabs and links in the classic theme now show a clear focus ring when you Tab through them",
+        "Running the site locally (localhost or 127.0.0.1) no longer hits CORS in the cloud API — no extra setup needed for developers"
+      ],
+      tr: [
+        "Klavyeyle gezinme daha rahat: klasik temada düğmeler, çipler, sekmeler ve bağlantılar Tab ile geçişte net bir odak halkası gösteriyor",
+        "Siteyi yerelde çalıştırmak (localhost veya 127.0.0.1) artık bulut API'sinde CORS'a takılmıyor — geliştiriciler için ek ayar gerekmez"
+      ]
+    },
     "26.12.22": {
       uk: [
         "Фонова сітка нової теми більше не перемальовує екран щомиті: її дрейф переведено на transform, тож кадри не просідають навіть на ноутбуках із усіма ефектами",

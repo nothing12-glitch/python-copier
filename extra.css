@@ -3663,3 +3663,10 @@ body[data-style="new"] .field-eye:hover{background:var(--nu-surface);color:var(-
 .more-sheet-grid button.is-locked{opacity:.6}
 .more-sheet-grid button .rail-lock{top:6px;inset-inline-end:6px;font-size:16px}
 body[data-style="new"] .rail-lock{color:var(--nu-dim)}
+
+/* ========== 26.12.23: видимий фокус у класичній темі ========== */
+.btn:focus-visible, .icon-btn:focus-visible, .chip-btn:focus-visible, .chip:focus-visible,
+.tab-btn:focus-visible, .more-sheet-btn:focus-visible, .more-sheet-grid button:focus-visible,
+a:focus-visible, select:focus-visible {
+  outline: 2px solid var(--md-primary); outline-offset: 2px;
+}
