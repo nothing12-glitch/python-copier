@@ -15,4 +15,8 @@ ADMIN_HANDLES = "gh-nothing12-glitch"
 # Числовий chat.id власника для листів про відгуки.
 TG_CHAT_ID = "8666312308"
 
+[triggers]
+# Щотижневий дайджест відгуків: понеділок, 9:00 UTC.
+crons = ["0 9 * * 1"]
+
 # SESSION_SECRET і TG_BOT_TOKEN не тут: npx wrangler secret put SESSION_SECRET / TG_BOT_TOKEN

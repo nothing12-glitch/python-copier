@@ -19,6 +19,103 @@ const FB_MAX = 2000;
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
 const LANG_RE = /^[a-z][a-z-]{1,4}$/;
 
+/* Анкета бота трьома мовами — як і сайт. Тексти для власника лишаються
+   українськими: він один, і перекладати їх сенсу немає. */
+const TG_LANGS = ["uk", "en", "tr"];
+const TG_L = {
+  uk: {
+    langAsk: "Привіт! Я бот зворотного зв'язку Python Copier 🐍\nОбери мову анкети:",
+    catsTitle: "Python Copier — зворотний зв'язок 💬\nЩо хочеш повідомити?",
+    catBug: "🐞 Баг",
+    catIdea: "💡 Ідея",
+    catThanks: "🙏 Подяка",
+    catRating: "⭐ ОЦІНКА САЙТУ",
+    myFb: "📮 Мої відгуки",
+    langBtn: "🌐 Мова",
+    rateTitle: "Оціни сайт загалом\n1 — дуже погано, 5 — супер",
+    yourRate: "Твоя оцінка: {stars} {n}/5",
+    chosen: "Обрано!",
+    thanks: "Дякую!",
+    rateLow: "Чому ти поставив таку оцінку і чого не вистачило?\nНапиши сюди — це найцінніше для розвитку сайту.\nСкасувати — /cancel",
+    rateHigh: "Дякую! Напиши, чому наш сайт тобі так сподобався — що найкорисніше?\nСкасувати — /cancel",
+    writeBody: "Напиши текст відгуку (до 2000 символів).\nСкасувати — /cancel",
+    cancelled: "Скасовано 👍",
+    tooShort: "Напиши, будь ласка, трохи більше — хоча б речення 🙂",
+    fewWords: "Напиши хоча б пару слів 🙂 Або /cancel.",
+    emailAsk: "Як хочеш, щоб я відповів — надішли сюди email.\nАбо просто надішли повідомлення далі без нього.",
+    noEmail: "📤 Надіслати без email",
+    notEmail: "Це не схоже на email 🤔 Надішли email, натисни «Надіслати без email» або /cancel.",
+    sent: "Дякую! Твій відгук надіслано розробнику 💙",
+    devReply: "Ось відповідь від розробника:\n\n{text}",
+    myTitle: "📮 <b>Твої відгуки</b>",
+    myNone: "Ти ще не залишав відгуків — обери кнопку вище, щоб почати 🙂",
+    stSent: "📨 надіслано",
+    stRead: "👀 прочитано",
+    stReplied: "💬 є відповідь"
+  },
+  en: {
+    langAsk: "Hi! I'm the Python Copier feedback bot 🐍\nChoose your survey language:",
+    catsTitle: "Python Copier — feedback 💬\nWhat would you like to tell us?",
+    catBug: "🐞 Bug",
+    catIdea: "💡 Idea",
+    catThanks: "🙏 Thanks",
+    catRating: "⭐ RATE THE SITE",
+    myFb: "📮 My feedback",
+    langBtn: "🌐 Language",
+    rateTitle: "Rate the site overall\n1 — very bad, 5 — great",
+    yourRate: "Your rating: {stars} {n}/5",
+    chosen: "Selected!",
+    thanks: "Thank you!",
+    rateLow: "Why did you give this rating and what was missing?\nWrite it here — it's the most valuable input for the site.\nCancel — /cancel",
+    rateHigh: "Thank you! Tell us why you liked the site — what was most useful?\nCancel — /cancel",
+    writeBody: "Write your feedback (up to 2000 characters).\nCancel — /cancel",
+    cancelled: "Cancelled 👍",
+    tooShort: "Please write a bit more — at least a sentence 🙂",
+    fewWords: "Write at least a couple of words 🙂 Or /cancel.",
+    emailAsk: "Want a reply? Send your email here.\nOr just continue without it.",
+    noEmail: "📤 Send without email",
+    notEmail: "That doesn't look like an email 🤔 Send an email, tap \"Send without email\" or /cancel.",
+    sent: "Thank you! Your feedback has been sent to the developer 💙",
+    devReply: "Here is a reply from the developer:\n\n{text}",
+    myTitle: "📮 <b>Your feedback</b>",
+    myNone: "You haven't left any feedback yet — pick a button above to start 🙂",
+    stSent: "📨 sent",
+    stRead: "👀 read",
+    stReplied: "💬 developer replied"
+  },
+  tr: {
+    langAsk: "Merhaba! Ben Python Copier geri bildirim botuyum 🐍\nAnket dilini seç:",
+    catsTitle: "Python Copier — geri bildirim 💬\nNe söylemek istersin?",
+    catBug: "🐞 Hata",
+    catIdea: "💡 Fikir",
+    catThanks: "🙏 Teşekkür",
+    catRating: "⭐ SİTEYİ PUANLA",
+    myFb: "📮 Geri bildirimlerim",
+    langBtn: "🌐 Dil",
+    rateTitle: "Siteyi genel olarak puanla\n1 — çok kötü, 5 — harika",
+    yourRate: "Puanın: {stars} {n}/5",
+    chosen: "Seçildi!",
+    thanks: "Teşekkürler!",
+    rateLow: "Bu puanı neden verdin, ne eksikti?\nBuraya yaz — site için en değerlisi bu.\nİptal — /cancel",
+    rateHigh: "Teşekkürler! Siteyi neden beğendin — en faydalı neydi?\nİptal — /cancel",
+    writeBody: "Geri bildirimini yaz (en fazla 2000 karakter).\nİptal — /cancel",
+    cancelled: "İptal edildi 👍",
+    tooShort: "Lütfen biraz daha yaz — en az bir cümle 🙂",
+    fewWords: "En az birkaç kelime yaz 🙂 Ya da /cancel.",
+    emailAsk: "Yanıt ister misin? Email adresini buraya gönder.\nYa da onsuz devam et.",
+    noEmail: "📤 Email olmadan gönder",
+    notEmail: "Bu bir email'e benzemiyor 🤔 Email gönder, \"Email olmadan gönder\"e dokun ya da /cancel.",
+    sent: "Teşekkürler! Geri bildirimin geliştiriciye gönderildi 💙",
+    devReply: "Geliştiriciden yanıt:\n\n{text}",
+    myTitle: "📮 <b>Geri bildirimlerin</b>",
+    myNone: "Henüz geri bildirim bırakmadın — başlamak için yukarıdan bir düğme seç 🙂",
+    stSent: "📨 gönderildi",
+    stRead: "👀 okundu",
+    stReplied: "💬 yanıt var"
+  }
+};
+const L = (lang) => TG_L[TG_LANGS.includes(lang) ? lang : "uk"];
+
 /* ---------- допоміжне ---------- */
 
 const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)))
@@ -158,6 +255,10 @@ const MIGRATIONS = [
    )`,
   `CREATE TABLE IF NOT EXISTS tg_reply (
      chat_id INTEGER PRIMARY KEY, fid INTEGER NOT NULL, updated INTEGER NOT NULL
+   )`,
+  "ALTER TABLE feedback ADD COLUMN replied INTEGER NOT NULL DEFAULT 0",
+  `CREATE TABLE IF NOT EXISTS tg_lang (
+     chat_id INTEGER PRIMARY KEY, lang TEXT NOT NULL, updated INTEGER NOT NULL
    )`
 ];
 let schema = null;
@@ -254,10 +355,14 @@ async function tgOwnerReply(env, chatId, text) {
       { chat_id: chatId, text: "Цей автор писав не з Telegram — відповісти неможливо 🤔" }, ownerToken);
     return;
   }
+  const rlang = (await tgLangGet(env, row.tgchat)) || "uk";
   const res = await tgCall(env, "sendMessage", {
     chat_id: row.tgchat,
-    text: "Ось відповідь від розробника:\n\n" + text.slice(0, 4000)
+    text: L(rlang).devReply.replace("{text}", text.slice(0, 3900))
   });
+  if (res && res.ok) {
+    await env.DB.prepare("UPDATE feedback SET replied = 1 WHERE id = ?").bind(t.fid).run();
+  }
   await tgCall(env, "sendMessage", {
     chat_id: chatId,
     text: res && res.ok ? "Відповідь надіслано автору ✅"
@@ -265,11 +370,12 @@ async function tgOwnerReply(env, chatId, text) {
   }, ownerToken);
 }
 
-/* Статистика по відгуках для команди /stats */
-async function tgOwnerStats(env, chatId) {
+/* Зведені цифри відгуків — для /stats і щотижневого дайджесту */
+async function fbStats(env) {
   const total = await env.DB.prepare("SELECT COUNT(*) AS n FROM feedback").first();
   const byCat = await env.DB.prepare("SELECT cat, COUNT(*) AS n FROM feedback GROUP BY cat").all();
   const unread = await env.DB.prepare("SELECT COUNT(*) AS n FROM feedback WHERE is_read = 0").first();
+  const week = await env.DB.prepare("SELECT COUNT(*) AS n FROM feedback WHERE created > ?").bind(now() - 7 * 86400).first();
   const rows = await env.DB.prepare("SELECT body FROM feedback WHERE cat = 'rating'").all();
   let sum = 0, cnt = 0;
   for (const r of (rows.results || [])) {
@@ -277,38 +383,74 @@ async function tgOwnerStats(env, chatId) {
     if (m) { sum += Number(m[1]); cnt++; }
   }
   const avg = cnt ? (sum / cnt).toFixed(1) : "—";
-  const lines = (byCat.results || []).map((c) => `${FB_CATS[c.cat]} ${c.cat} — ${c.n}`);
+  const lines = (byCat.results || []).map((c) => `${FB_CATS[c.cat]} ${c.cat} — ${c.n}`).join("\n");
+  return { total: total.n, unread: unread.n, week: week.n, cnt, avg, lines };
+}
+
+async function tgOwnerStats(env, chatId) {
+  const s = await fbStats(env);
   const text =
     `📊 <b>Статистика відгуків</b>\n` +
-    `Всього: ${total.n}\n` +
-    `Непрочитано: ${unread.n}\n` +
-    `Оцінка сайту: ${cnt} разів, середня ${avg}/5\n\n` +
-    lines.join("\n");
+    `Всього: ${s.total}\n` +
+    `Непрочитано: ${s.unread}\n` +
+    `За тиждень: ${s.week}\n` +
+    `Оцінка сайту: ${s.cnt} разів, середня ${s.avg}/5\n\n` +
+    s.lines;
   await tgCall(env, "sendMessage", {
     chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true
   }, env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN);
 }
 
-/* Останні відгуки для команди /list */
-async function tgOwnerList(env, chatId, limit = 5) {
-  const rows = await env.DB.prepare(
-    "SELECT id, cat, body, handle, created, tgchat, rating, is_read FROM feedback ORDER BY id DESC LIMIT ?"
-  ).bind(limit).all();
+/* Cron-дайджест: щопонеділка о 9:00 UTC власник отримує зведення за тиждень */
+async function weeklyDigest(env) {
+  await ensureSchema(env);
+  if (!env.TG_CHAT_ID) return;
+  const s = await fbStats(env);
+  await tgCall(env, "sendMessage", {
+    chat_id: env.TG_CHAT_ID,
+    text:
+      `📅 <b>Щотижневий дайджест відгуків</b>\n` +
+      `За тиждень: ${s.week}\n` +
+      `Всього: ${s.total}\n` +
+      `Непрочитано: ${s.unread}\n` +
+      `Оцінка сайту: ${s.cnt} разів, середня ${s.avg}/5\n\n` +
+      s.lines,
+    parse_mode: "HTML", disable_web_page_preview: true
+  }, env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN);
+}
+
+/* Листи власнику з кнопками: спільний рендер для /list і /unread */
+const OWNER_LETTER_COLS = "SELECT id, cat, body, handle, lang, created, tgchat, rating, is_read, replied FROM feedback";
+
+async function tgOwnerLetters(env, chatId, sql, limit, emptyText) {
+  const rows = await env.DB.prepare(sql).bind(limit).all();
   const items = rows.results || [];
   if (!items.length) {
-    await tgCall(env, "sendMessage", { chat_id: chatId, text: "Поки що немає відгуків." }, env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN);
+    await tgCall(env, "sendMessage", { chat_id: chatId, text: emptyText }, env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN);
     return;
   }
   for (const r of items) {
     const who = r.handle ? "@" + escHtml(r.handle) : escHtml("анонімно");
     const when = new Date((r.created || 0) * 1000).toISOString().slice(0, 16).replace("T", " ");
     const readMark = r.is_read ? " ✅" : "";
-    const text = `🐍 <b>Відгук python-copier</b>\n${FB_CATS[r.cat]} ${escHtml(r.cat)} · ${who} · 🌐 uk · 🕒 ${when} UTC${readMark}\n${escHtml(r.body)}`.slice(0, 4000);
+    const repliedMark = r.replied ? " 💬" : "";
+    const lang = TG_LANGS.includes(r.lang) ? r.lang : "uk";
+    const text = `🐍 <b>Відгук python-copier</b>\n${FB_CATS[r.cat]} ${escHtml(r.cat)} · ${who} · 🌐 ${lang} · 🕒 ${when} UTC${readMark}${repliedMark}\n${escHtml(r.body)}`.slice(0, 4000);
     await tgCall(env, "sendMessage", {
       chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true,
       reply_markup: fbKeyboard(r.id, r.rating || 0, r.is_read ? 1 : 0, r.tgchat)
     }, env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN);
   }
+}
+
+/* Останні відгуки для команди /list */
+async function tgOwnerList(env, chatId, limit = 5) {
+  await tgOwnerLetters(env, chatId, OWNER_LETTER_COLS + " ORDER BY id DESC LIMIT ?", limit, "Поки що немає відгуків.");
+}
+
+/* Непрочитані відгуки для команди /unread */
+async function tgOwnerUnread(env, chatId) {
+  await tgOwnerLetters(env, chatId, OWNER_LETTER_COLS + " WHERE is_read = 0 ORDER BY id DESC LIMIT ?", 10, "Усе прочитано ✅");
 }
 
 async function tgSend(env, html, markup) {
@@ -379,15 +521,47 @@ async function handleFbCallback(env, cq, token) {
    тримаємо в tg_draft: stage 1 — чекаємо текст, stage 2 — чекаємо email. */
 const FB_DRAFT_TTL = 86400;
 
-function fbCatKeyboard() {
+async function tgLangGet(env, chatId) {
+  const r = await env.DB.prepare("SELECT lang FROM tg_lang WHERE chat_id = ?").bind(chatId).first();
+  return r && TG_LANGS.includes(r.lang) ? r.lang : null;
+}
+
+async function tgLangSet(env, chatId, lang) {
+  await env.DB.prepare(
+    "INSERT INTO tg_lang (chat_id, lang, updated) VALUES (?, ?, ?)" +
+    " ON CONFLICT(chat_id) DO UPDATE SET lang = excluded.lang, updated = excluded.updated"
+  ).bind(chatId, lang, now()).run();
+}
+
+function fbLangKeyboard() {
+  return { inline_keyboard: [[
+    { text: "🇺🇦 Українська", callback_data: "lg:uk" },
+    { text: "🇬🇧 English", callback_data: "lg:en" },
+    { text: "🇹🇷 Türkçe", callback_data: "lg:tr" }
+  ]] };
+}
+
+async function tgAskLang(env, chatId) {
+  await tgCall(env, "sendMessage", {
+    chat_id: chatId,
+    text: TG_L.uk.langAsk + "\nChoose your language / Dilini seç",
+    reply_markup: fbLangKeyboard()
+  });
+}
+
+function fbCatKeyboard(t) {
   return { inline_keyboard: [
     [
-      { text: "🐞 Баг", callback_data: "fc:bug" },
-      { text: "💡 Ідея", callback_data: "fc:idea" },
-      { text: "🙏 Подяка", callback_data: "fc:thanks" }
+      { text: t.catBug, callback_data: "fc:bug" },
+      { text: t.catIdea, callback_data: "fc:idea" },
+      { text: t.catThanks, callback_data: "fc:thanks" }
     ],
     /* Оцінка сайту — як питання «Оціни сайт загалом» у Google Формі. */
-    [{ text: "⭐ ОЦІНКА САЙТУ", callback_data: "fc:rating" }]
+    [{ text: t.catRating, callback_data: "fc:rating" }],
+    [
+      { text: t.myFb, callback_data: "my" },
+      { text: t.langBtn, callback_data: "lang" }
+    ]
   ] };
 }
 
@@ -398,10 +572,37 @@ function fbScaleKeyboard() {
 }
 
 async function tgAskCats(env, chatId) {
+  const lang = await tgLangGet(env, chatId);
+  if (!lang) { await tgAskLang(env, chatId); return; }
+  const t = L(lang);
   await tgCall(env, "sendMessage", {
     chat_id: chatId,
-    text: "Python Copier — зворотний зв'язок 💬\nЩо хочеш повідомити?",
-    reply_markup: fbCatKeyboard()
+    text: t.catsTitle,
+    reply_markup: fbCatKeyboard(t)
+  });
+}
+
+/* «📮 Мої відгуки»: останні 5 листів людини зі статусом відповіді */
+async function tgMyFeedback(env, chatId) {
+  const lang = (await tgLangGet(env, chatId)) || "uk";
+  const t = L(lang);
+  const rows = await env.DB.prepare(
+    "SELECT id, cat, body, is_read, replied, created FROM feedback WHERE tgchat = ? ORDER BY id DESC LIMIT 5"
+  ).bind(chatId).all();
+  const items = rows.results || [];
+  if (!items.length) {
+    await tgCall(env, "sendMessage", { chat_id: chatId, text: t.myNone });
+    return;
+  }
+  const lines = items.map((r) => {
+    const when = new Date((r.created || 0) * 1000).toISOString().slice(0, 10);
+    const st = r.replied ? t.stReplied : (r.is_read ? t.stRead : t.stSent);
+    return `${FB_CATS[r.cat] || "•"} ${when} — ${st}\n${escHtml(String(r.body).slice(0, 120))}`;
+  });
+  await tgCall(env, "sendMessage", {
+    chat_id: chatId,
+    text: `${t.myTitle}\n\n${lines.join("\n\n")}`.slice(0, 4000),
+    parse_mode: "HTML", disable_web_page_preview: true
   });
 }
 
@@ -426,14 +627,15 @@ async function tgDraftPut(env, chatId, cat, body, stage) {
 /* Готовий відгук: зберегти як із застосунку, подякувати людині й
    показати власнику його особистим ботом з кнопками оцінки. ownerExtra —
    підказка власнику (наприклад, «відповіси автору?»). */
-async function tgFinalize(env, from, chatId, cat, body, email, ownerExtra) {
+async function tgFinalize(env, from, chatId, cat, body, email, ownerExtra, lang = "uk") {
   await env.DB.prepare("DELETE FROM tg_draft WHERE chat_id = ?").bind(chatId).run();
+  const langTag = TG_LANGS.includes(lang) ? lang : "uk";
   const ins = await env.DB.prepare(
     "INSERT INTO feedback (cat, body, email, handle, lang, created, tgchat) VALUES (?, ?, ?, ?, ?, ?, ?)"
-  ).bind(cat, body, email, from.username || null, "uk", now(), chatId).run();
+  ).bind(cat, body, email, from.username || null, langTag, now(), chatId).run();
   const fid = (ins && ins.meta && ins.meta.last_row_id) || 0;
   await tgCall(env, "sendMessage",
-    { chat_id: chatId, text: "Дякую! Твій відгук надіслано розробнику 💙" });
+    { chat_id: chatId, text: L(langTag).sent });
   if (!env.TG_CHAT_ID) return;
   const who = from.username ? "@" + escHtml(from.username) : escHtml(from.first_name || "анонімно");
   const when = new Date().toISOString().slice(0, 16).replace("T", " ");
@@ -441,7 +643,7 @@ async function tgFinalize(env, from, chatId, cat, body, email, ownerExtra) {
   const extra = ownerExtra ? `\n${ownerExtra}` : "";
   const res = await tgCall(env, "sendMessage", {
     chat_id: env.TG_CHAT_ID,
-    text: `🐍 <b>Відгук python-copier</b>\n${FB_CATS[cat]} ${escHtml(cat)} · ${who} · 🌐 uk · 🕒 ${when} UTC\n${mailLine}${escHtml(body)}${extra}`.slice(0, 4000),
+    text: `🐍 <b>Відгук python-copier</b>\n${FB_CATS[cat]} ${escHtml(cat)} · ${who} · 🌐 ${langTag} · 🕒 ${when} UTC\n${mailLine}${escHtml(body)}${extra}`.slice(0, 4000),
     parse_mode: "HTML",
     disable_web_page_preview: true,
     reply_markup: fbKeyboard(fid, 0, 0, chatId)
@@ -453,17 +655,15 @@ async function tgFinalize(env, from, chatId, cat, body, email, ownerExtra) {
 /* Оцінка сайту: записуємо чернетку (stage 3) та питаємо причину —
    1–3: «чому так і чого не вистачило», 4–5: «що сподобалось». */
 async function tgRateSite(env, chatId, mid, n, cqId) {
+  const t = L((await tgLangGet(env, chatId)) || "uk");
   const stars = "⭐".repeat(n);
   await tgDraftPut(env, chatId, "rating", String(n), 3);
   await tgCall(env, "editMessageReplyMarkup", {
     chat_id: chatId, message_id: mid,
-    reply_markup: { inline_keyboard: [[{ text: `Твоя оцінка: ${stars} ${n}/5`, callback_data: "noop" }]] }
+    reply_markup: { inline_keyboard: [[{ text: t.yourRate.replace("{stars}", stars).replace("{n}", String(n)), callback_data: "noop" }]] }
   });
-  await tgCall(env, "answerCallbackQuery", { callback_query_id: cqId, text: "Дякую!" });
-  const ask = n <= 3
-    ? "Чому ти поставив таку оцінку і чого не вистачило?\nНапиши сюди — це найцінніше для розвитку сайту.\nСкасувати — /cancel"
-    : "Дякую! Напиши, чому наш сайт тобі так сподобався — що найкорисніше?\nСкасувати — /cancel";
-  await tgCall(env, "sendMessage", { chat_id: chatId, text: ask });
+  await tgCall(env, "answerCallbackQuery", { callback_query_id: cqId, text: t.thanks });
+  await tgCall(env, "sendMessage", { chat_id: chatId, text: n <= 3 ? t.rateLow : t.rateHigh });
 }
 
 /* Натискання кнопок анкети в будь-якого чату: вибір типу, оцінка сайту
@@ -472,11 +672,33 @@ async function handleFbFormCallback(env, cq) {
   const chatId = cq.message && cq.message.chat && cq.message.chat.id;
   if (chatId === undefined || chatId === null) return;
   const data = String(cq.data || "");
+  const lang = (await tgLangGet(env, chatId)) || "uk";
+  const t = L(lang);
+  const lg = data.match(/^lg:(uk|en|tr)$/);
+  if (lg) {
+    await tgLangSet(env, chatId, lg[1]);
+    await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "OK!" });
+    const nt = L(lg[1]);
+    await tgCall(env, "sendMessage", {
+      chat_id: chatId, text: nt.catsTitle, reply_markup: fbCatKeyboard(nt)
+    });
+    return;
+  }
+  if (data === "lang") {
+    await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id });
+    await tgAskLang(env, chatId);
+    return;
+  }
+  if (data === "my") {
+    await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id });
+    await tgMyFeedback(env, chatId);
+    return;
+  }
   if (data === "fc:rating") {
-    await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Обрано!" });
+    await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: t.chosen });
     await tgCall(env, "sendMessage", {
       chat_id: chatId,
-      text: "Оціни сайт загалом\n1 — дуже погано, 5 — супер",
+      text: t.rateTitle,
       reply_markup: fbScaleKeyboard()
     });
     return;
@@ -490,17 +712,14 @@ async function handleFbFormCallback(env, cq) {
   const fc = data.match(/^fc:(bug|idea|thanks)$/);
   if (fc) {
     await tgDraftPut(env, chatId, fc[1], "", 1);
-    await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Обрано!" });
-    await tgCall(env, "sendMessage", {
-      chat_id: chatId,
-      text: "Напиши текст відгуку (до 2000 символів).\nСкасувати — /cancel"
-    });
+    await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: t.chosen });
+    await tgCall(env, "sendMessage", { chat_id: chatId, text: t.writeBody });
     return;
   }
   if (data === "fs") {
     const d = await tgDraftGet(env, chatId);
     if (d && d.stage === 2) {
-      await tgFinalize(env, cq.from || {}, chatId, d.cat, d.body, "");
+      await tgFinalize(env, cq.from || {}, chatId, d.cat, d.body, "", "", lang);
     }
   }
 }
@@ -512,11 +731,15 @@ async function tgUserFlow(env, msg) {
   const text = String(msg.text || "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim();
   if (tooMany("tgfb:" + chatId, 10, 60)) return;
   const d = await tgDraftGet(env, chatId);
+  const lang = (await tgLangGet(env, chatId)) || "uk";
+  const t = L(lang);
   if (text === "/cancel") {
     if (d) await env.DB.prepare("DELETE FROM tg_draft WHERE chat_id = ?").bind(chatId).run();
-    await tgCall(env, "sendMessage", { chat_id: chatId, text: "Скасовано 👍" });
+    await tgCall(env, "sendMessage", { chat_id: chatId, text: t.cancelled });
     return;
   }
+  if (text === "/my") { await tgMyFeedback(env, chatId); return; }
+  if (text === "/lang") { await tgAskLang(env, chatId); return; }
   if (!d) {
     await tgAskCats(env, chatId);
     return;
@@ -525,8 +748,7 @@ async function tgUserFlow(env, msg) {
   if (d.stage === 3) {
     /* Причина оцінки сайту: 1–3 — «чому і чого не вистачило», 4–5 — «що сподобалось». */
     if (text.length < 2) {
-      await tgCall(env, "sendMessage",
-        { chat_id: chatId, text: "Напиши хоча б пару слів 🙂 Або /cancel." });
+      await tgCall(env, "sendMessage", { chat_id: chatId, text: t.fewWords });
       return;
     }
     const n = Number(d.body) || 3;
@@ -535,31 +757,29 @@ async function tgUserFlow(env, msg) {
       ? "✍️ Натисни «Відповісти людині», щоб уточнити причину й пообіцяти фікс."
       : "✍️ Можеш подякувати людині кнопкою «Відповісти людині».";
     await tgFinalize(env, from, chatId, "rating",
-      `Оцінка сайту: ${stars} ${n}/5\n${text.slice(0, FB_MAX)}`, "", extra);
+      `Оцінка сайту: ${stars} ${n}/5\n${text.slice(0, FB_MAX)}`, "", extra, lang);
     return;
   }
   if (d.stage === 1) {
     if (text.length < 5) {
-      await tgCall(env, "sendMessage",
-        { chat_id: chatId, text: "Напиши, будь ласка, трохи більше — хоча б речення 🙂" });
+      await tgCall(env, "sendMessage", { chat_id: chatId, text: t.tooShort });
       return;
     }
     await tgDraftPut(env, chatId, d.cat, text.slice(0, FB_MAX), 2);
     await tgCall(env, "sendMessage", {
       chat_id: chatId,
-      text: "Як хочеш, щоб я відповів — надішли сюди email.\n" +
-            "Або просто надішли повідомлення далі без нього.",
-      reply_markup: { inline_keyboard: [[{ text: "📤 Надіслати без email", callback_data: "fs" }]] }
+      text: t.emailAsk,
+      reply_markup: { inline_keyboard: [[{ text: t.noEmail, callback_data: "fs" }]] }
     });
     return;
   }
   if (EMAIL_RE.test(text)) {
-    await tgFinalize(env, from, chatId, d.cat, d.body, text);
+    await tgFinalize(env, from, chatId, d.cat, d.body, text, "", lang);
   } else {
     await tgCall(env, "sendMessage", {
       chat_id: chatId,
-      text: "Це не схоже на email 🤔 Надішли email, натисни «Надіслати без email» або /cancel.",
-      reply_markup: { inline_keyboard: [[{ text: "📤 Надіслати без email", callback_data: "fs" }]] }
+      text: t.notEmail,
+      reply_markup: { inline_keyboard: [[{ text: t.noEmail, callback_data: "fs" }]] }
     });
   }
 }
@@ -984,7 +1204,7 @@ async function handle2(request, env, ctx) {
     if (cq && String(chatId) === String(env.TG_CHAT_ID) && /^(r:|rd:|rp:)/.test(data)) {
       await ensureSchema(env);
       await handleFbCallback(env, cq);
-    } else if (cq && /^(fc:|fr:|fs$)/.test(data)) {
+    } else if (cq && /^(fc:|fr:|fs$|lg:|my$|lang$)/.test(data)) {
       await ensureSchema(env);
       await handleFbFormCallback(env, cq);
     }
@@ -1020,10 +1240,12 @@ async function handle2(request, env, ctx) {
         await tgOwnerStats(env, m2Chat);
       } else if (msg2.text === "/list") {
         await tgOwnerList(env, m2Chat);
+      } else if (msg2.text === "/unread") {
+        await tgOwnerUnread(env, m2Chat);
       } else if (msg2.text === "/help" || msg2.text === "/start") {
         await tgCall(env, "sendMessage", {
           chat_id: m2Chat,
-          text: "Особистий бот відгуків 🐍\n\n/stats — зведена статистика\n/list — останні 5 відгуків із кнопками\n\nЩоб відповісти людині — натисни «💬 Відповісти людині» під її листом і напиши текст. Скасувати — /cancel."
+          text: "Особистий бот відгуків 🐍\n\n/stats — зведена статистика\n/list — останні 5 відгуків із кнопками\n/unread — усі непрочитані відгуки\n\nЩопонеділка о 9:00 UTC бот сам надсилає дайджест за тиждень.\n\nЩоб відповісти людині — натисни «💬 Відповісти людині» під її листом і напиши текст. Скасувати — /cancel."
         }, env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN);
       } else {
         await tgOwnerReply(env, m2Chat, msg2.text.trim());
@@ -1044,5 +1266,10 @@ export default {
       console.error("worker error:", err && err.message);
       return json({ ok: false, code: "server" }, 500);
     }
+  },
+
+  /* Cron Trigger: щотижневий дайджест відгуків (див. wrangler.toml) */
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(weeklyDigest(env).catch((e) => console.error("digest failed:", e && e.message)));
   }
 };

@@ -1,6 +1,6 @@
 {
   "name": "python-copier",
-  "version": "26.12.24",
+  "version": "26.12.25",
   "description": "Навчальний майданчик: Python, ігри, інструменти",
   "main": "index.html",
   "scripts": {

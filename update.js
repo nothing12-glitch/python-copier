@@ -3,10 +3,27 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.24";
+  const VERSION = "26.12.25";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.25": {
+      uk: [
+        "Telegram-бот зворотного зв'язку тепер розмовляє трьома мовами — українською, англійською та турецькою: обери мову на старті або перемкни кнопкою «🌐 Мова» будь-коли",
+        "У боті з'явилася кнопка «📮 Мої відгуки»: вона показує твої останні листи та їхній статус — надіслано, прочитано чи розробник уже відповів",
+        "Особистий бот власника отримав команду /unread — список усіх непрочитаних відгуків, а щопонеділка о 9:00 UTC сам надсилає дайджест зі статистикою за тиждень"
+      ],
+      en: [
+        "The Telegram feedback bot now speaks three languages — Ukrainian, English and Turkish: pick one at first launch or switch anytime with the \"🌐 Language\" button",
+        "The bot has a \"📮 My feedback\" button: it shows your latest messages and their status — sent, read, or the developer has replied",
+        "The owner's personal bot got an /unread command — a list of all unread reviews — and sends a weekly statistics digest every Monday at 9:00 UTC"
+      ],
+      tr: [
+        "Telegram geri bildirim botu artık üç dil konuşuyor — Ukraynaca, İngilizce ve Türkçe: ilk açılışta seçin ya da «🌐 Dil» düğmesiyle istediğiniz zaman değiştirin",
+        "Botta «📮 Geri bildirimlerim» düğmesi var: son mesajlarınızı ve durumlarını gösterir — gönderildi, okundu ya da geliştirici yanıtladı",
+        "Sahibin kişisel botuna /unread komutu eklendi — okunmamış tüm geri bildirimlerin listesi; ayrıca her pazartesi 9:00 UTC'de haftalık istatistik özeti geliyor"
+      ]
+    },
     "26.12.24": {
       uk: [
         "Майстер «З чого саме заходиш?» більше не питає одне й те саме після кожного перезавантаження — твоя відповідь запам'ятовується"
