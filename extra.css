@@ -1869,14 +1869,15 @@ body.glass-on .modal-backdrop { background:rgba(0,0,0,.42); -webkit-backdrop-fil
 /* ---------- 32) Новий фон: сяйво + aurora + точкова сітка ---------- */
 @keyframes nuAurora { 0%{transform:rotate(0deg) scale(1)} 50%{transform:rotate(180deg) scale(1.15)} 100%{transform:rotate(360deg) scale(1)} }
 @keyframes nuBeam   { 0%{transform:translateX(-30%) skewX(-14deg);opacity:0} 40%{opacity:.5} 100%{transform:translateX(130%) skewX(-14deg);opacity:0} }
-@keyframes nuGridDrift { 0%{background-position:0 0} 100%{background-position:52px 52px} }
+@keyframes nuGridDrift { 0%{transform:translate3d(0,0,0)} 100%{transform:translate3d(52px,52px,0)} }
 
 body[data-style="new"] .bg-fx::before {
-  content:""; position:absolute; top:-2px;right:-2px;bottom:-2px;left:-2px; opacity:.55;
+  content:""; position:absolute; top:-56px;right:-56px;bottom:-56px;left:-56px; opacity:.55;
   background-image:radial-gradient(rgba(255,255,255,.075) 1px, transparent 1px);
   background-size:26px 26px;
   -webkit-mask-image:radial-gradient(78% 62% at 50% 4%, #000 15%, transparent 76%);
   mask-image:radial-gradient(78% 62% at 50% 4%, #000 15%, transparent 76%);
+  will-change:transform;
 }
 body[data-style="new"]:not(.dark) .bg-fx::before{
   background-image:radial-gradient(rgba(42,29,78,.12) 1px, transparent 1px);
