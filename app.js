@@ -910,6 +910,8 @@
     try { bindGlobalSearch(); } catch (e) { console.warn("bindGlobalSearch", e); }
     try { bindMoreSheet(); } catch (e) { console.warn("bindMoreSheet", e); }
     try { bindScrollEdge(); } catch (e) { console.warn("bindScrollEdge", e); }
+    try { bindToTop(); } catch (e) { console.warn("bindToTop", e); }
+    try { bindOfflineBadge(); } catch (e) { console.warn("bindOfflineBadge", e); }
     try { if (global.Pythonchik) global.Pythonchik.init(); } catch (e) { console.warn("Pythonchik", e); }
     try { bindFocusPicker(); } catch (e) { console.warn("bindFocusPicker", e); }
     try { updateNavProgress(); } catch (e) { console.warn("updateNavProgress", e); }
@@ -937,6 +939,46 @@
       const lab = btn.querySelector(".rail-label");
       if (lab) btn.title = lab.textContent.trim();
     });
+  }
+
+  /* ---------- кнопка «Вгору» і офлайн-бейдж ---------- */
+
+  /* Довгі сторінки вкладок гортаються далеко; кнопка повертає нагору одним
+     дотиком. Створюється з коду, щоб не чіпати розмітку кожної теми. */
+  function bindToTop() {
+    const btn = document.createElement("button");
+    btn.id = "toTopBtn";
+    btn.type = "button";
+    btn.className = "material-icons";
+    btn.textContent = "arrow_upward";
+    document.body.appendChild(btn);
+    const label = () => {
+      const s = t("ui.toTop");
+      btn.setAttribute("aria-label", s);
+      btn.title = s;
+    };
+    const onScroll = () => btn.classList.toggle("show", window.scrollY > 600);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    btn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+    document.addEventListener("langchange", label);
+    label();
+    onScroll();
+  }
+
+  /* Мережа зникає тихо, а хмарна синхронізація вже пише тости лише на дію.
+     Постійний бейдж одразу пояснює: сайт працює, прогрес у безпеці. */
+  function bindOfflineBadge() {
+    const badge = document.createElement("div");
+    badge.id = "offlineBadge";
+    document.body.appendChild(badge);
+    const paint = () => {
+      badge.textContent = t("net.offlineShort");
+      badge.classList.toggle("show", navigator.onLine === false);
+    };
+    window.addEventListener("online", paint);
+    window.addEventListener("offline", paint);
+    document.addEventListener("langchange", paint);
+    paint();
   }
 
   /* Той самий сайт віддають дві адреси: стара (GitHub Pages) — основна,

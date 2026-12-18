@@ -3670,3 +3670,32 @@ body[data-style="new"] .rail-lock{color:var(--nu-dim)}
 a:focus-visible, select:focus-visible {
   outline: 2px solid var(--md-primary); outline-offset: 2px;
 }
+
+/* ---------- 26.12.27: кнопка «Вгору» та офлайн-бейдж ---------- */
+#toTopBtn {
+  position: fixed; right: 16px; bottom: calc(var(--nav-h, 68px) + 16px);
+  width: 46px; height: 46px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--md-primary, #d0bcff); color: var(--md-on-primary, #21005d);
+  border: none; cursor: pointer; z-index: 60; font-size: 22px;
+  box-shadow: var(--md-elev2, 0 6px 16px rgba(0, 0, 0, .28));
+  opacity: 0; transform: translateY(12px) scale(.9); pointer-events: none;
+  transition: opacity .22s ease, transform .22s ease;
+}
+#toTopBtn.show { opacity: 1; transform: none; pointer-events: auto; }
+#toTopBtn:hover { filter: brightness(1.08); }
+#toTopBtn:focus-visible { outline: 2px solid var(--md-primary, #d0bcff); outline-offset: 2px; }
+
+#offlineBadge {
+  position: fixed; top: 10px; left: 50%; z-index: 70;
+  transform: translateX(-50%) translateY(-10px);
+  padding: 6px 14px; border-radius: 999px; max-width: calc(100vw - 32px);
+  background: var(--md-surface-container-high, #3a3541);
+  color: var(--md-on-surface, #e6e0e9);
+  border: 1px solid var(--md-outline-variant, rgba(255, 255, 255, .18));
+  font-size: 12.5px; text-align: center;
+  box-shadow: var(--md-elev2, 0 6px 16px rgba(0, 0, 0, .3));
+  opacity: 0; pointer-events: none;
+  transition: opacity .25s ease, transform .25s ease;
+}
+#offlineBadge.show { opacity: 1; transform: translateX(-50%) translateY(0); }

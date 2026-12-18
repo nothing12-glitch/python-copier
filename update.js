@@ -3,10 +3,27 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.26";
+  const VERSION = "26.12.27";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.27": {
+      uk: [
+        "Довгі сторінки більше не треба гортати назад вручну: після 600 px з'являється плаваюча кнопка «⬆ Вгору», яка м'яко повертає на початок сторінки",
+        "Коли зникає мережа, угорі з'являється бейдж «📡 Немає мережі — усе збережеться локально»: сайт продовжує працювати, а прогрес нікуди не дінеться",
+        "Обидві новинки перекладені українською, англійською та турецькою й працюють в обох темах оформлення"
+      ],
+      en: [
+        "Long pages no longer need manual scrolling back: after 600 px a floating \"⬆ Back to top\" button appears and smoothly returns you to the start of the page",
+        "When the connection drops, a badge appears at the top: \"📡 Offline — everything saves locally\". The site keeps working and your progress is safe",
+        "Both additions are translated into Ukrainian, English and Turkish and work in both themes"
+      ],
+      tr: [
+        "Uzun sayfalarda artık elle yukarı kaydırmak gerekmiyor: 600 px sonra «⬆ Başa dön» düğmesi belirir ve sayfanın başına yumuşakça döndürür",
+        "Bağlantı koptuğunda üstte bir rozet çıkar: «📡 Çevrimdışı — her şey yerel olarak kaydedilir». Site çalışmaya devam eder, ilerlemeniz güvende",
+        "Her iki yenilik Ukraynaca, İngilizce ve Türkçeye çevrildi ve iki temada da çalışıyor"
+      ]
+    },
     "26.12.26": {
       uk: [
         "Telegram-бот перетворився на цілу платформу: головне меню з розділами, «🎯 Python-квіз» із 20 задачами на код, рахунком і серією правильних відповідей, а в «📮 Моїх відгуках» — бейджі досягнень 🌱⭐🧠🔥",
