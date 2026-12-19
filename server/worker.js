@@ -360,6 +360,10 @@ const MIGRATIONS = [
    )`,
   `CREATE TABLE IF NOT EXISTS tg_sub (
      chat_id INTEGER PRIMARY KEY, off INTEGER NOT NULL DEFAULT 0
+   )`,
+  `CREATE TABLE IF NOT EXISTS tree_designs (
+     id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
+     data TEXT NOT NULL, created INTEGER NOT NULL
    )`
 ];
 let schema = null;
@@ -1383,6 +1387,31 @@ async function handle2(request, env, ctx) {
   const withCors = (res) => { Object.entries(cors).forEach(([k, v]) => res.headers.set(k, v)); return res; };
 
   if (path === "/api/health") return withCors(json({ ok: true }));
+
+  /* --- публічна галерея ялинок (гра «Ялиночка») --- */
+
+  if (path === "/api/tree" && request.method === "GET") {
+    await ensureSchema(env);
+    const rows = await env.DB.prepare(
+      "SELECT id, name, data, created FROM tree_designs ORDER BY id DESC LIMIT 40"
+    ).all();
+    return withCors(json({ ok: true, items: (rows && rows.results) || [] }));
+  }
+
+  if (path === "/api/tree" && request.method === "POST") {
+    if (tooMany("tree:" + ip, 6, 3600)) return withCors(json({ ok: false, code: "slow" }, 429));
+    const body = await readBody(request, 4096);
+    const name = String((body && body.name) || "").replace(/\s+/g, " ").trim().slice(0, 24) || "Анонім";
+    const data = String((body && body.data) || "");
+    /* лише цифри, двокрапки й коми — компактний код дизайну; усе інше — відмова */
+    if (!/^[\d:,]{1,1500}$/.test(data)) return withCors(json({ ok: false, code: "bad" }, 400));
+    await ensureSchema(env);
+    const r = await env.DB.prepare(
+      "INSERT INTO tree_designs (name, data, created) VALUES (?, ?, ?)"
+    ).bind(name, data, now()).run();
+    const id = Number((r && r.meta && r.meta.last_row_id) || 0);
+    return withCors(json({ ok: true, id }));
+  }
 
   /* --- акаунти --- */
 

@@ -1,31 +1,55 @@
-/* newyear.css — новорічний декор (26.12.28): гірлянди, сніжок, відлік.
-   Усе на transform/opacity — дешево для GPU, без repaint-ів сторінки. */
+/* newyear.css — новорічний декор (26.12.29): реалістичні SVG-гірлянди,
+   шапочки на логотипах, сніжок, відлік. Усе на transform/opacity — дешево для GPU. */
 
 /* ---------- гірлянди: два «провиси» через весь екран ---------- */
 .ny-swag-top, .ny-swag-bottom {
-  position: fixed; left: 0; right: 0; height: 26px;
+  position: fixed; left: 0; right: 0; height: 56px;
   pointer-events: none; z-index: 28;
 }
-.ny-swag-top { top: 62px; }          /* одразу під appbar (64px, трохи накриття) */
-.ny-swag-bottom { bottom: 0; }       /* над нижньою навігацією на мобільних */
-.ny-bulb {
-  position: absolute; top: 0;
-  width: 8px; height: 12px; margin-left: -4px;
-  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-  background: var(--c);
-  box-shadow: 0 0 6px 1px var(--c), 0 2px 4px rgba(0, 0, 0, .25);
-  animation: nyGlow 1.8s ease-in-out infinite alternate;
-  will-change: opacity, transform;
+.ny-swag-top { top: 58px; }            /* одразу під appbar (64px, трохи накриття) */
+.ny-swag-bottom { bottom: 0; }         /* над нижньою навігацією на мобільних */
+.ny-swag-svg { width: 100%; height: 100%; display: block; }
+
+/* ліхтарі м'яко гойдаються й пульсують сяйвом */
+.ny-sway {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: nySway 3.4s ease-in-out infinite alternate;
 }
-.ny-swag-bottom .ny-bulb { top: auto; bottom: 0; }
-/* Провис дроту: псевдоелемент із радіальною дугою — чистий CSS, без картинок */
-.ny-swag-top::before, .ny-swag-bottom::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 26px;
-  background: radial-gradient(120% 18px at 50% -6px, transparent 98%, rgba(120, 110, 90, .55) 100%);
+@keyframes nySway {
+  from { transform: rotate(-2.4deg); }
+  to   { transform: rotate(2.4deg); }
 }
-@keyframes nyGlow {
-  from { opacity: .45; transform: scale(.92); }
-  to   { opacity: 1;   transform: scale(1); }
+.ny-glow { animation: nyPulse 1.9s ease-in-out infinite alternate; }
+@keyframes nyPulse {
+  from { opacity: .08; }
+  to   { opacity: .34; }
+}
+
+/* ---------- шапочки на логотипах ---------- */
+.ny-hatted { position: relative; overflow: visible !important; }
+.ny-hat {
+  position: absolute; left: -7px; top: -13px;
+  width: 30px; height: 20px;
+  transform: rotate(-14deg);
+  pointer-events: none; z-index: 5;
+}
+.ny-hat i {
+  position: absolute; left: 0; right: 0; top: 0; bottom: 5px;
+  background: linear-gradient(160deg, #ef5350, #c62828);
+  clip-path: polygon(0% 100%, 58% 0%, 100% 78%, 86% 100%);
+  border-radius: 2px;
+}
+.ny-hat i::after {
+  content: ""; position: absolute; left: 58%; top: -3px;
+  width: 7px; height: 7px; margin-left: -3.5px;
+  border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+}
+.ny-hat b {
+  position: absolute; left: -1px; right: 3px; bottom: 1px; height: 6px;
+  border-radius: 3px; background: #fafafa;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .3);
 }
 
 /* ---------- сніжок ---------- */
@@ -57,13 +81,16 @@
 .ny-cd-u i { font-style: normal; font-size: 11px; color: var(--md-on-surface-variant); }
 
 /* ---------- повага до «менше руху» ---------- */
-body.ny-static .ny-bulb { animation: none; opacity: .9; }
+body.ny-static .ny-sway, body.ny-static .ny-glow { animation: none; }
+body.ny-static .ny-glow { opacity: .2; }
 @media (prefers-reduced-motion: reduce) {
-  .ny-bulb { animation: none; opacity: .9; }
+  .ny-sway, .ny-glow { animation: none; }
+  .ny-glow { opacity: .2; }
 }
-body.reduce-motion .ny-bulb { animation: none; opacity: .9; }
+body.reduce-motion .ny-sway, body.reduce-motion .ny-glow { animation: none; }
+body.reduce-motion .ny-glow { opacity: .2; }
 
 /* Мобільна нижня навігація: гірлянда над нею */
 @media (max-width: 900px) {
-  .ny-swag-bottom { bottom: calc(var(--nav-h, 68px) - 6px); }
+  .ny-swag-bottom { bottom: calc(var(--nav-h, 68px) - 10px); }
 }

@@ -1,0 +1,90 @@
+/* yalinka.css — гра «Ялиночка» (26.12.29) */
+
+.yl-wrap { display: flex; flex-direction: column; gap: 10px; align-items: center; width: 100%; }
+
+.yl-bar { display: flex; flex-direction: column; gap: 8px; align-items: center; width: 100%; }
+.yl-items { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.yl-tool {
+  min-width: 40px; height: 40px; padding: 0 8px;
+  border-radius: 12px; border: 1px solid var(--md-outline, #8a9199);
+  background: var(--md-surface, transparent); color: inherit;
+  font-size: 19px; cursor: pointer; transition: transform .12s, box-shadow .12s;
+}
+.yl-tool.yl-wide { font-size: 13px; }
+.yl-tool:hover { transform: translateY(-1px); }
+.yl-tool.on {
+  border-color: var(--md-primary, #4f8cff);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-primary, #4f8cff) 35%, transparent);
+}
+.yl-colors { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.yl-color {
+  width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent;
+  cursor: pointer; transition: transform .12s;
+}
+.yl-color:hover { transform: scale(1.15); }
+.yl-color.on { border-color: var(--md-on-surface, #fff); transform: scale(1.18); }
+
+.yl-stage { width: 100%; display: flex; justify-content: center; }
+.yl-editor { width: min(340px, 86vw); }
+.yl-tree { width: 100%; height: auto; display: block; touch-action: manipulation; }
+.yl-slot { cursor: pointer; }
+.yl-empty:hover circle { fill-opacity: .3; }
+.yl-filled:hover { filter: brightness(1.15); }
+
+.yl-tw0 { animation: ylTw 1.4s infinite alternate; }
+.yl-tw1 { animation: ylTw 1.4s .45s infinite alternate; }
+.yl-tw2 { animation: ylTw 1.4s .9s infinite alternate; }
+@keyframes ylTw { from { opacity: .45; } to { opacity: 1; } }
+
+.yl-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+
+/* --- шторка (публікація / галерея) --- */
+.yl-backdrop {
+  position: fixed; inset: 0; z-index: 90;
+  background: rgba(0, 0, 0, .45);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  animation: ylIn .18s ease-out;
+}
+.yl-backdrop.yl-out { opacity: 0; transition: opacity .18s; }
+@keyframes ylIn { from { opacity: 0; } to { opacity: 1; } }
+.yl-sheet {
+  width: min(560px, 94vw); max-height: 84vh; display: flex; flex-direction: column;
+  background: var(--md-surface-container, #1b2138); color: inherit;
+  border: 1px solid var(--md-outline-variant, #3a4158);
+  border-radius: 20px; box-shadow: 0 18px 50px rgba(0, 0, 0, .45);
+  overflow: hidden;
+}
+.yl-sheet-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px; border-bottom: 1px solid var(--md-outline-variant, #3a4158);
+}
+.yl-sheet-head h3 { margin: 0; font-size: 17px; }
+.yl-sheet-body { padding: 14px 16px; overflow-y: auto; }
+.yl-sheet-foot {
+  display: flex; gap: 8px; justify-content: flex-end;
+  padding: 10px 16px; border-top: 1px solid var(--md-outline-variant, #3a4158);
+}
+.yl-name {
+  width: 100%; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid var(--md-outline, #8a9199);
+  background: transparent; color: inherit; font-size: 15px;
+}
+
+/* --- галерея --- */
+.yl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.yl-card {
+  border: 1px solid var(--md-outline-variant, #3a4158); border-radius: 14px;
+  padding: 8px; text-align: center; background: rgba(255, 255, 255, .03);
+}
+.yl-mini { width: 100%; height: auto; }
+.yl-card-name {
+  margin-top: 6px; font-size: 12px; opacity: .85;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.yl-empty-note { text-align: center; opacity: .8; padding: 12px; grid-column: 1 / -1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .yl-tw0, .yl-tw1, .yl-tw2 { animation: none; }
+}
+body.reduce-motion .yl-tw0, body.reduce-motion .yl-tw1, body.reduce-motion .yl-tw2,
+body.ny-static .yl-tw0, body.ny-static .yl-tw1, body.ny-static .yl-tw2 { animation: none; }

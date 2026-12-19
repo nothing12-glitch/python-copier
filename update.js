@@ -3,10 +3,27 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.28";
+  const VERSION = "26.12.29";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.29": {
+      uk: [
+        "Гірлянди стали реалістичними: справжні провиси дроту з грушоподібними ліхтарями, м'яким сяйвом, гойданням і патронами, а кожен п'ятий ліхтар — у новорічній шапочці",
+        "Новорічні шапочки з'явилися й на логотипах сайту — у шапці та на бічній панелі",
+        "Нова гра «Ялиночка»: прикрашай ялинку кульками, дзвіночками, цукерками, сніжинками, бантами й вогниками, зберігай PNG або публікуй у загальну галерею — хай усі побачать!"
+      ],
+      en: [
+        "The garlands are now realistic: true catenary wires with pear-shaped bulbs, soft glow, gentle sway and metal caps — and every fifth bulb wears a Santa hat",
+        "Santa hats also landed on the site logos, in the top bar and on the side rail",
+        "New game \"Christmas Tree\": decorate a tree with balls, bells, candies, snowflakes, bows and lights, then save a PNG or publish it to the public gallery for everyone to see!"
+      ],
+      tr: [
+        "Süsler artık gerçekçi: gerçek sarkan teller, armut şeklinde ampuller, yumuşak ışık, hafif salınım ve metal duylar — her beşinci ampulde Noel şapkası var",
+        "Noel şapkaları üst çubuktaki ve yan paneldeki site logolarına da kondu",
+        "Yeni oyun «Noel Ağacı»: ağacını toplar, çanlar, şekerler, kar taneleri, fiyonklar ve ışıklarla süsle; PNG kaydet ya da herkesin göreceği genel galeriye yayınla!"
+      ]
+    },
     "26.12.28": {
       uk: [
         "Сайт одягнувся у новорічний настрій: під верхньою панеллю й над нижньою навігацією засвітилися різнокольорові гірлянди з м'яким мерехтінням",

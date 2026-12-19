@@ -21,7 +21,8 @@
     { id: "guess", ico: "\u{1F3AF}", name: "game.guess", desc: "game.guessDesc", best: "low", unit: "rec.tries" },
     { id: "hanoi", ico: "\u{1F5FC}", name: "game.hanoi", desc: "game.hanoiDesc", best: "low", unit: "rec.moves" },
     { id: "slide", ico: "\u{1F9E9}", name: "game.slide", desc: "game.slideDesc", best: "low", unit: "rec.moves" },
-    { id: "maze", ico: "\u{1F300}", name: "game.maze", desc: "game.mazeDesc", best: "low", unit: "rec.sec" }
+    { id: "maze", ico: "\u{1F300}", name: "game.maze", desc: "game.mazeDesc", best: "low", unit: "rec.sec" },
+    { id: "yalinka", ico: "\u{1F384}", name: "game.yalinka", desc: "game.yalinkaDesc" }
   ];
 
   const HOW_TO_PLAY = {
@@ -37,9 +38,9 @@
       guess: "Вгадай число від 1 до 100 за мінімум спроб.",
       hanoi: "Перекладай диски один на одного, більший ніколи не клади на менший. Збери всю вежу на правому стрижні.",
       slide: "Клікни плитку поруч із пусткою — вона переставиться. Поверни всі числа по порядку.",
-      maze: "Веди кульку до зеленого виходу стрілками, WASD або свайпом. Стіни рухати не можна."
-    },
-    en: {
+      maze: "Веди кульку до зеленого виходу стрілками, WASD або свайпом. Стіни рухати не можна.",
+      yalinka: "Обери прикрасу й колір, торкайся гілочок — ялинка оживе. Гумка прибирає прикрасу. Збережи PNG або опублікуй у галерею — хай усі побачать!"
+    },    en: {
       ttt: "Place X marks, AI plays O. Get 3 in a row to win.",
       snake: "Control the snake with arrows or WASD. Eat food, avoid walls and yourself.",
       memory: "Flip cards two at a time. Find all pairs in as few moves as possible.",
@@ -51,7 +52,8 @@
       guess: "Guess the number from 1 to 100 in as few tries as possible.",
       hanoi: "Move disks one at a time and never place a bigger disk on a smaller one. Build the whole tower on the right peg.",
       slide: "Tap a tile next to the gap and it slides. Put every number back in order.",
-      maze: "Guide the ball to the green exit with arrows, WASD or a swipe. Walls cannot be moved."
+      maze: "Guide the ball to the green exit with arrows, WASD or a swipe. Walls cannot be moved.",
+      yalinka: "Pick a decoration and a color, then tap the branches — the tree comes alive. The eraser removes decorations. Save a PNG or publish it to the gallery for everyone to see!"
     },
     tr: {
       ttt: "X koy, AI O oynar. Kazanmak için 3 taneyi yan yana getir.",
@@ -65,7 +67,8 @@
       guess: "1'den 100'e kadar sayıyı en az denemede tahmin et.",
       hanoi: "Diskleri tek tek taşı ve büyük diski küçüğün üstüne koyma. Tüm kuleyi sağ çubuğa kur.",
       slide: "Boşluğun yanındaki karoya dokun, karo kayar. Tüm sayıları sıraya diz.",
-      maze: "Topu oklar, WASD veya kaydırma ile yeşil çıkışa götür. Duvarlar hareket etmez."
+      maze: "Topu oklar, WASD veya kaydırma ile yeşil çıkışa götür. Duvarlar hareket etmez.",
+      yalinka: "Bir süs ve renk seç, dallara dokun — ağaç canlansın. Silgi süsleri siler. PNG kaydet ya da galeriye yayınla, herkes görsün!"
     }
   };
 
@@ -1232,7 +1235,7 @@
     return () => { stopLoop(); window.removeEventListener("keydown", key); };
   }
 
-  const MOUNTS = { ttt:mountTTT, snake:mountSnake, memory:mountMemory, g2048:mount2048, rps:mountRPS, react:mountReact, simon:mountSimon, mines:mountMines, guess:mountGuess, hanoi:mountHanoi, slide:mountSlide, maze:mountMaze };
+  const MOUNTS = { ttt:mountTTT, snake:mountSnake, memory:mountMemory, g2048:mount2048, rps:mountRPS, react:mountReact, simon:mountSimon, mines:mountMines, guess:mountGuess, hanoi:mountHanoi, slide:mountSlide, maze:mountMaze, yalinka:(area,score)=>global.Yalinka?global.Yalinka.mount(area,score):null };
 
   function renderHub() {
     const hub=$("#gamesHub"); if(!hub) return;

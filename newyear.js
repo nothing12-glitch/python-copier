@@ -26,21 +26,126 @@
     return !!(global.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
 
-  /* ---------- гірлянди ---------- */
+  /* ---------- гірлянди: реалістичні SVG-провиси з ліхтарями й шапочками ---------- */
+
+  const NS = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs, parent) {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  let swagUid = 0;
+
+  /* Квадратична крива провису: P0(x0,3) → C(mid, 3+2sag) → P1(x1,3) */
+  function swagPoint(x0, x1, sag, t) {
+    const cx = (x0 + x1) / 2, cy = 3 + sag * 2;
+    const x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1;
+    const y = (1 - t) * (1 - t) * 3 + 2 * (1 - t) * t * cy + t * t * 3;
+    return { x, y };
+  }
+
+  function drawSwag(svg) {
+    const W = Math.max(320, Math.round(svg.clientWidth || innerWidth));
+    const H = 56;
+    const uid = ++swagUid;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    const defs = svgEl("defs", {}, svg);
+    COLORS.forEach((c, i) => {
+      const g = svgEl("radialGradient", { id: `nybg${uid}_${i}`, cx: ".35", cy: ".3", r: ".85" }, defs);
+      svgEl("stop", { offset: "0", "stop-color": "#ffffff", "stop-opacity": ".9" }, g);
+      svgEl("stop", { offset: ".3", "stop-color": c }, g);
+      svgEl("stop", { offset: "1", "stop-color": "#000000", "stop-opacity": ".45" }, g);
+    });
+
+    const scallops = Math.max(3, Math.round(W / 230));
+    const sw = W / scallops;
+    const sag = Math.min(26, 12 + sw * 0.09);
+    let wire = "";
+    for (let i = 0; i < scallops; i++) {
+      const x0 = i * sw, x1 = (i + 1) * sw;
+      wire += `M ${x0.toFixed(1)} 3 Q ${((x0 + x1) / 2).toFixed(1)} ${(3 + sag * 2).toFixed(1)} ${x1.toFixed(1)} 3 `;
+    }
+    /* дріт: темна основа + тонкий блік зверху */
+    svgEl("path", { d: wire, fill: "none", stroke: "#2f3a2c", "stroke-width": "2.4", "stroke-linecap": "round" }, svg);
+    svgEl("path", { d: wire, fill: "none", stroke: "#7d8a72", "stroke-width": ".8", "stroke-opacity": ".7" }, svg);
+
+    let bulbIdx = 0;
+    for (let i = 0; i < scallops; i++) {
+      const x0 = i * sw, x1 = (i + 1) * sw;
+      /* цвяхи-кріплення на стиках */
+      [x0, x1].forEach((px) => {
+        svgEl("circle", { cx: px.toFixed(1), cy: 3, r: 2.6, fill: "#9aa0a6" }, svg);
+        svgEl("circle", { cx: (px - 0.8).toFixed(1), cy: 2.2, r: .8, fill: "#e3e6e8" }, svg);
+      });
+      [0.14, 0.32, 0.5, 0.68, 0.86].forEach((t) => {
+        const p = swagPoint(x0, x1, sag, t);
+        const ci = bulbIdx % COLORS.length;
+        const g = svgEl("g", { transform: `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`, class: "ny-sway" }, svg);
+        g.style.animationDelay = ((bulbIdx * 137) % 1400) + "ms";
+        /* ніжка + патрон */
+        svgEl("line", { x1: 0, y1: 0, x2: 0, y2: 4, stroke: "#2f3a2c", "stroke-width": "1.6" }, g);
+        svgEl("rect", { x: -2.6, y: 3.4, width: 5.2, height: 4.6, rx: 1.2, fill: "#c3c9cf" }, g);
+        svgEl("rect", { x: -2.6, y: 5, width: 5.2, height: 1, fill: "#8a9199" }, g);
+        /* м'яке сяйво навколо */
+        svgEl("circle", { cx: 0, cy: 16, r: 10, fill: COLORS[ci], class: "ny-glow", opacity: ".16" }, g)
+          .style.animationDelay = ((bulbIdx * 211) % 1800) + "ms";
+        /* колба: грушоподібна */
+        svgEl("path", {
+          d: "M -2 8 L 2 8 L 3.4 11.5 A 5.6 6.4 0 1 1 -3.4 11.5 Z",
+          fill: `url(#nybg${uid}_${ci})`
+        }, g);
+        /* блік на склі */
+        svgEl("ellipse", { cx: -1.9, cy: 13.2, rx: 1.3, ry: 2.3, fill: "#fff", opacity: ".55" }, g);
+        /* кожен п'ятий ліхтар — у новорічній шапочці */
+        if (bulbIdx % 5 === 2) {
+          const hat = svgEl("g", { transform: "translate(0,14) rotate(-16)" }, g);
+          svgEl("path", { d: "M -5 2 Q -1 -8 5 -4 Q 1 -2 5 2 Z", fill: "#d32f2f" }, hat);
+          svgEl("rect", { x: -5.6, y: 1, width: 11.2, height: 2.8, rx: 1.4, fill: "#f5f5f5" }, hat);
+          svgEl("circle", { cx: 5, cy: -4.4, r: 1.8, fill: "#fff" }, hat);
+        }
+        bulbIdx++;
+      });
+    }
+  }
 
   function makeSwag(cls) {
     const g = document.createElement("div");
     g.className = cls;
     g.setAttribute("aria-hidden", "true");
-    for (let i = 0; i < 22; i++) {
-      const b = document.createElement("span");
-      b.className = "ny-bulb";
-      b.style.setProperty("--c", COLORS[i % COLORS.length]);
-      b.style.left = (4 + i * (92 / 21)) + "%";
-      b.style.animationDelay = ((i * 137) % 900) + "ms";
-      g.appendChild(b);
-    }
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("class", "ny-swag-svg");
+    svg.setAttribute("preserveAspectRatio", "none");
+    g.appendChild(svg);
+    drawSwag(svg);
     return g;
+  }
+
+  function redrawSwags() {
+    document.querySelectorAll(".ny-swag-svg").forEach((s) => drawSwag(s));
+  }
+  let swagRz = 0;
+  function onResizeSwags() {
+    clearTimeout(swagRz);
+    swagRz = setTimeout(redrawSwags, 180);
+  }
+
+  /* шапочки на логотипах */
+  function addHats() {
+    document.querySelectorAll(".appbar-logo, .nav-brand-ico").forEach((n) => {
+      if (n.querySelector(".ny-hat")) return;
+      n.classList.add("ny-hatted");
+      const h = document.createElement("span");
+      h.className = "ny-hat";
+      h.innerHTML = "<i></i><b></b>";
+      n.appendChild(h);
+    });
+  }
+  function removeHats() {
+    document.querySelectorAll(".ny-hat").forEach((n) => n.remove());
+    document.querySelectorAll(".ny-hatted").forEach((n) => n.classList.remove("ny-hatted"));
   }
 
   let garlandsOn = false;
@@ -51,8 +156,12 @@
     if (want) {
       document.body.appendChild(makeSwag("ny-swag-top"));
       document.body.appendChild(makeSwag("ny-swag-bottom"));
+      addEventListener("resize", onResizeSwags);
+      addHats();
     } else {
+      removeEventListener("resize", onResizeSwags);
       document.querySelectorAll(".ny-swag-top, .ny-swag-bottom").forEach((n) => n.remove());
+      removeHats();
     }
   }
 
