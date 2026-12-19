@@ -3,10 +3,24 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.30";
+  const VERSION = "26.12.31";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.31": {
+      uk: [
+        "Ліхтарі гірлянд тепер світяться як справжні: яскраве ядро всередині колби, ближнє сяйво та широкий ореол, що віддає світло навколо",
+        "Новорічна шапочка на значку python-copier у сайдбарі тепер гарантовано видима — вона акуратно наїжджає на значок зліва згори"
+      ],
+      en: [
+        "Garland bulbs now shine like real ones: a bright core inside the glass, a near glow and a wide halo casting light around",
+        "The Santa hat on the python-copier sidebar badge is now guaranteed visible — it neatly overlaps the badge from the top left"
+      ],
+      tr: [
+        "Süs ampulleri artık gerçek gibi parlıyor: camın içinde parlak çekirdek, yakın ışık ve çevreye ışık saçan geniş hale",
+        "Kenar çubuğundaki python-copier rozetindeki Noel şapkası artık garantili görünüyor — rozetin sol üstüne düzgünce biniyor"
+      ]
+    },
     "26.12.30": {
       uk: [
         "Новорічний декор полагоджено: ліхтарі гірлянд знову висять на дроті по всій ширині екрана, а не злипаються в кутку",

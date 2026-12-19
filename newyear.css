@@ -22,20 +22,41 @@
 }
 .ny-glow { animation: nyPulse 1.9s ease-in-out infinite alternate; }
 @keyframes nyPulse {
-  from { opacity: .08; }
-  to   { opacity: .34; }
+  from { opacity: .22; }
+  to   { opacity: .6; }
+}
+/* світловіддача: ореол дихає яскравіше за саме сяйво */
+.ny-halo { animation: nyHalo 1.9s ease-in-out infinite alternate; }
+@keyframes nyHalo {
+  from { opacity: .4; }
+  to   { opacity: .95; }
+}
+.ny-core { animation: nyCore 1.9s ease-in-out infinite alternate; }
+@keyframes nyCore {
+  from { opacity: .65; }
+  to   { opacity: 1; }
 }
 
 /* ---------- шапочки на логотипах ---------- */
 .ny-hatted { position: relative; overflow: visible !important; }
 .ny-hat {
-  position: absolute; left: -8px; top: -14px;
-  width: 30px; height: 20px;
-  transform: rotate(-14deg);
-  pointer-events: none; z-index: 5;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .4));
+  width: 36px; height: 27px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5));
 }
 .ny-hat svg { width: 100%; height: 100%; display: block; }
+/* оверлей на значку верхньої панелі */
+.ny-hat-abs {
+  position: absolute; left: -10px; top: -16px;
+  transform: rotate(-14deg);
+  z-index: 99;
+}
+/* у сайдбарі: потоком перед значком, наїжджає на нього негативними margin-ами */
+.ny-hat-flow {
+  position: relative; z-index: 6; flex: none;
+  margin: -16px -20px -8px -4px;
+  transform: rotate(-16deg);
+}
 
 /* Гірлянда висить під панеллю — відсуваємо контент, щоб не перекривала картки.
    newui.css ставить padding main з !important, тож і тут він потрібен. */
@@ -73,14 +94,20 @@ body.ny-on main#app { padding-top: 46px !important; }
 .ny-cd-u i { font-style: normal; font-size: 11px; color: var(--md-on-surface-variant); }
 
 /* ---------- повага до «менше руху» ---------- */
-body.ny-static .ny-sway, body.ny-static .ny-glow { animation: none; }
-body.ny-static .ny-glow { opacity: .2; }
+body.ny-static .ny-sway, body.ny-static .ny-glow, body.ny-static .ny-halo, body.ny-static .ny-core { animation: none; }
+body.ny-static .ny-glow { opacity: .35; }
+body.ny-static .ny-halo { opacity: .65; }
+body.ny-static .ny-core { opacity: .9; }
 @media (prefers-reduced-motion: reduce) {
-  .ny-sway, .ny-glow { animation: none; }
-  .ny-glow { opacity: .2; }
+  .ny-sway, .ny-glow, .ny-halo, .ny-core { animation: none; }
+  .ny-glow { opacity: .35; }
+  .ny-halo { opacity: .65; }
+  .ny-core { opacity: .9; }
 }
-body.reduce-motion .ny-sway, body.reduce-motion .ny-glow { animation: none; }
-body.reduce-motion .ny-glow { opacity: .2; }
+body.reduce-motion .ny-sway, body.reduce-motion .ny-glow, body.reduce-motion .ny-halo, body.reduce-motion .ny-core { animation: none; }
+body.reduce-motion .ny-glow { opacity: .35; }
+body.reduce-motion .ny-halo { opacity: .65; }
+body.reduce-motion .ny-core { opacity: .9; }
 
 /* Мобільна нижня навігація: гірлянда над нею */
 @media (max-width: 900px) {

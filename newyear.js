@@ -55,9 +55,14 @@
     const defs = svgEl("defs", {}, svg);
     COLORS.forEach((c, i) => {
       const g = svgEl("radialGradient", { id: `nybg${uid}_${i}`, cx: ".35", cy: ".3", r: ".85" }, defs);
-      svgEl("stop", { offset: "0", "stop-color": "#ffffff", "stop-opacity": ".9" }, g);
+      svgEl("stop", { offset: "0", "stop-color": "#ffffff", "stop-opacity": ".95" }, g);
       svgEl("stop", { offset: ".3", "stop-color": c }, g);
-      svgEl("stop", { offset: "1", "stop-color": "#000000", "stop-opacity": ".45" }, g);
+      svgEl("stop", { offset: "1", "stop-color": "#000000", "stop-opacity": ".28" }, g);
+      /* ореол світловіддачі навколо ліхтаря */
+      const h = svgEl("radialGradient", { id: `nyhalo${uid}_${i}`, cx: ".5", cy: ".5", r: ".5" }, defs);
+      svgEl("stop", { offset: "0", "stop-color": c, "stop-opacity": ".75" }, h);
+      svgEl("stop", { offset: ".45", "stop-color": c, "stop-opacity": ".22" }, h);
+      svgEl("stop", { offset: "1", "stop-color": c, "stop-opacity": "0" }, h);
     });
 
     const scallops = Math.max(3, Math.round(W / 230));
@@ -92,16 +97,21 @@
         svgEl("line", { x1: 0, y1: 0, x2: 0, y2: 4, stroke: "#2f3a2c", "stroke-width": "1.6" }, g);
         svgEl("rect", { x: -2.6, y: 3.4, width: 5.2, height: 4.6, rx: 1.2, fill: "#c3c9cf" }, g);
         svgEl("rect", { x: -2.6, y: 5, width: 5.2, height: 1, fill: "#8a9199" }, g);
-        /* м'яке сяйво навколо */
-        svgEl("circle", { cx: 0, cy: 16, r: 10, fill: COLORS[ci], class: "ny-glow", opacity: ".16" }, g)
-          .style.animationDelay = ((bulbIdx * 211) % 1800) + "ms";
+        /* світловіддача: широкий ореол + ближнє сяйво + яскраве ядро */
+        const halo = svgEl("circle", { cx: 0, cy: 16, r: 22, fill: `url(#nyhalo${uid}_${ci})`, class: "ny-halo" }, g);
+        halo.style.animationDelay = ((bulbIdx * 211) % 1800) + "ms";
+        const glow = svgEl("circle", { cx: 0, cy: 16, r: 12, fill: COLORS[ci], class: "ny-glow", opacity: ".2" }, g);
+        glow.style.animationDelay = ((bulbIdx * 211) % 1800) + "ms";
         /* колба: грушоподібна */
         svgEl("path", {
           d: "M -2 8 L 2 8 L 3.4 11.5 A 5.6 6.4 0 1 1 -3.4 11.5 Z",
           fill: `url(#nybg${uid}_${ci})`
         }, g);
+        /* розжарене ядро всередині колби */
+        const core = svgEl("circle", { cx: 0, cy: 15, r: 2.4, fill: "#fff", class: "ny-core" }, g);
+        core.style.animationDelay = ((bulbIdx * 211) % 1800) + "ms";
         /* блік на склі */
-        svgEl("ellipse", { cx: -1.9, cy: 13.2, rx: 1.3, ry: 2.3, fill: "#fff", opacity: ".55" }, g);
+        svgEl("ellipse", { cx: -1.9, cy: 13.2, rx: 1.3, ry: 2.3, fill: "#fff", opacity: ".65" }, g);
         /* кожен п'ятий ліхтар — у новорічній шапочці */
         if (bulbIdx % 5 === 2) {
           const hat = svgEl("g", { transform: "translate(0,14) rotate(-16)" }, g);
@@ -135,21 +145,32 @@
     swagRz = setTimeout(redrawSwags, 180);
   }
 
-  /* шапочки на логотипах — маленький SVG, надійніше за CSS-фігури */
+  /* шапочки на логотипах — маленький SVG, надійніше за CSS-фігури.
+     У сайдбарі шапочка йде потоком ПЕРЕД значком і негативними margin-ами
+     наїжджає на нього: такі елементи не зрізаються overflow-ом предків. */
+  function hatEl(cls) {
+    const h = document.createElement("span");
+    h.className = "ny-hat " + cls;
+    h.setAttribute("aria-hidden", "true");
+    h.innerHTML =
+      '<svg viewBox="0 0 32 24" aria-hidden="true">' +
+      '<path d="M4 17 L18 3 L29 13 L26 18 Z" fill="#e53935" stroke="#b71c1c" stroke-width="1" stroke-linejoin="round"/>' +
+      '<circle cx="18.5" cy="3.4" r="3.4" fill="#ffffff"/>' +
+      '<rect x="1" y="15.6" width="29" height="6.4" rx="3.2" fill="#fafafa"/>' +
+      "</svg>";
+    return h;
+  }
   function addHats() {
-    document.querySelectorAll(".appbar-logo, .nav-brand-ico").forEach((n) => {
-      if (n.querySelector(".ny-hat")) return;
-      n.classList.add("ny-hatted");
-      const h = document.createElement("span");
-      h.className = "ny-hat";
-      h.innerHTML =
-        '<svg viewBox="0 0 30 20" aria-hidden="true">' +
-        '<path d="M3 14 L16 2 L26 11 L23 15 Z" fill="#d32f2f" stroke="#b71c1c" stroke-width=".8" stroke-linejoin="round"/>' +
-        '<circle cx="16.5" cy="2.6" r="3" fill="#ffffff"/>' +
-        '<rect x="0" y="12.6" width="27" height="5.4" rx="2.7" fill="#fafafa"/>' +
-        "</svg>";
-      n.appendChild(h);
-    });
+    const logo = document.querySelector(".appbar-logo");
+    if (logo && !logo.querySelector(".ny-hat")) {
+      logo.classList.add("ny-hatted");
+      logo.appendChild(hatEl("ny-hat-abs"));
+    }
+    const ico = document.querySelector(".nav-brand-ico");
+    const brand = ico && ico.parentElement;
+    if (brand && !brand.querySelector(".ny-hat")) {
+      brand.insertBefore(hatEl("ny-hat-flow"), brand.firstChild);
+    }
   }
   function removeHats() {
     document.querySelectorAll(".ny-hat").forEach((n) => n.remove());
