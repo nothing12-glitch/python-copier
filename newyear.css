@@ -1,0 +1,69 @@
+/* newyear.css — новорічний декор (26.12.28): гірлянди, сніжок, відлік.
+   Усе на transform/opacity — дешево для GPU, без repaint-ів сторінки. */
+
+/* ---------- гірлянди: два «провиси» через весь екран ---------- */
+.ny-swag-top, .ny-swag-bottom {
+  position: fixed; left: 0; right: 0; height: 26px;
+  pointer-events: none; z-index: 28;
+}
+.ny-swag-top { top: 62px; }          /* одразу під appbar (64px, трохи накриття) */
+.ny-swag-bottom { bottom: 0; }       /* над нижньою навігацією на мобільних */
+.ny-bulb {
+  position: absolute; top: 0;
+  width: 8px; height: 12px; margin-left: -4px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: var(--c);
+  box-shadow: 0 0 6px 1px var(--c), 0 2px 4px rgba(0, 0, 0, .25);
+  animation: nyGlow 1.8s ease-in-out infinite alternate;
+  will-change: opacity, transform;
+}
+.ny-swag-bottom .ny-bulb { top: auto; bottom: 0; }
+/* Провис дроту: псевдоелемент із радіальною дугою — чистий CSS, без картинок */
+.ny-swag-top::before, .ny-swag-bottom::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 26px;
+  background: radial-gradient(120% 18px at 50% -6px, transparent 98%, rgba(120, 110, 90, .55) 100%);
+}
+@keyframes nyGlow {
+  from { opacity: .45; transform: scale(.92); }
+  to   { opacity: 1;   transform: scale(1); }
+}
+
+/* ---------- сніжок ---------- */
+#nySnow {
+  position: fixed; inset: 0; z-index: 27;
+  pointer-events: none;
+}
+
+/* ---------- віджет відліку ---------- */
+#nyCountdown {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 14px 18px; margin-bottom: 16px;
+  border: 1px solid rgba(var(--md-primary-rgb, 208, 188, 255), .35);
+  background: linear-gradient(120deg, rgba(255, 93, 93, .08), rgba(93, 184, 255, .08), rgba(110, 231, 110, .08));
+}
+#nyCountdown[hidden] { display: none; }
+.ny-cd-emoji { font-size: 26px; }
+#nyCdTitle { font-size: 15px; color: var(--md-on-surface); }
+.ny-cd-units { display: flex; gap: 10px; margin-left: auto; }
+.ny-cd-u {
+  display: flex; flex-direction: column; align-items: center; min-width: 52px;
+  padding: 6px 8px; border-radius: 12px;
+  background: var(--md-surface-container, rgba(128, 128, 128, .12));
+}
+.ny-cd-u strong {
+  font-size: 20px; font-variant-numeric: tabular-nums;
+  color: var(--md-primary); line-height: 1.1;
+}
+.ny-cd-u i { font-style: normal; font-size: 11px; color: var(--md-on-surface-variant); }
+
+/* ---------- повага до «менше руху» ---------- */
+body.ny-static .ny-bulb { animation: none; opacity: .9; }
+@media (prefers-reduced-motion: reduce) {
+  .ny-bulb { animation: none; opacity: .9; }
+}
+body.reduce-motion .ny-bulb { animation: none; opacity: .9; }
+
+/* Мобільна нижня навігація: гірлянда над нею */
+@media (max-width: 900px) {
+  .ny-swag-bottom { bottom: calc(var(--nav-h, 68px) - 6px); }
+}

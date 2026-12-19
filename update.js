@@ -3,10 +3,27 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.27";
+  const VERSION = "26.12.28";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.28": {
+      uk: [
+        "Сайт одягнувся у новорічний настрій: під верхньою панеллю й над нижньою навігацією засвітилися різнокольорові гірлянди з м'яким мерехтінням",
+        "Екраном тепер падає сніжок — до 70 сніжинок на canvas, вони майже не навантажують систему, а з увімкненим «менше руху» сніг зникає, гірлянди стають статичними",
+        "На головній вкладці з'явився віджет відліку до Нового року 2027 (за київським часом): дні, години, хвилини й секунди в реальному часі, а 1 січня він привітає тебе зі святом"
+      ],
+      en: [
+        "The site is dressed for the holidays: multicolor garlands with a soft glow now hang under the top bar and above the bottom navigation",
+        "Snow now falls across the screen — up to 70 canvas flakes that barely touch performance; with \"reduce motion\" on, the snow disappears and the garlands go static",
+        "The home tab got a live New Year 2027 countdown widget (Kyiv time): days, hours, minutes and seconds, and on January 1 it congratulates you on the holiday"
+      ],
+      tr: [
+        "Site yılbaşı havasına girdi: üst çubuğun altında ve alt gezinmenin üzerinde yumuşak ışıklı renkli süsler yandı",
+        "Ekranda artık kar yağıyor — performansı neredeyse hiç yormayan 70 adede kadar canvas kar tanesi; «hareketi azalt» açıkken kar kaybolur, ışıklar sabitlenir",
+        "Ana sekmeye canlı Yeni Yıl 2027 geri sayımı eklendi (Kiev saati): gün, saat, dakika ve saniye; 1 Ocak'ta seni bayramla kutlar"
+      ]
+    },
     "26.12.27": {
       uk: [
         "Довгі сторінки більше не треба гортати назад вручну: після 600 px з'являється плаваюча кнопка «⬆ Вгору», яка м'яко повертає на початок сторінки",

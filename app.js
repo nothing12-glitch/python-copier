@@ -899,6 +899,7 @@
     try { if (global.TurtleLab) global.TurtleLab.init(); } catch (e) { console.warn("TurtleLab", e); }
     try { if (global.Constructor) global.Constructor.init(); } catch (e) { console.warn("Constructor", e); }
     try { if (global.Season) global.Season.install(); } catch (e) { console.warn("Season", e); }
+    try { if (global.NewYear) global.NewYear.init(); } catch (e) { console.warn("NewYear", e); }
     try { if (global.Dashboard) global.Dashboard.init(); } catch (e) { console.warn("Dashboard", e); }
     try { if (global.Backup) global.Backup.init(); } catch (e) { console.warn("Backup", e); }
     try { if (global.Net) global.Net.init(); } catch (e) { console.warn("Net", e); }
