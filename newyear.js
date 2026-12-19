@@ -83,7 +83,10 @@
       [0.14, 0.32, 0.5, 0.68, 0.86].forEach((t) => {
         const p = swagPoint(x0, x1, sag, t);
         const ci = bulbIdx % COLORS.length;
-        const g = svgEl("g", { transform: `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`, class: "ny-sway" }, svg);
+        /* Зовнішній g тримає позицію (атрибут), внутрішній — анімацію
+           гойдання (CSS transform), інакше CSS перезаписав би translate. */
+        const pos = svgEl("g", { transform: `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})` }, svg);
+        const g = svgEl("g", { class: "ny-sway" }, pos);
         g.style.animationDelay = ((bulbIdx * 137) % 1400) + "ms";
         /* ніжка + патрон */
         svgEl("line", { x1: 0, y1: 0, x2: 0, y2: 4, stroke: "#2f3a2c", "stroke-width": "1.6" }, g);
@@ -132,14 +135,19 @@
     swagRz = setTimeout(redrawSwags, 180);
   }
 
-  /* шапочки на логотипах */
+  /* шапочки на логотипах — маленький SVG, надійніше за CSS-фігури */
   function addHats() {
     document.querySelectorAll(".appbar-logo, .nav-brand-ico").forEach((n) => {
       if (n.querySelector(".ny-hat")) return;
       n.classList.add("ny-hatted");
       const h = document.createElement("span");
       h.className = "ny-hat";
-      h.innerHTML = "<i></i><b></b>";
+      h.innerHTML =
+        '<svg viewBox="0 0 30 20" aria-hidden="true">' +
+        '<path d="M3 14 L16 2 L26 11 L23 15 Z" fill="#d32f2f" stroke="#b71c1c" stroke-width=".8" stroke-linejoin="round"/>' +
+        '<circle cx="16.5" cy="2.6" r="3" fill="#ffffff"/>' +
+        '<rect x="0" y="12.6" width="27" height="5.4" rx="2.7" fill="#fafafa"/>' +
+        "</svg>";
       n.appendChild(h);
     });
   }
@@ -163,6 +171,7 @@
       document.querySelectorAll(".ny-swag-top, .ny-swag-bottom").forEach((n) => n.remove());
       removeHats();
     }
+    document.body.classList.toggle("ny-on", want);
   }
 
   /* ---------- сніжок ---------- */

@@ -29,27 +29,19 @@
 /* ---------- шапочки на логотипах ---------- */
 .ny-hatted { position: relative; overflow: visible !important; }
 .ny-hat {
-  position: absolute; left: -7px; top: -13px;
+  position: absolute; left: -8px; top: -14px;
   width: 30px; height: 20px;
   transform: rotate(-14deg);
   pointer-events: none; z-index: 5;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .4));
 }
-.ny-hat i {
-  position: absolute; left: 0; right: 0; top: 0; bottom: 5px;
-  background: linear-gradient(160deg, #ef5350, #c62828);
-  clip-path: polygon(0% 100%, 58% 0%, 100% 78%, 86% 100%);
-  border-radius: 2px;
-}
-.ny-hat i::after {
-  content: ""; position: absolute; left: 58%; top: -3px;
-  width: 7px; height: 7px; margin-left: -3.5px;
-  border-radius: 50%; background: #fff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .35);
-}
-.ny-hat b {
-  position: absolute; left: -1px; right: 3px; bottom: 1px; height: 6px;
-  border-radius: 3px; background: #fafafa;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+.ny-hat svg { width: 100%; height: 100%; display: block; }
+
+/* Гірлянда висить під панеллю — відсуваємо контент, щоб не перекривала картки.
+   newui.css ставить padding main з !important, тож і тут він потрібен. */
+body.ny-on main#app { padding-top: 46px !important; }
+@media (max-width: 900px) {
+  body.ny-on main#app { padding-top: 40px !important; }
 }
 
 /* ---------- сніжок ---------- */

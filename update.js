@@ -3,10 +3,27 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.29";
+  const VERSION = "26.12.30";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.30": {
+      uk: [
+        "Новорічний декор полагоджено: ліхтарі гірлянд знову висять на дроті по всій ширині екрана, а не злипаються в кутку",
+        "Шапочки на логотипах тепер акуратні червоні SVG-шапочки з помпоном і білою опушкою",
+        "Контент головних сторінок відсунуто вниз на час сезону, тож верхня гірлянда більше не перекриває картки"
+      ],
+      en: [
+        "Holiday decor fixed: garland bulbs hang on the wire across the full screen width again instead of clumping in a corner",
+        "Logo hats are now neat red SVG Santa hats with a pompom and white trim",
+        "Main-page content shifts down for the season, so the top garland no longer overlaps the cards"
+      ],
+      tr: [
+        "Yılbaşı süsleri düzeltildi: ampuller yine telde, ekranın tam genişliğinde asılı; köşede toplanmıyorlar",
+        "Logo şapkaları artık ponponlu ve beyaz kenarlı düzgün kırmızı SVG Noel şapkaları",
+        "Sezon boyunca ana sayfa içeriği aşağı kaydırıldı, üst süs artık kartların üstünü kapatmıyor"
+      ]
+    },
     "26.12.29": {
       uk: [
         "Гірлянди стали реалістичними: справжні провиси дроту з грушоподібними ліхтарями, м'яким сяйвом, гойданням і патронами, а кожен п'ятий ліхтар — у новорічній шапочці",
