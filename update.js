@@ -3,10 +3,24 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.31";
+  const VERSION = "26.12.32";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.32": {
+      uk: [
+        "Сніжок тепер падає і на екрані завантаження — свято починається з першої секунди",
+        "Шапочка на значку python-copier у сайдбарі тепер сидить «на голові» значка, як справжня"
+      ],
+      en: [
+        "Snow now falls on the loading screen too — the holiday starts from the very first second",
+        "The Santa hat on the python-copier sidebar badge now sits on top of the badge like a real hat"
+      ],
+      tr: [
+        "Kar artık yükleme ekranında da yağıyor — bayram daha ilk saniyeden başlıyor",
+        "Kenar çubuğundaki python-copier rozetindeki Noel şapkası artık gerçekten rozetin başında oturuyor"
+      ]
+    },
     "26.12.31": {
       uk: [
         "Ліхтарі гірлянд тепер світяться як справжні: яскраве ядро всередині колби, ближнє сяйво та широкий ореол, що віддає світло навколо",

@@ -51,11 +51,11 @@
   transform: rotate(-14deg);
   z-index: 99;
 }
-/* у сайдбарі: потоком перед значком, наїжджає на нього негативними margin-ами */
+/* у сайдбарі: потоком перед значком, сідає «на голову» значка */
 .ny-hat-flow {
   position: relative; z-index: 6; flex: none;
-  margin: -16px -20px -8px -4px;
-  transform: rotate(-16deg);
+  margin: -23px -31px -2px -6px;
+  transform: rotate(-12deg);
 }
 
 /* Гірлянда висить під панеллю — відсуваємо контент, щоб не перекривала картки.

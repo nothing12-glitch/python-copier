@@ -248,6 +248,13 @@
 
   function snowWant() { return inSeason() && !motionOff(); }
 
+  /* Поки видимий сплеш-екран (z-index 99999), сніжок має бути поверх нього */
+  function snowZ() {
+    if (!canvas) return;
+    const sp = document.getElementById("splash");
+    canvas.style.zIndex = sp && !sp.classList.contains("pc-hide") ? "100000" : "";
+  }
+
   function applySnow() {
     const want = snowWant();
     if (want && !canvas) {
@@ -257,6 +264,7 @@
       document.body.appendChild(canvas);
       ctx = canvas.getContext("2d");
       resize();
+      snowZ();
       addEventListener("resize", resize);
       running = true;
       raf = requestAnimationFrame(frame);
@@ -338,6 +346,7 @@
     applyCountdown();
     /* Людина може перемкнути reduceMotion у налаштуваннях — реагуємо одразу */
     document.addEventListener("settingschange", refresh);
+    try { if (global.Splash && global.Splash.after) global.Splash.after(snowZ); } catch (e) { /* без сплеша */ }
     console.info("[newyear.js] ready, season:", inSeason());
   }
 
