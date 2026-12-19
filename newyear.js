@@ -26,6 +26,10 @@
     return !!(global.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
 
+  /* Телефони й планшети: менше частинок, кадри 30/с, вужчі ореоли —
+     батарея й слабкі GPU дякують, око різниці не помічає. */
+  const COARSE = !!(global.matchMedia && matchMedia("(pointer: coarse)").matches);
+
   /* ---------- гірлянди: реалістичні SVG-провиси з ліхтарями й шапочками ---------- */
 
   const NS = "http://www.w3.org/2000/svg";
@@ -97,8 +101,9 @@
         svgEl("line", { x1: 0, y1: 0, x2: 0, y2: 4, stroke: "#2f3a2c", "stroke-width": "1.6" }, g);
         svgEl("rect", { x: -2.6, y: 3.4, width: 5.2, height: 4.6, rx: 1.2, fill: "#c3c9cf" }, g);
         svgEl("rect", { x: -2.6, y: 5, width: 5.2, height: 1, fill: "#8a9199" }, g);
-        /* світловіддача: широкий ореол + ближнє сяйво + яскраве ядро */
-        const halo = svgEl("circle", { cx: 0, cy: 16, r: 22, fill: `url(#nyhalo${uid}_${ci})`, class: "ny-halo" }, g);
+        /* світловіддача: широкий ореол + ближнє сяйво + яскраве ядро.
+           На телефонах ореол удвічі менший — градієнти r22 дорогі для GPU. */
+        const halo = svgEl("circle", { cx: 0, cy: 16, r: COARSE ? 13 : 22, fill: `url(#nyhalo${uid}_${ci})`, class: "ny-halo" }, g);
         halo.style.animationDelay = ((bulbIdx * 211) % 1800) + "ms";
         const glow = svgEl("circle", { cx: 0, cy: 16, r: 12, fill: COLORS[ci], class: "ny-glow", opacity: ".2" }, g);
         glow.style.animationDelay = ((bulbIdx * 211) % 1800) + "ms";
@@ -198,9 +203,23 @@
   /* ---------- сніжок ---------- */
 
   let canvas = null, ctx = null, raf = 0, flakes = [], running = false, W = 0, H = 0;
+  let sparks = []; /* короткі частинки «вибуху» — маленька родзинка до відліку */
+
+  function burstAt(x, y) {
+    if (!canvas || motionOff()) return;
+    for (let i = 0; i < 16; i++) {
+      const a = Math.random() * Math.PI * 2, v = 90 + Math.random() * 170;
+      sparks.push({
+        x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60,
+        r: 1.4 + Math.random() * 1.6, life: 1, c: COLORS[(Math.random() * COLORS.length) | 0]
+      });
+    }
+    if (sparks.length > 120) sparks = sparks.slice(-120);
+  }
 
   function snowCount() {
-    return innerWidth < 700 ? 34 : Math.min(70, Math.round(innerWidth / 22));
+    if (innerWidth < 700) return COARSE ? 24 : 34;
+    return Math.min(COARSE ? 46 : 70, Math.round(innerWidth / 22));
   }
 
   function makeFlakes() {
@@ -228,6 +247,9 @@
   function frame(now) {
     raf = requestAnimationFrame(frame);
     if (document.hidden) return;
+    /* на touch-пристроях малюємо 30 к/с замість 60 — удвічі менше роботи GPU */
+    if (COARSE && now - (frame.last || 0) < 33) return;
+    frame.last = now;
     ctx.clearRect(0, 0, W, H);
     const dt = Math.min(0.05, (now - (frame.prev || now)) / 1000);
     frame.prev = now;
@@ -241,6 +263,20 @@
       ctx.globalAlpha = f.o;
       ctx.beginPath();
       ctx.arc(x, f.y, f.r, 0, 6.2832);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    /* іскри вибуху: гравітація + згасання, малюємо лише коли є що */
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i];
+      p.life -= dt * 1.4;
+      if (p.life <= 0) { sparks.splice(i, 1); continue; }
+      p.vy += 320 * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.c;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, 6.2832);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
@@ -273,7 +309,7 @@
       cancelAnimationFrame(raf);
       removeEventListener("resize", resize);
       canvas.remove();
-      canvas = null; ctx = null; flakes = [];
+      canvas = null; ctx = null; flakes = []; sparks = [];
     }
   }
 
@@ -288,6 +324,11 @@
     widget.id = "nyCountdown";
     widget.className = "card elev2";
     sec.insertBefore(widget, sec.firstChild);
+    /* клік по ялинці/салюту — сніжний вибух (родзинка) */
+    widget.addEventListener("click", (e) => {
+      const em = e.target.closest(".ny-cd-emoji");
+      if (em) burstAt(e.clientX, e.clientY);
+    });
     document.addEventListener("langchange", renderCountdown);
   }
 
@@ -346,6 +387,9 @@
     applyCountdown();
     /* Людина може перемкнути reduceMotion у налаштуваннях — реагуємо одразу */
     document.addEventListener("settingschange", refresh);
+    /* Навігація перебудовується при зміні мови — шапочки можуть зникнути,
+       addHats() ідемпотентна, тож просто повертаємо їх на місце */
+    document.addEventListener("langchange", () => { if (garlandsOn) addHats(); });
     try { if (global.Splash && global.Splash.after) global.Splash.after(snowZ); } catch (e) { /* без сплеша */ }
     console.info("[newyear.js] ready, season:", inSeason());
   }

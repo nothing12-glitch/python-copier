@@ -79,7 +79,9 @@ body.ny-on main#app { padding-top: 46px !important; }
   background: linear-gradient(120deg, rgba(255, 93, 93, .08), rgba(93, 184, 255, .08), rgba(110, 231, 110, .08));
 }
 #nyCountdown[hidden] { display: none; }
-.ny-cd-emoji { font-size: 26px; }
+.ny-cd-emoji { font-size: 26px; cursor: pointer; user-select: none; }
+.ny-cd-emoji:hover { transform: scale(1.15); }
+.ny-cd-emoji { transition: transform .15s ease; }
 #nyCdTitle { font-size: 15px; color: var(--md-on-surface); }
 .ny-cd-units { display: flex; gap: 10px; margin-left: auto; }
 .ny-cd-u {
@@ -112,4 +114,12 @@ body.reduce-motion .ny-core { opacity: .9; }
 /* Мобільна нижня навігація: гірлянда над нею */
 @media (max-width: 900px) {
   .ny-swag-bottom { bottom: calc(var(--nav-h, 68px) - 10px); }
+}
+
+/* Touch-пристрої: гойдання ліхтарів — найдорожча анімація (перефарбовує
+   SVG-групу щодня кадру), тому вимикаємо її; drop-shadow теж недешевий.
+   Пульс сяйва лишається — opacity анімації майже безкоштовні. */
+@media (pointer: coarse) {
+  .ny-sway { animation: none; }
+  .ny-hat { filter: none; }
 }

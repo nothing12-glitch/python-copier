@@ -3,10 +3,27 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.32";
+  const VERSION = "26.12.33";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.33": {
+      uk: [
+        "Новорічний декор оптимізовано під телефони, планшети й ноутбуки: на touch-пристроях сніжок легший і малюється 30 кадрів/с, ореоли ліхтарів менші, гойдання вимкнено — батарея дякує",
+        "Маленька родзинка: клікніть по ялинці 🎄 у відліку до Нового року — буде сніжний салют",
+        "Шапочки на логотипах тепер не зникають після зміни мови сайту"
+      ],
+      en: [
+        "Holiday decor is now optimized for phones, tablets and laptops: lighter snow at 30 fps on touch devices, smaller bulb halos, no sway animation — your battery says thanks",
+        "A little treat: click the 🎄 tree in the New Year countdown for a snowfire burst",
+        "Logo Santa hats no longer disappear after switching the site language"
+      ],
+      tr: [
+        "Yılbaşı süsleri artık telefon, tablet ve dizüstüler için optimize: dokunmatik cihazlarda daha hafif kar, 30 fps, daha küçük hale'ler, sallanma kapalı — piliniz memnun",
+        "Küçük sürpriz: geri sayımdaki 🎄 ağacına tıklayınca kar havai fişeği patlıyor",
+        "Logo Noel şapkaları artık site dili değişince kaybolmuyor"
+      ]
+    },
     "26.12.32": {
       uk: [
         "Сніжок тепер падає і на екрані завантаження — свято починається з першої секунди",
