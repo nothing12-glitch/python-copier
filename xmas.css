@@ -1,0 +1,119 @@
+/* xmas.css — стилі різдвяних ігор (26.12.34) і секції «Різдвяні» в хабі. */
+
+/* ---------- секція у хабі ігор ---------- */
+.hub-xmas {
+  grid-column: 1 / -1;
+  margin: 20px 0 2px;
+  font-size: 18px;
+  display: flex; align-items: center; gap: 8px;
+  color: var(--md-on-surface);
+}
+.hub-xmas .lim {
+  font-size: 11px; font-weight: 600;
+  padding: 3px 10px; border-radius: 999px;
+  background: linear-gradient(120deg, #ff5d5d33, #6ee76e33);
+  border: 1px solid #ff5d5d55;
+  color: var(--md-on-surface-variant);
+}
+
+/* ---------- спільне ігрове поле ---------- */
+.xs-box {
+  position: relative;
+  width: 100%; height: min(52vh, 380px);
+  overflow: hidden; border-radius: 18px;
+  background: linear-gradient(180deg, #0b1a3a 0%, #14275c 78%, #1b3a6b 100%);
+  touch-action: none;
+  user-select: none;
+}
+.xs-hud {
+  margin-top: 10px; text-align: center;
+  font-size: 14px; color: var(--md-on-surface-variant);
+}
+.xs-over {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 700; color: #fff;
+  background: rgba(5, 10, 30, .72);
+}
+.xs-status { margin-top: 10px; text-align: center; font-size: 15px; color: var(--md-on-surface-variant); }
+
+/* сніжкобій */
+.xs-snow {
+  position: absolute; top: -36px;
+  font-size: 30px; line-height: 1;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+.xs-pop { animation: xsPop .2s ease forwards; }
+@keyframes xsPop {
+  to { transform: translateX(-50%) scale(1.8); opacity: 0; }
+}
+
+/* піймай подарунок */
+.xs-basket {
+  position: absolute; bottom: 6px; left: 50%;
+  font-size: 42px; line-height: 1;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.xs-drop {
+  position: absolute; top: -34px;
+  font-size: 28px; line-height: 1;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* сани Санти */
+.xs-run { background: linear-gradient(180deg, #0b1a3a 0%, #14275c 70%, #e8f1ff 100%); }
+.xs-sleigh {
+  position: absolute; left: 10%; bottom: 10px;
+  font-size: 38px; line-height: 1;
+}
+.xs-tree {
+  position: absolute; bottom: 4px;
+  font-size: 34px; line-height: 1;
+}
+
+/* різдвяне мемо */
+.xmem {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 8px; max-width: 400px; margin: 0 auto; width: 100%;
+}
+.xmem .mcard {
+  aspect-ratio: 1;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30px;
+  border-radius: 14px;
+  background: var(--md-surface-container, rgba(128, 128, 128, .16));
+  border: 1px solid rgba(255, 255, 255, .08);
+  cursor: pointer;
+  transition: transform .15s ease, background .15s ease;
+}
+.xmem .mcard.flip { background: rgba(110, 231, 110, .16); transform: scale(1.04); }
+.xmem .mcard.done { background: rgba(93, 184, 255, .2); opacity: .85; }
+
+/* вогрики-гірлянда */
+.xs-bulbs { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; padding: 14px 0; }
+.xs-bulb {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .25);
+  cursor: pointer;
+  transition: filter .12s ease, transform .12s ease;
+}
+.xs-bulb.lit { filter: brightness(1.9) drop-shadow(0 0 14px currentColor); transform: scale(1.12); }
+
+/* квіз */
+.xs-quiz-q {
+  text-align: center; font-size: 17px; font-weight: 600;
+  color: var(--md-on-surface);
+  padding: 10px 6px;
+}
+.xs-quiz-opts { display: grid; gap: 10px; max-width: 420px; margin: 0 auto; width: 100%; }
+.xs-quiz-opts .btn { justify-content: center; }
+.xs-right { background: rgba(110, 231, 110, .25) !important; }
+.xs-wrong { background: rgba(255, 93, 93, .25) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .xs-pop, .xmem .mcard { animation: none; transition: none; }
+}

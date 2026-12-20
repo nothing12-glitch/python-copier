@@ -21,9 +21,24 @@
     { id: "guess", ico: "\u{1F3AF}", name: "game.guess", desc: "game.guessDesc", best: "low", unit: "rec.tries" },
     { id: "hanoi", ico: "\u{1F5FC}", name: "game.hanoi", desc: "game.hanoiDesc", best: "low", unit: "rec.moves" },
     { id: "slide", ico: "\u{1F9E9}", name: "game.slide", desc: "game.slideDesc", best: "low", unit: "rec.moves" },
-    { id: "maze", ico: "\u{1F300}", name: "game.maze", desc: "game.mazeDesc", best: "low", unit: "rec.sec" },
-    { id: "yalinka", ico: "\u{1F384}", name: "game.yalinka", desc: "game.yalinkaDesc" }
+    { id: "maze", ico: "\u{1F300}", name: "game.maze", desc: "game.mazeDesc", best: "low", unit: "rec.sec" }
   ];
+
+  /* Різдвяні лімітовані ігри: окрема секція хаба, видна лише в сезон
+     (NewYear.inSeason). Ялиночка живе теж тут. */
+  const XMAS_GAMES = [
+    { id: "yalinka", ico: "\u{1F384}", name: "game.yalinka", desc: "game.yalinkaDesc" },
+    { id: "xsnow", ico: "\u{2744}\u{FE0F}", name: "game.xsnow", desc: "game.xsnowDesc", best: "high", unit: "rec.points" },
+    { id: "xcatch", ico: "\u{1F381}", name: "game.xcatch", desc: "game.xcatchDesc", best: "high", unit: "rec.points" },
+    { id: "xmemory", ico: "\u{1F385}", name: "game.xmemory", desc: "game.xmemoryDesc", best: "low", unit: "rec.moves" },
+    { id: "xsleigh", ico: "\u{1F6F7}", name: "game.xsleigh", desc: "game.xsleighDesc", best: "high", unit: "rec.points" },
+    { id: "xlights", ico: "\u{1F4A1}", name: "game.xlights", desc: "game.xlightsDesc", best: "high", unit: "rec.level" },
+    { id: "xquiz", ico: "\u{2753}", name: "game.xquiz", desc: "game.xquizDesc", best: "high", unit: "rec.points" }
+  ];
+  const ALL_GAMES = () => GAMES.concat(XMAS_GAMES);
+  function xmasSeason() {
+    try { return !!(global.NewYear && global.NewYear.inSeason()); } catch (e) { return false; }
+  }
 
   const HOW_TO_PLAY = {
     uk: {
@@ -39,7 +54,13 @@
       hanoi: "Перекладай диски один на одного, більший ніколи не клади на менший. Збери всю вежу на правому стрижні.",
       slide: "Клікни плитку поруч із пусткою — вона переставиться. Поверни всі числа по порядку.",
       maze: "Веди кульку до зеленого виходу стрілками, WASD або свайпом. Стіни рухати не можна.",
-      yalinka: "Обери прикрасу й колір, торкайся гілочок — ялинка оживе. Гумка прибирає прикрасу. Збережи PNG або опублікуй у галерею — хай усі побачать!"
+      yalinka: "Обери прикрасу й колір, торкайся гілочок — ялинка оживе. Гумка прибирає прикрасу. Збережи PNG або опублікуй у галерею — хай усі побачать!",
+      xsnow: "Торкайся сніжинок, поки вони не впали на землю. 5 промахів або кінець часу — гра завершена.",
+      xcatch: "Рухай кошик мишкою, пальцем або стрілками. Лови подарунки (+1) і зірки (+2), не чіпай бомби!",
+      xmemory: "Перевертай картки по дві й знайди всі різдвяні пари за мінімум ходів.",
+      xsleigh: "Тапни, натисни пробіл або стрілку вгору, щоб сани перестрибнули ялинку. Чим довше їдеш — тим швидше!",
+      xlights: "Запам'ятай порядок, у якому блимають вогники гірлянди, і повтори його. З кожним рівнем вогників більше.",
+      xquiz: "Шість питань про різдвяні традиції світу. Відповідай правильно — отримай максимальний результат."
     },    en: {
       ttt: "Place X marks, AI plays O. Get 3 in a row to win.",
       snake: "Control the snake with arrows or WASD. Eat food, avoid walls and yourself.",
@@ -53,7 +74,13 @@
       hanoi: "Move disks one at a time and never place a bigger disk on a smaller one. Build the whole tower on the right peg.",
       slide: "Tap a tile next to the gap and it slides. Put every number back in order.",
       maze: "Guide the ball to the green exit with arrows, WASD or a swipe. Walls cannot be moved.",
-      yalinka: "Pick a decoration and a color, then tap the branches — the tree comes alive. The eraser removes decorations. Save a PNG or publish it to the gallery for everyone to see!"
+      yalinka: "Pick a decoration and a color, then tap the branches — the tree comes alive. The eraser removes decorations. Save a PNG or publish it to the gallery for everyone to see!",
+      xsnow: "Tap the snowflakes before they hit the ground. Five misses or the timer running out ends the game.",
+      xcatch: "Move the basket with the mouse, finger or arrow keys. Catch gifts (+1) and stars (+2), never touch bombs!",
+      xmemory: "Flip cards two at a time and find all the Christmas pairs in as few moves as possible.",
+      xsleigh: "Tap, press space or the up arrow to make the sleigh jump over trees. The longer you ride, the faster it gets!",
+      xlights: "Watch the order in which the garland lights blink and repeat it. Every level adds one more light.",
+      xquiz: "Six questions about Christmas traditions around the world. Answer them all correctly for the top score."
     },
     tr: {
       ttt: "X koy, AI O oynar. Kazanmak için 3 taneyi yan yana getir.",
@@ -68,7 +95,13 @@
       hanoi: "Diskleri tek tek taşı ve büyük diski küçüğün üstüne koyma. Tüm kuleyi sağ çubuğa kur.",
       slide: "Boşluğun yanındaki karoya dokun, karo kayar. Tüm sayıları sıraya diz.",
       maze: "Topu oklar, WASD veya kaydırma ile yeşil çıkışa götür. Duvarlar hareket etmez.",
-      yalinka: "Bir süs ve renk seç, dallara dokun — ağaç canlansın. Silgi süsleri siler. PNG kaydet ya da galeriye yayınla, herkes görsün!"
+      yalinka: "Bir süs ve renk seç, dallara dokun — ağaç canlansın. Silgi süsleri siler. PNG kaydet ya da galeriye yayınla, herkes görsün!",
+      xsnow: "Kar taneleri yere düşmeden dokun. Beş ıka ya da süre bitince oyun biter.",
+      xcatch: "Sepeti fare, parmak ya da ok tuşlarıyla hareket ettir. Hediyeleri (+1) ve yıldızları (+2) yakala, bombalara dokunma!",
+      xmemory: "Kartları ikişer ikişer çevir, tüm Noel çiftlerini en az hamlede bul.",
+      xlights: "Çelenk ışıklarının yanma sırasını ezberle ve tekrarla. Her seviyede bir ışık eklenir.",
+      xsleigh: "Kızağın ağacın üstünden atlaması için dokun, boşluk ya da yukarı ok tuşuna bas. Ne kadar uzun sürersen o kadar hızlanır!",
+      xquiz: "Dünya Noel gelenekleri hakkında altı soru. Hepsini doğru bil, en yüksek skoru al."
     }
   };
 
@@ -390,7 +423,7 @@
   function summaryFor(gameId) {
     const opts = GAME_OPTS[gameId] || [];
     if (!opts.length) return "";
-    const game = GAMES.filter((g) => g.id === gameId)[0];
+    const game = ALL_GAMES().filter((g) => g.id === gameId)[0];
     const parts = opts.map((o) => t(o.label) + " — " + valueLabel(o, opt(o.key, o.vals[0][0])));
     return (game ? t(game.name) + ": " : "") + parts.join(", ");
   }
@@ -421,7 +454,7 @@
     const body = document.createElement("div");
     body.className = "gs-body";
 
-    const game = GAMES.find((g) => g.id === gameId);
+    const game = ALL_GAMES().find((g) => g.id === gameId);
     if (game) {
       const sub = document.createElement("div");
       sub.className = "gs-sub";
@@ -1236,11 +1269,30 @@
   }
 
   const MOUNTS = { ttt:mountTTT, snake:mountSnake, memory:mountMemory, g2048:mount2048, rps:mountRPS, react:mountReact, simon:mountSimon, mines:mountMines, guess:mountGuess, hanoi:mountHanoi, slide:mountSlide, maze:mountMaze, yalinka:(area,score)=>global.Yalinka?global.Yalinka.mount(area,score):null };
+  /* різдвяні ігри монтуються через xmas.js */
+  ["xsnow", "xcatch", "xmemory", "xsleigh", "xlights", "xquiz"].forEach((id) => {
+    MOUNTS[id] = (area, score) => (global.Xmas ? global.Xmas.mount(id, area, score) : null);
+  });
 
   function renderHub() {
     const hub=$("#gamesHub"); if(!hub) return;
     hub.innerHTML="";
-    GAMES.forEach(g=>{
+    GAMES.forEach(g=>hub.appendChild(cardFor(g)));
+    /* Різдвяна секція — лише в сезон (1 грудня — 7 січня) */
+    if (xmasSeason()) {
+      const head=document.createElement("h2");
+      head.className="hub-xmas";
+      head.textContent="\u{1F384} "+t("games.xmasSection");
+      const lim=document.createElement("span");
+      lim.className="lim";
+      lim.textContent=t("games.limited");
+      head.appendChild(lim);
+      hub.appendChild(head);
+      XMAS_GAMES.forEach(g=>hub.appendChild(cardFor(g)));
+    }
+  }
+
+  function cardFor(g){
       const best=global.Profile.getRecord(g.id);
       const card=document.createElement("div"); card.className="game-card";
       card.innerHTML=`<div class="ico">${g.ico}</div><h3>${t(g.name)}</h3><p>${t(g.desc)}</p>`+
@@ -1280,8 +1332,7 @@
       card.appendChild(optBtn);
       
       card.onclick=()=>{ SFX()&&SFX().click(); Games.open(g.id); };
-      hub.appendChild(card);
-    });
+      return card;
   }
 
   function showHowToPlay(gameId) {
@@ -1324,7 +1375,7 @@
   const Games = {
     init(){ renderHub(); document.addEventListener("langchange",()=>{ if(!$("#gamesHub").classList.contains("hidden")) renderHub(); }); },
     open(id){
-      const g=GAMES.find(x=>x.id===id); if(!g)return;
+      const g=ALL_GAMES().find(x=>x.id===id); if(!g)return;
       /* попередня гра закривається разом із своєю паузою та діалогом налаштувань */
       if (activeSettings) activeSettings.kill();
       destroyPause();

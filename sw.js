@@ -1,6 +1,6 @@
 /* sw.js — Service Worker для офлайн-доступу.
    При зміні версії сайту піднімай CACHE_VERSION, щоб очистити старий кеш. */
-const CACHE_VERSION = "pc-v131";
+const CACHE_VERSION = "pc-v132";
 
 const STATIC_ASSETS = [
   "/",
@@ -16,6 +16,8 @@ const STATIC_ASSETS = [
   "/newyear.js",
   "/yalinka.css",
   "/yalinka.js",
+  "/xmas.css",
+  "/xmas.js",
   "/pychik-ai.js",
   "/i18n.js",
   "/lang/tr.js",

@@ -12,7 +12,8 @@
       publishSlow: "Публікувати можна раз на годину — спробуй пізніше",
       publishErr: "Не вдалося опублікувати. Перевір мережу.",
       galleryTitle: "Публічні ялинки", galleryEmpty: "Поки немає опублікованих ялинок — будь першим!",
-      anon: "Анонім", count: "Прикрас: {n}", close: "Закрити", offline: "Галерея потребує мережі"
+      anon: "Анонім", count: "Прикрас: {n}", close: "Закрити", offline: "Галерея потребує мережі",
+      snow: "Сніжок", errNet: "Сервер не відповів. Перевір мережу."
     },
     en: {
       lights: "Lights", eraser: "Eraser", random: "Random", reset: "Reset",
@@ -21,7 +22,8 @@
       publishSlow: "You can publish once an hour — try later",
       publishErr: "Could not publish. Check your connection.",
       galleryTitle: "Public trees", galleryEmpty: "No published trees yet — be the first!",
-      anon: "Anonymous", count: "Decorations: {n}", close: "Close", offline: "The gallery needs a network"
+      anon: "Anonymous", count: "Decorations: {n}", close: "Close", offline: "The gallery needs a network",
+      snow: "Snowfall", errNet: "The server did not answer. Check your connection."
     },
     tr: {
       lights: "Işıklar", eraser: "Silgi", random: "Rastgele", reset: "Sıfırla",
@@ -30,14 +32,16 @@
       publishSlow: "Saatte bir yayın yapabilirsin — sonra dene",
       publishErr: "Yayınlanamadı. Bağlantını kontrol et.",
       galleryTitle: "Herkese açık ağaçlar", galleryEmpty: "Henüz yayınlanmış ağaç yok — ilk sen ol!",
-      anon: "Anonim", count: "Süs: {n}", close: "Kapat", offline: "Galeri için ağ gerekir"
+      anon: "Anonim", count: "Süs: {n}", close: "Kapat", offline: "Galeri için ağ gerekir",
+      snow: "Kar", errNet: "Sunucu yanıt vermedi. Bağlantını kontrol et."
     }
   };
 
   const COLORS = ["#e53935", "#fbc02d", "#1e88e5", "#43a047", "#8e24aa", "#ec407a", "#26c6da", "#eceff1"];
-  /* Предмети: 0 кулька, 1 дзвіночок, 2 цукерок, 3 сніжинка, 4 бант, 5 зірка; 99 — вогники */
-  const ITEMS = ["ball", "bell", "candy", "flake", "bow", "star"];
-  const ITEM_ICO = ["🔴", "🔔", "🍬", "❄️", "🎀", "⭐"];
+  /* Предмети: 0 кулька, 1 дзвіночок, 2 цукерок, 3 сніжинка, 4 бант, 5 зірка, 6 подарунок;
+     99 — вогники, 98 — сніжок у фоні */
+  const ITEMS = ["ball", "bell", "candy", "flake", "bow", "star", "gift"];
+  const ITEM_ICO = ["🔴", "🔔", "🍬", "❄️", "🎀", "⭐", "🎁"];
 
   /* ---------- геометрія ялинки (viewBox 300×380) ---------- */
 
@@ -67,18 +71,20 @@
   function encode(design) {
     const parts = [];
     if (design.lights) parts.push("99:1");
+    if (design.snow) parts.push("98:1");
     for (const k in design.items) parts.push(k + ":" + design.items[k][0] + "" + design.items[k][1]);
     return parts.join(",");
   }
 
   function decode(str) {
-    const design = { items: {}, lights: false };
+    const design = { items: {}, lights: false, snow: false };
     String(str || "").split(",").forEach((p) => {
       const m = p.match(/^(\d+):(\d)(\d?)$/);
       if (!m) return;
       const slot = +m[1];
       if (slot === 99) { design.lights = m[2] === "1"; return; }
-      if (slot < SLOTS.length) design.items[slot] = [+m[2], Math.min(7, +(m[3] || 0))];
+      if (slot === 98) { design.snow = m[2] === "1"; return; }
+      if (slot < SLOTS.length && +m[2] < ITEMS.length) design.items[slot] = [+m[2], Math.min(7, +(m[3] || 0))];
     });
     return design;
   }
@@ -126,12 +132,17 @@
       el("path", { d: "M 0 0 L -7 -5 L -7 5 Z", fill: c }, g);
       el("path", { d: "M 0 0 L 7 -5 L 7 5 Z", fill: c }, g);
       el("circle", { cx: 0, cy: 0, r: 2.2, fill: "#fff", "fill-opacity": .6 }, g);
-    } else { /* зірка */
+    } else if (item === 5) { /* зірка */
       el("polygon", { points: starPoints(0, -2, 7.5, 3.2), fill: c }, g);
+    } else { /* подарунок-коробка */
+      el("rect", { x: -6.5, y: -5, width: 13, height: 10, rx: 1.8, fill: c }, g);
+      el("rect", { x: -7.5, y: -6.6, width: 15, height: 3, rx: 1.2, fill: c }, g);
+      el("rect", { x: -1.3, y: -6.6, width: 2.6, height: 11.6, fill: "#ffd54f" }, g);
+      el("path", { d: "M -1.3 -6.6 Q -5.5 -11 -6.6 -6.6 M 1.3 -6.6 Q 5.5 -11 6.6 -6.6", stroke: "#ffd54f", "stroke-width": 1.5, fill: "none" }, g);
     }
   }
 
-  function drawLights(g, uid) {
+  function drawLights(g) {
     TIERS.forEach((t, ti) => {
       const pts = [];
       const rows = 4;
@@ -151,6 +162,20 @@
     });
   }
 
+  /* Сніжок у фоні: детермінований псевдо-рандом, тож мініатюра збігається
+     з великою ялинкою в редакторі й на PNG. */
+  function drawSnow(svg) {
+    let seed = 20260101;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 26; i++) {
+      el("circle", {
+        cx: (rnd() * 300).toFixed(1), cy: (rnd() * 310).toFixed(1),
+        r: (1 + rnd() * 1.8).toFixed(1), fill: "#fff",
+        "fill-opacity": (0.45 + rnd() * 0.45).toFixed(2)
+      }, svg);
+    }
+  }
+
   /* Малює ялинку в svg-корінь. mode: "edit" — показує підказки порожніх слотів. */
   function renderTree(svg, design, mode) {
     svg.setAttribute("viewBox", "0 0 300 380");
@@ -161,6 +186,7 @@
     el("stop", { offset: 1, "stop-color": "#1b5e20" }, grad);
     const fill = "url(#" + grad.id + ")";
 
+    if (design.snow) drawSnow(svg);
     el("rect", { x: 138, y: 336, width: 24, height: 26, rx: 4, fill: "#6d4c41" }, svg);
     el("rect", { x: 128, y: 358, width: 44, height: 16, rx: 5, fill: "#8d6e63" }, svg);
     TIERS.slice().reverse().forEach((t) => {
@@ -169,7 +195,11 @@
         fill, stroke: "#14491a", "stroke-width": 1.5
       }, svg);
     });
-    if (design.lights) drawLights(svg, renderTree.uid);
+    /* снігова шапка-зунг під ялинкою — дерево «стоїть» у снігу */
+    if (design.snow) {
+      el("path", { d: "M 0 380 Q 55 354 150 364 Q 245 354 300 380 Z", fill: "#eef6ff", "fill-opacity": .92 }, svg);
+    }
+    if (design.lights) drawLights(svg);
     el("polygon", { points: starPoints(150, 22, 13, 5.5), fill: "#ffd54f", stroke: "#f9a825", "stroke-width": 1.2 }, svg);
 
     SLOTS.forEach((s, i) => {
@@ -231,10 +261,13 @@
     const lightsBtn = document.createElement("button");
     lightsBtn.className = "yl-tool yl-wide"; lightsBtn.textContent = "✨ " + L.lights; lightsBtn.type = "button";
     lightsBtn.onclick = () => { design.lights = !design.lights; changed(); SFX() && SFX().pop && SFX().pop(); };
+    const snowBtn = document.createElement("button");
+    snowBtn.className = "yl-tool yl-wide"; snowBtn.textContent = "🌨️ " + L.snow; snowBtn.type = "button";
+    snowBtn.onclick = () => { design.snow = !design.snow; changed(); SFX() && SFX().pop && SFX().pop(); };
     const eraserBtn = document.createElement("button");
     eraserBtn.className = "yl-tool yl-wide"; eraserBtn.textContent = "🧽 " + L.eraser; eraserBtn.type = "button";
     eraserBtn.onclick = () => { tool = -1; syncBar(); SFX() && SFX().click(); };
-    items.append(lightsBtn, eraserBtn);
+    items.append(lightsBtn, snowBtn, eraserBtn);
 
     const colors = document.createElement("div");
     colors.className = "yl-colors";
@@ -255,7 +288,7 @@
       b.onclick = fn; actions.appendChild(b); return b;
     };
     mk("🎲 " + L.random, () => { design = randomDesign(); changed(); SFX() && SFX().pop && SFX().pop(); });
-    mk("🗑 " + L.reset, () => { design = { items: {}, lights: false }; changed(); });
+    mk("🗑 " + L.reset, () => { design = { items: {}, lights: false, snow: false }; changed(); });
     mk("🖼 " + L.png, exportPng);
     mk("🌍 " + L.publish, openPublish, "contained");
     mk("🎄 " + L.gallery, openGallery);
@@ -283,7 +316,7 @@
     function changed() {
       renderTree(svg, design, "edit");
       localStorage.setItem(KEY, encode(design));
-      const n = Object.keys(design.items).length + (design.lights ? 1 : 0);
+      const n = Object.keys(design.items).length + (design.lights ? 1 : 0) + (design.snow ? 1 : 0);
       score.textContent = L.count.replace("{n}", n);
       syncBar();
     }
@@ -292,7 +325,8 @@
       items.querySelectorAll(".yl-tool").forEach((b, i) => {
         let on = false;
         if (i < ITEMS.length) on = tool === i;
-        else if (i === ITEMS.length) on = design.lights;
+        else if (i === ITEMS.length) on = !!design.lights;
+        else if (i === ITEMS.length + 1) on = !!design.snow;
         else on = tool === -1;
         b.classList.toggle("on", on);
       });
@@ -300,7 +334,7 @@
     }
 
     function randomDesign() {
-      const d = { items: {}, lights: Math.random() < 0.6 };
+      const d = { items: {}, lights: Math.random() < 0.6, snow: Math.random() < 0.45 };
       SLOTS.forEach((_, i) => {
         if (Math.random() < 0.55) d.items[i] = [Math.floor(Math.random() * ITEMS.length), Math.floor(Math.random() * COLORS.length)];
       });
@@ -351,17 +385,23 @@
         name.value = (me && me.name) || "";
         body.appendChild(name);
         return async () => {
-          const data = encode(design);
-          const res = await fetch(api() + "/api/tree", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ name: name.value.trim().slice(0, 24), data })
-          });
-          const j = await res.json();
-          if (j && j.ok) { toast(L.publishOk.replace("{n}", j.id)); SFX() && SFX().win && SFX().win(); }
-          else if (res.status === 429) toast(L.publishSlow);
-          else toast(L.publishErr);
-          return !!(j && j.ok);
+          /* багфікс: раніше будь-яка мережева помилка або не-JSON у відповіді
+             «з’їдалися» без тосту — діалог просто мовчки лишався відкритим */
+          try {
+            const data = encode(design);
+            const res = await fetch(api() + "/api/tree", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ name: name.value.trim().slice(0, 24), data })
+            });
+            const j = await res.json().catch(() => null);
+            if (j && j.ok) { toast(L.publishOk.replace("{n}", j.id)); SFX() && SFX().win && SFX().win(); return true; }
+            toast(res.status === 429 ? L.publishSlow : L.publishErr);
+            return false;
+          } catch (e) {
+            toast("📡 " + L.offline);
+            return false;
+          }
         };
       });
     }

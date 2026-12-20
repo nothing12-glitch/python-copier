@@ -315,7 +315,7 @@
 
   /* ---------- відлік до Нового року ---------- */
 
-  let widget = null, timer = 0;
+  let widget = null, timer = 0, langBound = false;
 
   function buildWidget() {
     const sec = document.getElementById("view-home");
@@ -329,10 +329,17 @@
       const em = e.target.closest(".ny-cd-emoji");
       if (em) burstAt(e.clientX, e.clientY);
     });
-    document.addEventListener("langchange", renderCountdown);
+    if (!langBound) {
+      langBound = true;
+      document.addEventListener("langchange", renderCountdown);
+    }
   }
 
   function renderCountdown() {
+    /* багфікс: якщо головну вкладку перебудували й відлитий від DOM віджет
+       лишився в пам'яті, раніше відлік зникав назавжди — тепер будуємо наново */
+    if (widget && !widget.isConnected) widget = null;
+    if (!widget) buildWidget();
     if (!widget) return;
     const now = Date.now();
     if (!inSeason(new Date(now)) || now > CELEBRATE_UNTIL) { widget.hidden = true; return; }

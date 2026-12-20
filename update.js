@@ -3,10 +3,27 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.33";
+  const VERSION = "26.12.34";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.34": {
+      uk: [
+        "У вкладці «Ігри» з'явилася сезонна секція «Різдвяні (Лімітовані ігри)»: Сніжкобій, Піймай подарунок, Різдвяне мемо, Сани Санти, Вогники й Новорічний квіз — встигни до 7 січня!",
+        "Ялиночка переїхала до різдвяної секції та покращилася: новий предмет — подарунок-коробка 🎁, а кнопка «❄️ Сніжок» вкриває ялинку снігом і зунгом внизу (усе це бачать і в галереї, й на PNG)",
+        "Виправлено 2 баги: публікація ялинки тепер чесно показує помилку мережі замість мовчки «зависати», а новорічний відлік не зникає після перебудови головної сторінки"
+      ],
+      en: [
+        "A seasonal «Christmas (Limited Games)» section appeared in the Games tab: Snowflake Catch, Catch the Gift, Christmas Memory, Santa's Sleigh, Twinkle Lights and a New Year Quiz — play before January 7!",
+        "Christmas Tree moved into the Christmas section and got upgrades: a new gift-box ornament 🎁 and a «❄️ Snowfall» button that blankets the tree in snow — visible in the gallery and in PNG exports too",
+        "Fixed 2 bugs: publishing a tree now honestly reports network errors instead of silently freezing, and the New Year countdown no longer disappears after the home page rebuilds"
+      ],
+      tr: [
+        "Oyunlar sekmesinde sezonluk «Noel (Sınırlı Oyunlar)» bölümü açıldı: Kartopu Yakala, Hediyeyi Yakala, Noel Hafızası, Noel Baba Kızağı, Işıklar ve Yılbaşı Bilgi Yarışması — 7 Ocak'a kadar!",
+        "Noel Ağacı artık Noel bölümünde ve geliştirildi: yeni hediye kutusu süsü 🎁 ve «❄️ Kar» düğmesi ağacı karla örtüyor — galeride ve PNG'de de görünüyor",
+        "2 hata düzeltildi: ağaç yayını artık ağ hatasını dürüstçe söylüyor, yılbaşı geri sayımı ise ana sayfa yeniden kurulunca kaybolmuyor"
+      ]
+    },
     "26.12.33": {
       uk: [
         "Новорічний декор оптимізовано під телефони, планшети й ноутбуки: на touch-пристроях сніжок легший і малюється 30 кадрів/с, ореоли ліхтарів менші, гойдання вимкнено — батарея дякує",
