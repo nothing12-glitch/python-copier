@@ -3,10 +3,24 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.34";
+  const VERSION = "26.12.35";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.35": {
+      uk: [
+        "Кожна різдвяна гра тепер має власні налаштування (⚙ на картці): час раунду, швидкість, розмір сніжинок і кошика, частота бомб, кількість пар, вогників і питань, ліміт часу на питання та щільність перешкод",
+        "У «Різдвяному мемо» з'явилися великі поля до 12 пар і передперегляд карток, а у квізі — режим на час, де правильна відповідь показується після таймауту"
+      ],
+      en: [
+        "Every Christmas game now has its own settings (⚙ on the card): round time, speed, snowflake and basket size, bomb frequency, pairs, lights and questions count, per-question timer and obstacle density",
+        "Christmas Memory gained boards up to 12 pairs with a start peek, and the quiz has a timed mode that reveals the right answer when the clock runs out"
+      ],
+      tr: [
+        "Artık her Noel oyununun kendi ayarı var (kartta ⚙): tur süresi, hız, kartopu ve sepet boyutu, bomba sıklığı, çift/ışık/soru sayısı, soru süresi ve engel yoğunluğu",
+        "Noel Hafızası'da 12 çifte kadar sahalar ve açılış önizlemesi, Bilgi Yarışması'nda ise süre bitince doğru cevabı gösteren zamanlı mod geldi"
+      ]
+    },
     "26.12.34": {
       uk: [
         "У вкладці «Ігри» з'явилася сезонна секція «Різдвяні (Лімітовані ігри)»: Сніжкобій, Піймай подарунок, Різдвяне мемо, Сани Санти, Вогники й Новорічний квіз — встигни до 7 січня!",

@@ -198,6 +198,34 @@
     maze: [
       { key: "mazeSize", label: "game.optField", vals: [["9", "9 × 9"], ["13", "13 × 13"], ["17", "17 × 17"], ["21", "21 × 21"]] },
       { key: "mazeTrail", label: "game.optTrail", live: true, vals: [["on", "game.optOn"], ["off", "game.optOff"]] }
+    ],
+    xsnow: [
+      { key: "xsTime", label: "game.optTime", def: "45", vals: [["30", "30s"], ["45", "45s"], ["60", "60s"], ["90", "90s"]] },
+      { key: "xsSpeed", label: "game.optSpeed", def: "normal", vals: [["slow", "game.optSlow"], ["normal", "game.optNormalF"], ["fast", "game.optFast"]] },
+      { key: "xsSize", label: "game.optFlakeSize", def: "normal", vals: [["small", "game.optSmall"], ["normal", "game.optMedium"], ["big", "game.optBig"]] },
+      { key: "xsMiss", label: "game.optMissLimit", def: "5", vals: [["3", "3"], ["5", "5"], ["8", "8"], ["12", "12"]]}
+    ],
+    xcatch: [
+      { key: "xcTime", label: "game.optTime", def: "45", vals: [["30", "30s"], ["45", "45s"], ["60", "60s"], ["90", "90s"]] },
+      { key: "xcBasket", label: "game.optBasket", def: "normal", vals: [["small", "game.optSmall"], ["normal", "game.optMedium"], ["big", "game.optBig"]] },
+      { key: "xcBombs", label: "game.optBombs", def: "normal", vals: [["rare", "game.optRare"], ["normal", "game.optMedium"], ["often", "game.optOften"]] }
+    ],
+    xmemory: [
+      { key: "xmPairs", label: "game.optPairs", def: "8", vals: [["4", "4"], ["6", "6"], ["8", "8"], ["12", "12"]] },
+      { key: "xmPeek", label: "game.optPeek", vals: [["0", "game.optOff"], ["2", "game.optPeek2"], ["4", "game.optPeek4"]] }
+    ],
+    xsleigh: [
+      { key: "xlSpeed", label: "game.optStartSpeed", def: "normal", vals: [["slow", "game.optSlow"], ["normal", "game.optNormalF"], ["fast", "game.optFast"]] },
+      { key: "xlObstacles", label: "game.optObstacles", def: "normal", vals: [["few", "game.optFew"], ["normal", "game.optMedium"], ["many", "game.optMany"]] }
+    ],
+    xlights: [
+      { key: "xgCount", label: "game.optBulbs", def: "6", vals: [["4", "4"], ["6", "6"], ["8", "8"]] },
+      { key: "xgSpeed", label: "game.optSpeed", def: "normal", vals: [["slow", "game.optSlow"], ["normal", "game.optNormalF"], ["fast", "game.optFast"]] },
+      { key: "xgStart", label: "game.optStartLen", vals: [["1", "1"], ["3", "3"], ["5", "5"]] }
+    ],
+    xquiz: [
+      { key: "xqCount", label: "game.optQuestions", def: "6", vals: [["2", "2"], ["4", "4"], ["6", "6"]] },
+      { key: "xqTime", label: "game.optQTime", vals: [["0", "game.optOff"], ["10", "10s"], ["20", "20s"]] }
     ]
   };
 
@@ -419,12 +447,17 @@
     return /^[a-z]+\./.test(hit[1]) ? t(hit[1]) : hit[1];
   }
 
+  /* Значення за замовчуванням: явний def, інакше перший варіант списку. */
+  function odef(o) {
+    return o.def !== undefined ? o.def : o.vals[0][0];
+  }
+
   /* Короткий рядок вибраных налаштувань під назвою гри в хабі. */
   function summaryFor(gameId) {
     const opts = GAME_OPTS[gameId] || [];
     if (!opts.length) return "";
     const game = ALL_GAMES().filter((g) => g.id === gameId)[0];
-    const parts = opts.map((o) => t(o.label) + " — " + valueLabel(o, opt(o.key, o.vals[0][0])));
+    const parts = opts.map((o) => t(o.label) + " — " + valueLabel(o, opt(o.key, odef(o))));
     return (game ? t(game.name) + ": " : "") + parts.join(", ");
   }
 
@@ -482,7 +515,7 @@
 
       const select = document.createElement("select");
       select.className = "md-select";
-      const current = String(opt(o.key, o.vals[0][0]));
+      const current = String(opt(o.key, odef(o)));
       o.vals.forEach(([v, key]) => {
         const el = document.createElement("option");
         el.value = v;

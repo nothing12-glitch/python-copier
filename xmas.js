@@ -11,6 +11,12 @@
   function rec(id, val, better) {
     try { global.Profile && global.Profile.setRecord(id, val, better); } catch (e) { /* без профілю */ }
   }
+  /* значення налаштування гри з Settings (діалог ⚙ у хабі) */
+  function opt(key, fb) {
+    let v = null;
+    try { v = global.Settings && global.Settings.get(key); } catch (e) { /* ще не готові */ }
+    return v === null || v === undefined || v === "" ? fb : v;
+  }
   function setScore(el, label, value) { el.textContent = label + ": " + value; }
   function mk(tag, cls, parent, txt) {
     const n = document.createElement(tag);
@@ -47,15 +53,20 @@
   function mountSnow(area, score) {
     const box = mk("div", "xs-box", area);
     const hud = mk("div", "xs-hud", area);
-    let hits = 0, miss = 0, left = 40, spawnAcc = 0;
+    const DUR = Math.max(15, Number(opt("xsTime", 45)) || 45);
+    const SPD = { slow: .65, normal: 1, fast: 1.5 }[opt("xsSpeed", "normal")] || 1;
+    const SZ = { small: .75, normal: 1, big: 1.4 }[opt("xsSize", "normal")] || 1;
+    const MISS_MAX = Math.max(2, Number(opt("xsMiss", 5)) || 5);
+    let hits = 0, miss = 0, left = DUR, spawnAcc = 0;
     const items = [];
     setScore(score, t("games.score"), 0);
-    function renderHud() { hud.textContent = `${L().time}: ${Math.ceil(left)}s · ${L().misses}: ${miss}/5`; }
+    function renderHud() { hud.textContent = `${L().time}: ${Math.ceil(left)}s · ${L().misses}: ${miss}/${MISS_MAX}`; }
     renderHud();
     function spawn() {
       const s = mk("div", "xs-snow", box, "❄️");
       s.style.left = (4 + Math.random() * 90) + "%";
-      const it = { node: s, x: s.offsetLeft, y: -36, v: 130 + Math.random() * 160, dead: false };
+      s.style.fontSize = Math.round(30 * SZ) + "px";
+      const it = { node: s, x: s.offsetLeft, y: -40, v: (130 + Math.random() * 160) * SPD, dead: false };
       s.addEventListener("pointerdown", (e) => {
         e.stopPropagation();
         if (it.dead || paused()) return;
@@ -81,7 +92,7 @@
         if (it.y > H - 20) {
           it.node.remove(); items.splice(i, 1); miss++;
           renderHud();
-          if (miss >= 5) return over();
+          if (miss >= MISS_MAX) return over();
         }
       }
       renderHud();
@@ -103,7 +114,11 @@
     const box = mk("div", "xs-box", area);
     const basket = mk("div", "xs-basket", box, "🧺");
     const hud = mk("div", "xs-hud", area);
-    let bx = 0.5, pts = 0, left = 45, spawnAcc = 0;
+    const DUR = Math.max(15, Number(opt("xcTime", 45)) || 45);
+    const BS = { small: .75, normal: 1, big: 1.35 }[opt("xcBasket", "normal")] || 1;
+    const BOMB_P = { rare: .06, normal: .15, often: .3 }[opt("xcBombs", "normal")] || .15;
+    basket.style.fontSize = Math.round(42 * BS) + "px";
+    let bx = 0.5, pts = 0, left = DUR, spawnAcc = 0;
     const items = [];
     setScore(score, t("games.score"), 0);
     basket.style.left = "50%";
@@ -127,7 +142,7 @@
     window.addEventListener("keydown", onKey);
     function spawn() {
       const r = Math.random();
-      const kind = r < 0.12 ? "bomb" : r < 0.3 ? "star" : "gift";
+      const kind = r < BOMB_P ? "bomb" : r < BOMB_P + 0.16 ? "star" : "gift";
       const s = mk("div", "xs-drop", box, kind === "bomb" ? "💣" : kind === "star" ? "⭐" : "🎁");
       s.style.left = (3 + Math.random() * 94) + "%";
       items.push({ node: s, x: parseFloat(s.style.left), y: -34, v: 150 + Math.random() * 110 + (45 - left) * 2.4, kind });
@@ -142,7 +157,7 @@
         it.y += it.v * dt;
         it.node.style.top = it.y + "px";
         const cx = (it.x / 100) * W, bpx = bx * W;
-        if (it.y > H - 52 && it.y < H - 8 && Math.abs(cx - bpx) < 40) {
+        if (it.y > H - 56 * BS && it.y < H - 6 && Math.abs(cx - bpx) < 40 * BS) {
           it.node.remove(); items.splice(i, 1);
           if (it.kind === "bomb") return over(true);
           pts += it.kind === "star" ? 2 : 1;
@@ -176,9 +191,14 @@
 
   /* ---------- 🎅 Різдвяне мемо ---------- */
   function mountXMemory(area, score) {
-    const EMO = ["🎄", "🎅", "⛄", "🎁", "🔔", "⭐", "🦌", "🍪"];
-    const deck = [...EMO, ...EMO].sort(() => Math.random() - 0.5);
+    const EMO = ["🎄", "🎅", "⛄", "🎁", "🔔", "⭐", "🦌", "🍪", "🕯️", "🧤", "🎶", "☃️"];
+    const pairs = Math.min(EMO.length, Math.max(4, Number(opt("xmPairs", 8)) || 8));
+    const PEEK = Math.max(0, Number(opt("xmPeek", 0)) || 0);
+    const set = EMO.slice(0, pairs);
+    const deck = [...set, ...set].sort(() => Math.random() - 0.5);
     const grid = mk("div", "xmem", area);
+    grid.style.gridTemplateColumns = "repeat(" + (pairs > 8 ? 6 : 4) + ", 1fr)";
+    if (pairs > 8) grid.style.maxWidth = "540px";
     let first = null, lock = false, moves = 0, done = 0;
     setScore(score, t("games.score"), 0);
     deck.forEach((emo) => {
@@ -192,7 +212,7 @@
         if (first.dataset.emo === emo) {
           first.classList.add("done"); c.classList.add("done"); first = null; done++;
           SFX() && SFX().coin();
-          if (done === EMO.length) {
+          if (done === set.length) {
             SFX() && SFX().win();
             rec("xmemory", moves, "low");
             again("xmemory", 2400);
@@ -207,6 +227,14 @@
         }
       };
     });
+    if (PEEK) {
+      lock = true;
+      [...grid.children].forEach((c) => { c.textContent = c.dataset.emo; c.classList.add("flip"); });
+      setTimeout(() => {
+        [...grid.children].forEach((c) => { c.classList.remove("flip"); c.textContent = ""; });
+        lock = false;
+      }, PEEK * 1000);
+    }
     return null;
   }
 
@@ -214,6 +242,8 @@
   function mountSleigh(area, score) {
     const box = mk("div", "xs-box xs-run", area);
     const sleigh = mk("div", "xs-sleigh", box, "🛷");
+    const SPD0 = { slow: 190, normal: 250, fast: 330 }[opt("xlSpeed", "normal")] || 250;
+    const GAP0 = { few: 2.3, normal: 1.7, many: 1.2 }[opt("xlObstacles", "normal")] || 1.7;
     let y = 0, vy = 0, dist = 0, spawnAcc = 1.2, running = true;
     const trees = [];
     setScore(score, t("games.score"), 0);
@@ -228,14 +258,14 @@
     window.addEventListener("keydown", onKey);
     const stop = loop((dt) => {
       const H = box.clientHeight || 300, W = box.clientWidth || 300;
-      const spd = 250 + dist / 90;
+      const spd = SPD0 + dist / 90;
       dist += spd * dt;
       vy -= 1500 * dt;
       y = Math.max(0, y + vy * dt);
       sleigh.style.bottom = (10 + y * 0.09) + "px";
       spawnAcc -= dt;
       if (spawnAcc <= 0) {
-        spawnAcc = Math.max(0.75, 1.7 - dist / 9000) * (0.7 + Math.random() * 0.6);
+        spawnAcc = Math.max(GAP0 * 0.45, GAP0 - dist / 9000) * (0.7 + Math.random() * 0.6);
         const tr = mk("div", "xs-tree", box, "🌲");
         trees.push({ node: tr, x: W + 30 });
       }
@@ -269,7 +299,12 @@
 
   /* ---------- 💡 Вогники: повтори послідовність ---------- */
   function mountLights(area, score) {
-    const COLORS = ["#ff5d5d", "#ffd166", "#6ee76e", "#5db8ff", "#d0a3ff", "#ff9de2"];
+    const ALL_COLORS = ["#ff5d5d", "#ffd166", "#6ee76e", "#5db8ff", "#d0a3ff", "#ff9de2", "#ff8c42", "#22d3ee"];
+    const N = Math.min(ALL_COLORS.length, Math.max(4, Number(opt("xgCount", 6)) || 6));
+    const COLORS = ALL_COLORS.slice(0, N);
+    const TEMPO = { slow: 1.5, normal: 1, fast: .65 }[opt("xgSpeed", "normal")] || 1;
+    const START = Math.max(1, Number(opt("xgStart", 1)) || 1);
+    const SHOW = Math.round(520 * TEMPO), GAPMS = Math.round(600 * TEMPO);
     const wrap = mk("div", "xs-bulbs", area);
     const bulbs = COLORS.map((c) => {
       const b = mk("button", "xs-bulb", wrap);
@@ -283,22 +318,23 @@
     function flash(i) {
       bulbs[i].classList.add("lit");
       SFX() && SFX().pop();
-      setTimeout(() => { if (!closed) bulbs[i].classList.remove("lit"); }, 320);
+      setTimeout(() => { if (!closed) bulbs[i].classList.remove("lit"); }, Math.round(320 * TEMPO));
     }
     function play() {
       accepting = false;
       status.textContent = L().watch;
-      seq.forEach((v, n) => setTimeout(() => { if (!closed && !paused()) flash(v); }, 600 + n * 520));
+      seq.forEach((v, n) => setTimeout(() => { if (!closed && !paused()) flash(v); }, GAPMS + n * SHOW));
       setTimeout(() => {
         if (closed) return;
         accepting = true; idx = 0;
         status.textContent = L().your;
-      }, 600 + seq.length * 520);
+      }, GAPMS + seq.length * SHOW);
     }
     function next() {
       level++;
       setScore(score, t("games.score"), level);
       seq.push((Math.random() * COLORS.length) | 0);
+      while (seq.length < START) seq.push((Math.random() * COLORS.length) | 0);
       play();
     }
     bulbs.forEach((b, i) => {
@@ -358,28 +394,48 @@
 
   function mountQuiz(area, score) {
     const L2 = global.I18n && global.I18n.langMap ? global.I18n.langMap(QUIZ) : QUIZ.uk;
-    const qs = L2.slice().sort(() => Math.random() - 0.5);
-    let qi = 0, pts = 0, lock = false;
+    const COUNT = Math.min(L2.length, Math.max(1, Number(opt("xqCount", L2.length)) || L2.length));
+    const LIMIT = Math.max(0, Number(opt("xqTime", 0)) || 0);
+    const qs = L2.slice().sort(() => Math.random() - 0.5).slice(0, COUNT);
+    let qi = 0, pts = 0, lock = false, tick = null, secs = 0;
     const q = mk("div", "xs-quiz-q", area);
     const row = mk("div", "xs-quiz-opts", area);
     const info = mk("div", "xs-status", area);
     setScore(score, t("games.score"), 0);
+    function stopTick() { if (tick) { clearInterval(tick); tick = null; } }
+    function head() {
+      info.textContent = L().qOf.replace("{a}", qi + 1).replace("{b}", qs.length) + (LIMIT ? " · ⏱ " + secs : "");
+    }
     function render() {
       lock = false;
+      stopTick();
       const cur = qs[qi];
       q.textContent = cur[0];
-      info.textContent = L().qOf.replace("{a}", qi + 1).replace("{b}", qs.length);
+      secs = LIMIT;
+      head();
       row.innerHTML = "";
       cur[1].forEach((a, i) => {
         const b = mk("button", "btn outlined", row, a);
         b.onclick = () => pick(i, b);
       });
+      if (LIMIT) tick = setInterval(() => {
+        if (paused()) return;
+        secs--;
+        head();
+        if (secs <= 0) pick(-1, null);
+      }, 1000);
     }
     function pick(i, btn) {
       if (lock || paused()) return;
       lock = true;
+      stopTick();
       const right = i === qs[qi][2];
-      btn.classList.add(right ? "xs-right" : "xs-wrong");
+      if (btn) btn.classList.add(right ? "xs-right" : "xs-wrong");
+      else {
+        /* час вийшов — показуємо правильну відповідь */
+        const ok = row.children[qs[qi][2]];
+        if (ok) ok.classList.add("xs-right");
+      }
       if (right) { pts++; setScore(score, t("games.score"), pts); SFX() && SFX().coin(); }
       else SFX() && SFX().lose();
       setTimeout(() => {
@@ -389,6 +445,7 @@
       }, 900);
     }
     function finish() {
+      stopTick();
       rec("xquiz", pts, "high");
       SFX() && SFX().win();
       q.textContent = `${L().result}: ${pts}/${qs.length} 🎄`;
@@ -396,7 +453,7 @@
       again("xquiz", 2600);
     }
     render();
-    return null;
+    return stopTick;
   }
 
   const MOUNTS = { xsnow: mountSnow, xcatch: mountCatch, xmemory: mountXMemory, xsleigh: mountSleigh, xlights: mountLights, xquiz: mountQuiz };
