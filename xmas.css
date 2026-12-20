@@ -114,6 +114,77 @@
 .xs-right { background: rgba(110, 231, 110, .25) !important; }
 .xs-wrong { background: rgba(255, 93, 93, .25) !important; }
 
+/* різдвяне 2048 */
+.xs-box-soft { height: auto; padding: 10px; touch-action: manipulation; }
+.xs-2048 {
+  display: grid; gap: 8px;
+  max-width: 420px; margin: 0 auto;
+}
+.xs-2048 .xt {
+  aspect-ratio: 1; border-radius: 12px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px;
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid rgba(255, 255, 255, .08);
+}
+.xs-2048 .xt-ico { font-size: 26px; line-height: 1; }
+.xs-2048 .xt-num { font-size: 11px; font-weight: 700; color: #0b1a3a; opacity: .85; }
+.xs-2048 .xt1 { background: #dceeff; } .xs-2048 .xt2 { background: #c8e6ff; }
+.xs-2048 .xt3 { background: #ffd9e8; } .xs-2048 .xt4 { background: #ffcf9e; }
+.xs-2048 .xt5 { background: #ffe9a8; } .xs-2048 .xt6 { background: #d6f5c8; }
+.xs-2048 .xt7 { background: #bdeee8; } .xs-2048 .xt8 { background: #cfd6ff; }
+.xs-2048 .xt9 { background: #eccfff; } .xs-2048 .xt10 { background: #ffb3c8; }
+.xs-2048 .xt11 { background: linear-gradient(135deg, #ff5d5d, #ffd166); }
+.xs-2048 .xt11 .xt-ico { animation: xiGlow 1.4s ease-in-out infinite alternate; }
+@keyframes xiGlow { from { filter: none; } to { filter: drop-shadow(0 0 10px #ffd166); } }
+
+/* сніговий сапер */
+.xs-sapbox { position: relative; }
+.xs-sap {
+  display: grid; gap: 4px;
+  max-width: 400px; margin: 0 auto; width: 100%;
+}
+.xs-sap .sapc {
+  aspect-ratio: 1; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 800; line-height: 1;
+  background: linear-gradient(180deg, #e8f1ff, #c9d9f2);
+  border: 1px solid rgba(11, 26, 58, .18);
+  color: #0b1a3a;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+.xs-sap .sapc:active { transform: scale(.94); }
+.xs-sap .sap-open { background: rgba(128, 128, 128, .18); border-color: transparent; cursor: default; }
+.xs-sap .sap-mine { background: rgba(255, 93, 93, .4); }
+.xs-sap .n1 { color: #2472c8; } .xs-sap .n2 { color: #1f8a4c; }
+.xs-sap .n3 { color: #c2452d; } .xs-sap .n4 { color: #6d3bbf; }
+
+/* шифровка Діда */
+.xs-code { position: relative; max-width: 460px; margin: 0 auto; width: 100%; }
+.xs-code-scramble {
+  text-align: center; font-size: 26px; font-weight: 800; letter-spacing: 2px;
+  color: var(--md-on-surface);
+  background: rgba(128, 128, 128, .12);
+  border-radius: 14px; padding: 14px 8px; margin-top: 8px;
+  word-break: break-all;
+}
+.xs-code-masked {
+  text-align: center; font-size: 22px; font-weight: 700; letter-spacing: 3px;
+  color: #7fd1ff; margin-top: 8px; word-break: break-all;
+}
+.xs-code-input {
+  display: block; width: 100%; margin: 12px auto 0;
+  padding: 10px 14px; border-radius: 12px;
+  font-size: 16px; text-transform: uppercase;
+  background: var(--md-surface-container, rgba(128, 128, 128, .16));
+  border: 1px solid rgba(255, 255, 255, .14);
+  color: var(--md-on-surface);
+}
+.xs-code-btns { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
+
 @media (prefers-reduced-motion: reduce) {
   .xs-pop, .xmem .mcard { animation: none; transition: none; }
+  .xs-2048 .xt11 .xt-ico { animation: none; }
 }

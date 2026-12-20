@@ -1,12 +1,30 @@
-/* updates.js — версія застосунку + вікно "Що нового" при кожному вході.
+/* updates.js — версія застосунку + вікно "Що нового" прі ніколиожному вході.
    Правило деплою: підніми VERSION, додай запис у LOG і поміняй ?v= у index.html.
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.35";
+  const VERSION = "26.12.36";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.36": {
+      major: true,
+      uk: [
+        "ТРИ НОВІ ВЕЛИКІ ГРИ в різдвяній секції: ⛄ «Різдвяне 2048» — зливай плитки й збери Діда Мороза, 🧊 «Сніговий сапер» — поле 8×8 з крижаними мінами та прапорцями, 🔐 «Шифровка Діда» — вгадуй переставлені новорічні слова на серцях",
+        "Посилано всі ігри: після програшу гра більше не «втягує» тебе назад примусовим перезапуском — новий раунд лише поки гра відкрита, і ніколи під час паузи",
+        "Виправлено дрібні баги: сани Санти тепер реально злітають над ялинками (фізика видима), «Вогники» не показують послідовність крізь паузу, у мемо — чесне перемішування карток, а стрілки більше не блокують діалоги"
+      ],
+      en: [
+        "THREE NEW BIG GAMES in the Christmas section: ⛄ Christmas 2048 — merge tiles up to Santa, 🧊 Snow Minesweeper — an 8×8 field of ice mines with flags, 🔐 Santa's Cipher — unscramble hidden New Year words",
+        "All games hardened: after a loss the game no longer yanks you back with a forced restart — the next round only starts while you are still playing, never during a pause",
+        "Small bugs fixed: Santa's sleigh now visibly clears the trees, Twinkle Lights no longer flash through the pause screen, memory cards get a fair shuffle, and arrow keys stopped hijacking dialogs"
+      ],
+      tr: [
+        "Noel bölümünde ÜÇ BÜYÜK YENİ OYUN: ⛄ Noel 2048 — karoları birleştir Noel Baba'yı topla, 🧊 Kar Mayın Tarlası — 8×8 buz mayınları, 🔐 Noel Baba Şifresi — karıştırılmış yılbaşı kelimelerini bul",
+        "Tüm oyunlar sağlamlaştırıldı: kaybedince oyun seni zorla geri çekmiyor; yeni tur ancak hâlâ oyundaysan ve duraklatmada değilken başlıyor",
+        "Küçük hatalar düzeltildi: kızak artık ağaçların üstünden görünür şekilde atlıyor, Işıklar duraklatma ekranından oynamıyor, hafıza kartları adil karıştırılıyor, ok tuşları pencereleri rehin almıyor"
+      ]
+    },
     "26.12.35": {
       uk: [
         "Кожна різдвяна гра тепер має власні налаштування (⚙ на картці): час раунду, швидкість, розмір сніжинок і кошика, частота бомб, кількість пар, вогників і питань, ліміт часу на питання та щільність перешкод",

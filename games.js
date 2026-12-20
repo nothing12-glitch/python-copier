@@ -33,7 +33,10 @@
     { id: "xmemory", ico: "\u{1F385}", name: "game.xmemory", desc: "game.xmemoryDesc", best: "low", unit: "rec.moves" },
     { id: "xsleigh", ico: "\u{1F6F7}", name: "game.xsleigh", desc: "game.xsleighDesc", best: "high", unit: "rec.points" },
     { id: "xlights", ico: "\u{1F4A1}", name: "game.xlights", desc: "game.xlightsDesc", best: "high", unit: "rec.level" },
-    { id: "xquiz", ico: "\u{2753}", name: "game.xquiz", desc: "game.xquizDesc", best: "high", unit: "rec.points" }
+    { id: "xquiz", ico: "\u{2753}", name: "game.xquiz", desc: "game.xquizDesc", best: "high", unit: "rec.points" },
+    { id: "xi2048", ico: "⛄", name: "game.xi2048", desc: "game.xi2048Desc", best: "high", unit: "rec.points" },
+    { id: "xsaper", ico: "\u{1F9CA}", name: "game.xsaper", desc: "game.xsaperDesc", best: "low", unit: "rec.sec" },
+    { id: "xcode", ico: "\u{1F510}", name: "game.xcode", desc: "game.xcodeDesc", best: "high", unit: "rec.points" }
   ];
   const ALL_GAMES = () => GAMES.concat(XMAS_GAMES);
   function xmasSeason() {
@@ -60,7 +63,10 @@
       xmemory: "Перевертай картки по дві й знайди всі різдвяні пари за мінімум ходів.",
       xsleigh: "Тапни, натисни пробіл або стрілку вгору, щоб сани перестрибнули ялинку. Чим довше їдеш — тим швидше!",
       xlights: "Запам'ятай порядок, у якому блимають вогники гірлянди, і повтори його. З кожним рівнем вогників більше.",
-      xquiz: "Шість питань про різдвяні традиції світу. Відповідай правильно — отримай максимальний результат."
+      xquiz: "Шість питань про різдвяні традиції світу. Відповідай правильно — отримай максимальний результат.",
+      xi2048: "Зсувай різдвяні плитки стрілками або свайпом. Одинакові зливаються в одну. Збери 🎅 — 2048!",
+      xsaper: "Відкривай клітинки снігового поля — там сховані крижані міни. Числа показують скільки мін поруч. Прапорець 🚩 ставиться кнопкою режиму, правим кліком або довгим натиском. Перша клітинка завжди безпечна!",
+      xcode: "Дід Мороз зашифрував новорічні слова — літери переставлені. Вгадай слово, доки не закінчилися серця ❤️. Підказка відкриває одну літеру, але дає менше балів."
     },    en: {
       ttt: "Place X marks, AI plays O. Get 3 in a row to win.",
       snake: "Control the snake with arrows or WASD. Eat food, avoid walls and yourself.",
@@ -80,7 +86,10 @@
       xmemory: "Flip cards two at a time and find all the Christmas pairs in as few moves as possible.",
       xsleigh: "Tap, press space or the up arrow to make the sleigh jump over trees. The longer you ride, the faster it gets!",
       xlights: "Watch the order in which the garland lights blink and repeat it. Every level adds one more light.",
-      xquiz: "Six questions about Christmas traditions around the world. Answer them all correctly for the top score."
+      xquiz: "Six questions about Christmas traditions around the world. Answer them all correctly for the top score.",
+      xi2048: "Slide the Christmas tiles with arrows or swipes. Equal tiles merge into one. Collect 🎅 — the 2048 tile!",
+      xsaper: "Open cells of the snowfield — ice mines hide inside. Numbers show how many mines are nearby. Flag with the 🚩 mode button, right-click or a long press. The first cell is always safe!",
+      xcode: "Santa scrambled New Year words — the letters are shuffled. Guess the word before your hearts ❤️ run out. A hint reveals one letter but scores less."
     },
     tr: {
       ttt: "X koy, AI O oynar. Kazanmak için 3 taneyi yan yana getir.",
@@ -101,7 +110,10 @@
       xmemory: "Kartları ikişer ikişer çevir, tüm Noel çiftlerini en az hamlede bul.",
       xlights: "Çelenk ışıklarının yanma sırasını ezberle ve tekrarla. Her seviyede bir ışık eklenir.",
       xsleigh: "Kızağın ağacın üstünden atlaması için dokun, boşluk ya da yukarı ok tuşuna bas. Ne kadar uzun sürersen o kadar hızlanır!",
-      xquiz: "Dünya Noel gelenekleri hakkında altı soru. Hepsini doğru bil, en yüksek skoru al."
+      xquiz: "Dünya Noel gelenekleri hakkında altı soru. Hepsini doğru bil, en yüksek skoru al.",
+      xi2048: "Noel karolarını oklar veya kaydırma ile hareket ettir. Eşit karolar birleşir. 🎅 — 2048 karosunu topla!",
+      xsaper: "Kar alanındaki hücreleri aç — içinde buz mayınları var. Sayılar yanındaki mayın sayısını gösterir. 🚩 düğmesi, sağ tık veya uzun basmayla işaretle. İlk hücre her zaman güvenlidir!",
+      xcode: "Noel Baba yılbaşı kelimelerini şifreledi — harfler karışık. Kalpler ❤️ bitmeden kelimeyi tahmin et. İpucu bir harf açar ama daha az puan verir."
     }
   };
 
@@ -226,6 +238,16 @@
     xquiz: [
       { key: "xqCount", label: "game.optQuestions", def: "6", vals: [["2", "2"], ["4", "4"], ["6", "6"]] },
       { key: "xqTime", label: "game.optQTime", vals: [["0", "game.optOff"], ["10", "10s"], ["20", "20s"]] }
+    ],
+    xi2048: [
+      { key: "xiSize", label: "game.optField", def: "4", vals: [["4", "4 × 4"], ["5", "5 × 5"]] }
+    ],
+    xsaper: [
+      { key: "xaMines", label: "game.optMines", def: "10", vals: [["8", "8"], ["10", "10"], ["14", "14"]] }
+    ],
+    xcode: [
+      { key: "xhWords", label: "game.optWordCount", def: "5", vals: [["3", "3"], ["5", "5"], ["8", "8"]] },
+      { key: "xhHints", label: "game.optHints", def: "on", vals: [["on", "game.optOn"], ["off", "game.optOff"]] }
     ]
   };
 
@@ -1303,7 +1325,7 @@
 
   const MOUNTS = { ttt:mountTTT, snake:mountSnake, memory:mountMemory, g2048:mount2048, rps:mountRPS, react:mountReact, simon:mountSimon, mines:mountMines, guess:mountGuess, hanoi:mountHanoi, slide:mountSlide, maze:mountMaze, yalinka:(area,score)=>global.Yalinka?global.Yalinka.mount(area,score):null };
   /* різдвяні ігри монтуються через xmas.js */
-  ["xsnow", "xcatch", "xmemory", "xsleigh", "xlights", "xquiz"].forEach((id) => {
+  ["xsnow", "xcatch", "xmemory", "xsleigh", "xlights", "xquiz", "xi2048", "xsaper", "xcode"].forEach((id) => {
     MOUNTS[id] = (area, score) => (global.Xmas ? global.Xmas.mount(id, area, score) : null);
   });
 
@@ -1427,6 +1449,7 @@
       const st=$("#gameStage"); st.innerHTML=""; st.classList.add("hidden"); $("#gamesHub").classList.remove("hidden"); renderHub();
     },
     restartIfOpen(id){ if (currentId === id) Games.open(id); },
+    current: () => currentId,
     isPaused: () => isPaused(),
     list: () => GAMES.slice(),
     renderHub

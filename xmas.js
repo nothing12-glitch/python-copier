@@ -1,7 +1,8 @@
-/* xmas.js — різдвяний набір лімітованих ігор (26.12.34).
-   6 міні-ігор, усі DOM/emoji-легкі, з паузою через Games.isPaused():
+/* xmas.js — різдвяний набір лімітованих ігор (26.12.34, розширено 26.12.36).
+   9 DOM-ігор з паузою через Games.isPaused():
    ❄️ Сніжкобій, 🎁 Піймай подарунок, 🎅 Різдвяне мемо,
-   🛷 Сани Санти, 💡 Вогники, ❓ Новорічний квіз.
+   🛷 Сани Санти, 💡 Вогники, ❓ Новорічний квіз,
+   ⛄ Різдвяне 2048, 🧊 Сніговий сапер, 🔐 Шифровка Діда.
    Показуються в хабі лише в сезон (NewYear.inSeason). */
 (function (global) {
   const t = (k, v) => (global.I18n ? global.I18n.t(k, v) : k);
@@ -27,9 +28,9 @@
   }
 
   const TXT = {
-    uk: { over: "Гра завершена", result: "Результат", again: "Ще раз", time: "Час", misses: "Промахи", bomb: "Бомба!", right: "Правильно!", wrong: "Неправильно!", watch: "Дивись...", your: "Твоя черга", qOf: "Питання {a} з {b}" },
-    en: { over: "Game over", result: "Result", again: "Play again", time: "Time", misses: "Misses", bomb: "Bomb!", right: "Correct!", wrong: "Wrong!", watch: "Watch...", your: "Your turn", qOf: "Question {a} of {b}" },
-    tr: { over: "Oyun bitti", result: "Sonuç", again: "Tekrar oyna", time: "Süre", misses: "Iska", bomb: "Bomba!", right: "Doğru!", wrong: "Yanlış!", watch: "İzle...", your: "Sıra sende", qOf: "Soru {a}/{b}" }
+    uk: { over: "Гра завершена", result: "Результат", again: "Ще раз", time: "Час", misses: "Промахи", bomb: "Бомба!", right: "Правильно!", wrong: "Неправильно!", watch: "Дивись...", your: "Твоя черга", qOf: "Питання {a} з {b}", hint: "Підказка", goal: "Мета", flag: "Прапорець", sapBoom: "Бум! 💥", sapWin: "Поле очищене! 🎉", wasWord: "Слово було:", typePh: "Твоє слово…", wOf: "Слово {a} з {b}", noPeek: "Без підказок" },
+    en: { over: "Game over", result: "Result", again: "Play again", time: "Time", misses: "Misses", bomb: "Bomb!", right: "Correct!", wrong: "Wrong!", watch: "Watch...", your: "Your turn", qOf: "Question {a} of {b}", hint: "Hint", goal: "Goal", flag: "Flag", sapBoom: "Boom! 💥", sapWin: "Field cleared! 🎉", wasWord: "The word was:", typePh: "Your word…", wOf: "Word {a} of {b}", noPeek: "No hints" },
+    tr: { over: "Oyun bitti", result: "Sonuç", again: "Tekrar oyna", time: "Süre", misses: "Iska", bomb: "Bomba!", right: "Doğru!", wrong: "Yanlış!", watch: "İzle...", your: "Sıra sende", qOf: "Soru {a}/{b}", hint: "İpucu", goal: "Hedef", flag: "Bayrak", sapBoom: "Patladı! 💥", sapWin: "Alan temizlendi! 🎉", wasWord: "Kelime şuydu:", typePh: "Tahminin…", wOf: "Soru {a}/{b}", noPeek: "İpucu yok" }
   };
   function L() { return global.I18n ? global.I18n.langMap(TXT) : TXT.uk; }
 
@@ -47,7 +48,20 @@
     id = requestAnimationFrame(tick);
     return () => { closed = true; cancelAnimationFrame(id); };
   }
-  function again(id, ms) { setTimeout(() => { if (global.Games) global.Games.open(id); }, ms || 1800); }
+  /* Автоперезапуск після виграшу/програшу: не смикаємо гравця назад,
+     якщо він уже вийшов з гри, і дочекуємось закінчення паузи. */
+  let againTimer = 0;
+  function again(id, ms) {
+    clearTimeout(againTimer);
+    const tryOpen = () => {
+      const G = global.Games;
+      if (!G) return;
+      if (G.current && G.current() !== id) return;
+      if (G.isPaused && G.isPaused()) { againTimer = setTimeout(tryOpen, 600); return; }
+      G.open(id);
+    };
+    againTimer = setTimeout(tryOpen, ms || 1800);
+  }
 
   /* ---------- ❄️ Сніжкобій: торкайся сніжок, поки не впали ---------- */
   function mountSnow(area, score) {
@@ -136,6 +150,7 @@
     box.addEventListener("pointermove", onPtr);
     box.addEventListener("pointerdown", onPtr);
     const onKey = (e) => {
+      if (paused()) return;
       if (e.key === "ArrowLeft") { move(bx - 0.07); e.preventDefault(); }
       if (e.key === "ArrowRight") { move(bx + 0.07); e.preventDefault(); }
     };
@@ -195,11 +210,16 @@
     const pairs = Math.min(EMO.length, Math.max(4, Number(opt("xmPairs", 8)) || 8));
     const PEEK = Math.max(0, Number(opt("xmPeek", 0)) || 0);
     const set = EMO.slice(0, pairs);
-    const deck = [...set, ...set].sort(() => Math.random() - 0.5);
+    const deck = [...set, ...set];
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = (Math.random() * (i + 1)) | 0;
+      const tmp = deck[i]; deck[i] = deck[j]; deck[j] = tmp;
+    }
     const grid = mk("div", "xmem", area);
     grid.style.gridTemplateColumns = "repeat(" + (pairs > 8 ? 6 : 4) + ", 1fr)";
     if (pairs > 8) grid.style.maxWidth = "540px";
-    let first = null, lock = false, moves = 0, done = 0;
+    const win = mk("div", "xs-status", area);
+    let first = null, lock = false, moves = 0, done = 0, closed = false;
     setScore(score, t("games.score"), 0);
     deck.forEach((emo) => {
       const c = mk("div", "mcard", grid);
@@ -214,6 +234,7 @@
           SFX() && SFX().coin();
           if (done === set.length) {
             SFX() && SFX().win();
+            win.textContent = "🎉 " + L().result + ": " + moves;
             rec("xmemory", moves, "low");
             again("xmemory", 2400);
           }
@@ -231,11 +252,12 @@
       lock = true;
       [...grid.children].forEach((c) => { c.textContent = c.dataset.emo; c.classList.add("flip"); });
       setTimeout(() => {
+        if (closed) return;
         [...grid.children].forEach((c) => { c.classList.remove("flip"); c.textContent = ""; });
         lock = false;
       }, PEEK * 1000);
     }
-    return null;
+    return () => { closed = true; };
   }
 
   /* ---------- 🛷 Сани Санти: перестрибуй ялинки ---------- */
@@ -252,6 +274,7 @@
       if (y <= 0.5) { vy = 560; SFX() && SFX().pop(); }
     }
     const onKey = (e) => {
+      if (paused()) return;
       if (e.key === " " || e.key === "ArrowUp" || e.key === "w") { jump(); e.preventDefault(); }
     };
     box.addEventListener("pointerdown", jump);
@@ -262,7 +285,7 @@
       dist += spd * dt;
       vy -= 1500 * dt;
       y = Math.max(0, y + vy * dt);
-      sleigh.style.bottom = (10 + y * 0.09) + "px";
+      sleigh.style.bottom = (10 + y * 0.45) + "px";
       spawnAcc -= dt;
       if (spawnAcc <= 0) {
         spawnAcc = Math.max(GAP0 * 0.45, GAP0 - dist / 9000) * (0.7 + Math.random() * 0.6);
@@ -275,7 +298,7 @@
         it.node.style.left = it.x + "px";
         if (it.x < -40) { it.node.remove(); trees.splice(i, 1); continue; }
         /* зона саней: 8%..20% ширини, низ — якщо стрибнув невисоко */
-        if (it.x < W * 0.2 && it.x > W * 0.08 && y < 52) return over();
+        if (it.x < W * 0.2 && it.x > W * 0.08 && y < 50) return over();
       }
       setScore(score, t("games.score"), Math.floor(dist / 40));
     });
@@ -323,12 +346,19 @@
     function play() {
       accepting = false;
       status.textContent = L().watch;
-      seq.forEach((v, n) => setTimeout(() => { if (!closed && !paused()) flash(v); }, GAPMS + n * SHOW));
-      setTimeout(() => {
+      let n = 0;
+      /* послідовність показуємо кроками: на паузі — чекаємо, не «з'їдаємо» вогники */
+      const step = () => {
         if (closed) return;
-        accepting = true; idx = 0;
-        status.textContent = L().your;
-      }, GAPMS + seq.length * SHOW);
+        if (paused()) { setTimeout(step, 250); return; }
+        if (n < seq.length) { flash(seq[n]); n++; setTimeout(step, SHOW); }
+        else setTimeout(() => {
+          if (closed) return;
+          accepting = true; idx = 0;
+          status.textContent = L().your;
+        }, GAPMS);
+      };
+      setTimeout(step, GAPMS);
     }
     function next() {
       level++;
@@ -456,7 +486,323 @@
     return stopTick;
   }
 
-  const MOUNTS = { xsnow: mountSnow, xcatch: mountCatch, xmemory: mountXMemory, xsleigh: mountSleigh, xlights: mountLights, xquiz: mountQuiz };
+  /* ---------- ⛄ Різдвяне 2048: зливай плитки, збери Діда ---------- */
+  function mountX2048(area, score) {
+    const SIZE = Math.max(4, Math.min(6, Number(opt("xiSize", 4)) || 4));
+    const ICONS = { 2: "⛄", 4: "🎁", 8: "🔔", 16: "⭐", 32: "🦌", 64: "🕯️", 128: "🧤", 256: "🎶", 512: "🍪", 1024: "🎄", 2048: "🎅" };
+    const cells = new Array(SIZE * SIZE).fill(0);
+    let pts = 0, dead = false, celebr = false;
+    const box = mk("div", "xs-box xs-box-soft", area);
+    const wrap = mk("div", "xs-2048", box);
+    wrap.style.gridTemplateColumns = "repeat(" + SIZE + ", 1fr)";
+    const hud = mk("div", "xs-hud", area);
+    setScore(score, t("games.score"), 0);
+    function render() {
+      wrap.innerHTML = "";
+      cells.forEach((v) => {
+        const lv = v ? Math.min(11, Math.round(Math.log2(v))) : 0;
+        const c = mk("div", v ? "xt xt" + lv : "xt xt0", wrap);
+        if (v) { mk("span", "xt-ico", c, ICONS[v] || "🎅"); mk("span", "xt-num", c, String(v)); }
+      });
+      hud.textContent = L().goal + ": 🎅 2048 · " + L().result + ": " + pts;
+      setScore(score, t("games.score"), pts);
+    }
+    function addTile() {
+      const empty = [];
+      cells.forEach((v, i) => { if (!v) empty.push(i); });
+      if (!empty.length) return;
+      cells[empty[(Math.random() * empty.length) | 0]] = Math.random() < 0.9 ? 2 : 4;
+    }
+    function canMove() {
+      for (let i = 0; i < cells.length; i++) if (!cells[i]) return true;
+      for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+        const v = cells[r * SIZE + c];
+        if (c + 1 < SIZE && cells[r * SIZE + c + 1] === v) return true;
+        if (r + 1 < SIZE && cells[(r + 1) * SIZE + c] === v) return true;
+      }
+      return false;
+    }
+    function move(d) { /* 0 вліво 1 вгору 2 вправо 3 вниз */
+      if (dead || paused()) return;
+      const snap = cells.join(",");
+      let gained = 0;
+      for (let l = 0; l < SIZE; l++) {
+        const idxs = [];
+        for (let k = 0; k < SIZE; k++) {
+          if (d === 0) idxs.push(l * SIZE + k);
+          else if (d === 2) idxs.push(l * SIZE + (SIZE - 1 - k));
+          else if (d === 1) idxs.push(k * SIZE + l);
+          else idxs.push((SIZE - 1 - k) * SIZE + l);
+        }
+        const vals = idxs.map((i) => cells[i]).filter((v) => v);
+        const out = [];
+        for (let i = 0; i < vals.length; i++) {
+          if (vals[i] === vals[i + 1]) { out.push(vals[i] * 2); gained += vals[i] * 2; i++; }
+          else out.push(vals[i]);
+        }
+        while (out.length < SIZE) out.push(0);
+        idxs.forEach((ix, k) => { cells[ix] = out[k]; });
+      }
+      if (cells.join(",") === snap) return;
+      addTile();
+      pts += gained;
+      if (!celebr && cells.indexOf(2048) >= 0) { celebr = true; SFX() && SFX().win(); }
+      render();
+      if (!canMove()) over();
+    }
+    function over() {
+      dead = true;
+      rec("xi2048", pts, "high");
+      SFX() && SFX().lose();
+      mk("div", "xs-over", box, L().over + ": " + pts);
+      again("xi2048", 2400);
+    }
+    const DIRK = { ArrowLeft: 0, ArrowUp: 1, ArrowRight: 2, ArrowDown: 3, a: 0, w: 1, d: 2, s: 3 };
+    const onKey = (e) => {
+      const d = DIRK[e.key];
+      if (d === undefined || paused()) return;
+      e.preventDefault();
+      move(d);
+    };
+    window.addEventListener("keydown", onKey);
+    let px = 0, py = 0;
+    const onDown = (e) => { px = e.clientX; py = e.clientY; };
+    const onUp = (e) => {
+      const dx = e.clientX - px, dy = e.clientY - py;
+      if (Math.abs(dx) < 24 && Math.abs(dy) < 24) return;
+      move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 0) : (dy > 0 ? 3 : 1));
+    };
+    box.addEventListener("pointerdown", onDown);
+    box.addEventListener("pointerup", onUp);
+    addTile(); addTile(); render();
+    return () => {
+      dead = true;
+      window.removeEventListener("keydown", onKey);
+      box.removeEventListener("pointerdown", onDown);
+      box.removeEventListener("pointerup", onUp);
+    };
+  }
+
+  /* ---------- 🧊 Сніговий сапер: поле з крижаними мінами ---------- */
+  function mountSaper(area, score) {
+    const N = 8;
+    const MINES = Math.max(5, Math.min(20, Number(opt("xaMines", 10)) || 10));
+    const cells = [];
+    for (let i = 0; i < N * N; i++) cells.push({ mine: false, open: false, flag: false, adj: 0, node: null });
+    let planted = false, opened = 0, flagCount = 0, secs = 0, dead = false, flagMode = false, timer = null;
+    const box = mk("div", "xs-sapbox", area);
+    const grid = mk("div", "xs-sap", box);
+    grid.style.gridTemplateColumns = "repeat(" + N + ", 1fr)";
+    const hud = mk("div", "xs-hud", area);
+    const flagBtn = mk("button", "btn outlined xs-flagbtn", area, "🚩 " + L().flag);
+    function hudRender() {
+      hud.textContent = "💣 " + Math.max(0, MINES - flagCount) + " · ⏱ " + secs + "s";
+      setScore(score, t("games.score"), opened);
+      flagBtn.classList.toggle("on", flagMode);
+    }
+    function neighbors(i) {
+      const r = (i / N) | 0, c = i % N, out = [];
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        if (!dr && !dc) continue;
+        const rr = r + dr, cc = c + dc;
+        if (rr < 0 || cc < 0 || rr >= N || cc >= N) continue;
+        out.push(rr * N + cc);
+      }
+      return out;
+    }
+    function plant(safe) {
+      const banned = new Set([safe]);
+      neighbors(safe).forEach((i) => banned.add(i));
+      let placed = 0;
+      while (placed < MINES) {
+        const i = (Math.random() * cells.length) | 0;
+        if (banned.has(i) || cells[i].mine) continue;
+        cells[i].mine = true; placed++;
+      }
+      cells.forEach((c, i) => { c.adj = neighbors(i).filter((n) => cells[n].mine).length; });
+      planted = true;
+      timer = setInterval(() => { if (!paused() && !dead) { secs++; hudRender(); } }, 1000);
+    }
+    function paint(i) {
+      const c = cells[i], n = c.node;
+      n.className = "sapc" + (c.open ? " sap-open" : "") + (c.open && c.mine ? " sap-mine" : "") +
+        (c.open && !c.mine && c.adj ? " n" + Math.min(4, c.adj) : "") + (!c.open && c.flag ? " sap-flag" : "");
+      n.textContent = c.open ? (c.mine ? "💣" : c.adj ? String(c.adj) : "") : (c.flag ? "🚩" : "");
+    }
+    function boom() {
+      dead = true;
+      if (timer) { clearInterval(timer); timer = null; }
+      cells.forEach((c, i) => { if (c.mine) { c.open = true; paint(i); } });
+      SFX() && SFX().lose();
+      mk("div", "xs-over", box, L().sapBoom);
+      again("xsaper", 2400);
+    }
+    function win() {
+      dead = true;
+      if (timer) { clearInterval(timer); timer = null; }
+      rec("xsaper", secs, "low");
+      SFX() && SFX().win();
+      mk("div", "xs-over", box, L().sapWin + " ⏱ " + secs + "s");
+      again("xsaper", 2600);
+    }
+    function open(i) {
+      const c = cells[i];
+      if (c.open || c.flag || dead) return;
+      c.open = true; opened++;
+      paint(i);
+      if (c.mine) return boom();
+      SFX() && SFX().pop();
+      if (!c.adj) neighbors(i).forEach(open);
+      hudRender();
+      if (opened === cells.length - MINES) win();
+    }
+    function toggleFlag(i) {
+      const c = cells[i];
+      if (c.open || dead || paused()) return;
+      c.flag = !c.flag;
+      flagCount += c.flag ? 1 : -1;
+      paint(i);
+      hudRender();
+    }
+    flagBtn.onclick = () => { flagMode = !flagMode; hudRender(); };
+    cells.forEach((c, i) => {
+      const n = mk("div", "sapc", grid);
+      c.node = n;
+      let lpTimer = 0, longFired = false;
+      n.addEventListener("click", () => {
+        if (longFired) { longFired = false; return; }
+        if (dead || paused()) return;
+        if (flagMode) return toggleFlag(i);
+        if (!planted) plant(i);
+        open(i);
+      });
+      n.addEventListener("contextmenu", (e) => { e.preventDefault(); toggleFlag(i); });
+      n.addEventListener("pointerdown", () => {
+        longFired = false;
+        lpTimer = setTimeout(() => { longFired = true; toggleFlag(i); }, 450);
+      });
+      const clr = () => clearTimeout(lpTimer);
+      n.addEventListener("pointerup", clr);
+      n.addEventListener("pointerleave", clr);
+    });
+    hudRender();
+    return () => {
+      dead = true;
+      if (timer) { clearInterval(timer); timer = null; }
+    };
+  }
+
+  /* ---------- 🔐 Шифровка Діда: вгадай переставлене слово ---------- */
+  const CODE_WORDS = {
+    uk: ["ЯЛИНКА", "ПОДАРУНОК", "СНІЖИНКА", "ОЛЕНЬ", "ДЗИВУЛЬКА", "МАНДАРИН", "ВІНОК", "ІГРУШКА"],
+    en: ["SNOWMAN", "PRESENT", "REINDEER", "ORNAMENT", "WREATH", "SNOWFLAKE", "TANGERINE", "BELLS"],
+    tr: ["YILBASI", "HEDIYE", "KIZAK", "KOMIN", "BACA", "NOELBABA", "YILDIZ", "KARTOPU"]
+  };
+  function mountCode(area, score) {
+    const WL = global.I18n && global.I18n.langMap ? global.I18n.langMap(CODE_WORDS) : CODE_WORDS.uk;
+    const ROUNDS = Math.max(1, Math.min(WL.length, Number(opt("xhWords", 5)) || 5));
+    const HINTS = opt("xhHints", "on") !== "off";
+    const bag = WL.slice();
+    for (let i = bag.length - 1; i > 0; i--) {
+      const j = (Math.random() * (i + 1)) | 0;
+      const tmp = bag[i]; bag[i] = bag[j]; bag[j] = tmp;
+    }
+    const list = bag.slice(0, ROUNDS);
+    let ri = 0, pts = 0, lives = 0, hintCount = 0, closed = false, busy = false;
+    let word = "", shown = "", revealed = [];
+    const box = mk("div", "xs-code", area);
+    const head = mk("div", "xs-status", box);
+    const scramble = mk("div", "xs-code-scramble", box);
+    const masked = mk("div", "xs-code-masked", box);
+    const input = mk("input", "xs-code-input", box);
+    input.placeholder = L().typePh;
+    const btnRow = mk("div", "xs-code-btns", box);
+    const guessBtn = mk("button", "btn contained", btnRow, "✔");
+    const hintBtn = mk("button", "btn outlined", btnRow, "💡 " + L().hint);
+    if (!HINTS) hintBtn.style.display = "none";
+    const msg = mk("div", "xs-status", box);
+    setScore(score, t("games.score"), 0);
+    function shuffleWord(w) {
+      const arr = w.split("");
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = (Math.random() * (i + 1)) | 0;
+        const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+      }
+      return arr.join("");
+    }
+    function render() {
+      head.textContent = L().wOf.replace("{a}", ri + 1).replace("{b}", list.length) + " · " + "❤️".repeat(Math.max(0, lives));
+      scramble.textContent = shown.split("").join(" ");
+      masked.textContent = word.split("").map((ch, i) => (revealed[i] ? ch : "▢")).join(" ");
+      setScore(score, t("games.score"), pts);
+    }
+    function newRound() {
+      word = list[ri]; lives = 3; hintCount = 0; busy = false;
+      let sc = shuffleWord(word), guard = 0;
+      while (sc === word && guard++ < 20) sc = shuffleWord(word);
+      shown = sc;
+      revealed = word.split("").map(() => false);
+      msg.textContent = "";
+      input.value = ""; input.disabled = false;
+      guessBtn.disabled = false; hintBtn.disabled = false;
+      render();
+    }
+    function advance() {
+      if (closed) return;
+      ri++;
+      if (ri >= list.length) return finish();
+      newRound();
+    }
+    function finish() {
+      rec("xcode", pts, "high");
+      mk("div", "xs-over", box, L().result + ": " + pts);
+      again("xcode", 2600);
+    }
+    function hint() {
+      if (busy || closed || paused() || !HINTS) return;
+      const i = revealed.findIndex((r) => !r);
+      if (i < 0) return;
+      revealed[i] = true; hintCount++;
+      SFX() && SFX().pop();
+      render();
+    }
+    function guess() {
+      if (busy || closed || paused()) return;
+      const v = (input.value || "").trim().toUpperCase();
+      if (!v) return;
+      if (v === word) {
+        busy = true;
+        const gain = Math.max(5, 10 - hintCount * 5);
+        pts += gain;
+        revealed = word.split("").map(() => true);
+        render();
+        msg.textContent = L().right + " +" + gain;
+        input.disabled = true; guessBtn.disabled = true; hintBtn.disabled = true;
+        SFX() && SFX().win();
+        setTimeout(advance, 1400);
+      } else {
+        lives--;
+        input.value = "";
+        SFX() && SFX().lose();
+        render();
+        if (lives <= 0) {
+          busy = true;
+          revealed = word.split("").map(() => true);
+          render();
+          msg.textContent = L().wasWord + " " + word;
+          input.disabled = true; guessBtn.disabled = true; hintBtn.disabled = true;
+          setTimeout(advance, 1800);
+        } else msg.textContent = L().wrong;
+      }
+    }
+    guessBtn.onclick = guess;
+    hintBtn.onclick = hint;
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") guess(); });
+    newRound();
+    return () => { closed = true; };
+  }
+
+  const MOUNTS = { xsnow: mountSnow, xcatch: mountCatch, xmemory: mountXMemory, xsleigh: mountSleigh, xlights: mountLights, xquiz: mountQuiz, xi2048: mountX2048, xsaper: mountSaper, xcode: mountCode };
 
   global.Xmas = {
     mount: (id, area, score) => (MOUNTS[id] ? MOUNTS[id](area, score) : null),
