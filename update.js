@@ -3,10 +3,21 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.43";
+  const VERSION = "26.12.44";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.44": {
+      uk: [
+        "Пайтончик тепер бачить твій останній запуск: після помилки в чаті зʼвляється чіп «🚨 Поясни останню помилку», у кожного прикладу коду — кнопка «📝 У редактор», а ще — чіп «💡 Цікавий факт» (напиши просто «факт»)"
+      ],
+      en: [
+        "Pythonchik now sees your last run: after a crash the chat shows a 🚨 Explain my last error chip, every code example gets a 📝 To editor button, and a 💡 Fun fact chip appeared (just type “fact”)"
+      ],
+      tr: [
+        "Pythonchik son çalıştırmanı artık görüyor: hatadan sonra sohbette 🚨 Son hatamı açıkla çubuğu çıkıyor, her kod örneğine 📝 Editöre düğmesi geldi, bir de 💡 İlginç bilgi çubuğu var (yeter ki “bilgi” yaz)"
+      ]
+    },
     "26.12.43": {
       uk: [
         "Пайтончик став розумнішим: 7 нових тем (try/except, enumerate, min/max/sum, round, зрізи, оператор in, random), після відповіді пропонує повʼязані теми, розпізнає KeyError, FileNotFoundError та KeyboardInterrupt, а вітається залежно від пори доби"

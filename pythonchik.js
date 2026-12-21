@@ -57,6 +57,9 @@
       greetDay: "Привіт! Я Пайтончик. Чудовий час, щоб дізнатися щось нове: запитай про Python або встав текст помилки — поясню просто.",
       greetEvening: "Добрий вечір! Я Пайтончик. Давай закриємо день одним корисним питанням про Python? Або кинь мені текст помилки.",
       greetNight: "Ого, пізно! Я Пайтончик. Одна хвилинка Python — і спати. Запитай щось легеньке або встав помилку, якщо вона не дає спокою.",
+      toPadBtn: "У редактор",
+      errChip: "Поясни останню помилку",
+      factChip: "Цікавий факт",
       suggest: "Спробуй запитати:"
     },
     en: {
@@ -99,6 +102,9 @@
       greetDay: "Hi! I am Pythonchik. Great time to learn something new: ask about Python or paste an error text — I will explain it simply.",
       greetEvening: "Good evening! I am Pythonchik. Let us close the day with one useful Python question — or just paste me an error.",
       greetNight: "Wow, late night! I am Pythonchik. One minute of Python and then to bed — ask something light or paste that stubborn error.",
+      toPadBtn: "To editor",
+      errChip: "Explain my last error",
+      factChip: "Fun fact",
       suggest: "Try asking:"
     },
     tr: {
@@ -141,6 +147,9 @@
       greetDay: "Merhaba! Ben Pythonchik. Yeni bir şey öğrenmek için harika zaman: Python hakkında sor ya da bir hata metni yapıştır, sade anlatayım.",
       greetEvening: "İyi akşamlar! Ben Pythonchik. Günü tek bir faydalı Python sorusuyla kapatalım mı? Ya da bana bir hata metni at.",
       greetNight: "Ay, ne kadar geç! Ben Pythonchik. Bir dakikalık Python ve yatış — hafif bir şey sor ya da peşini bırakmayan hatayı yapıştır.",
+      toPadBtn: "Editöre",
+      errChip: "Son hatamı açıkla",
+      factChip: "İlginç bilgi",
       suggest: "Şunu sorabilirsin:"
     }
   };
@@ -533,6 +542,40 @@
     { uk: "Як працює if?", en: "How does if work?", tr: "if nasıl çalışır?", q: "if else" },
     { uk: "Що таке цикл for?", en: "What is a for loop?", tr: "for döngüsü nedir?", q: "for range" }
   ];
+
+  /* ---------- Цікаві факти ---------- */
+  const FACTS = {
+    uk: [
+      "Python називають не на честь змії, а на честь шоу «Моні Пайтон» — а змія просто стала логотипом.",
+      "Гвідо ван Россум почав писати Python на різдвяних канікулах 1989 року — як хобі на місяць. Місяць тягне вже 35+ років!",
+      "Пробіли в Python — не краса, а закон: покриви відступ — і програма взагалі не запуститься.",
+      "Напиши в майданчику import this і запусти — Python покаже свій «Дзен»: 19 філософських правил програмування.",
+      "Слово «spam» у прикладах коду — привіт із скетча «Моні Пайтон» про ресторан, де все меню зі шпінату.",
+      "На Python працюють NASA, Instagram і Dropbox — від розрахунків ракет до стрічки фото.",
+      "Логотип Python — це дві змійки, синя і жовта; вони переплетені у форму літери P.",
+      "В Python можна написати «привіт» одним рядком, а можна — цілим ботом. І те, і те починається з print()."
+    ],
+    en: [
+      "Python is named after the show Monty Python, not the snake — the snake just became the logo.",
+      "Guido van Rossum started Python as a one-month Christmas hobby in 1989. That month has run for 35+ years now!",
+      "In Python, indentation is not decoration but law: misplace spaces and the program will not run at all.",
+      "Type import this in the playground and run it — Python will print its own “Zen”: 19 philosophical rules of coding.",
+      "The word “spam” in code examples is a nod to the Monty Python sketch about a café where the whole menu is spam.",
+      "NASA, Instagram and Dropbox run on Python — from rocket maths to your photo feed.",
+      "The Python logo is two snakes, blue and yellow, intertwined into the shape of a letter P.",
+      "In Python you can write “hello” in one line or build a whole chatbot — and both start with print()."
+    ],
+    tr: [
+      "Python adını yılanlardan değil, Monty Python şovundan alır; yılan sadece logoya dönüştü.",
+      "Guido van Rossum Python'a 1989 Noel tatilinde bir aylık hobi olarak başladı; o ay hâlâ 35 yılı aşkın sürüyor!",
+      "Python'da girinti süs değil, yasadır: boşlukları yanlış koyarsan program hiç çalışmaz.",
+      "Maidanda import this yaz ve çalıştır — Python kendi “Zen”ini, 19 felsefi kuralını yazdırır.",
+      "Kod örneklerindeki “spam” kelimesi, menüsü tamamen spam olan Monty Python faksısından gelir.",
+      "NASA, Instagram ve Dropbox Python kullanır — roket hesaplarından fotoğraf akışına kadar.",
+      "Python logosu, P harfini oluşturacak şekilde sarılmış mavi ve sarı iki yılandır.",
+      "Python'da “merhaba” tek satırla da yazılır, tam bir botla da — ikisi de print() ile başlar."
+    ]
+  };
 
   function norm(s) {
     return String(s || "").toLowerCase().replace(/ё/g, "е").replace(/[^a-zа-яіїєґ0-9+%\/\-]+/gi, " ");
@@ -961,12 +1004,22 @@
     tourChip.type = "button";
     tourChip.addEventListener("click", () => { sfx("click"); tour(); });
     chipsEl.appendChild(tourChip);
+    if (lastTraceText()) {
+      const errChip = el("button", "pychik-chip pychik-chip-err", "🚨 " + tx("errChip"));
+      errChip.type = "button";
+      errChip.addEventListener("click", () => { sfx("click"); explainLast(); });
+      chipsEl.appendChild(errChip);
+    }
     chipSet().forEach((q) => {
       const b = el("button", "pychik-chip", q);
       b.type = "button";
       b.addEventListener("click", () => { sfx("click"); ask(q); });
       chipsEl.appendChild(b);
     });
+    const factChip = el("button", "pychik-chip", "💡 " + tx("factChip"));
+    factChip.type = "button";
+    factChip.addEventListener("click", () => { tellFact(); });
+    chipsEl.appendChild(factChip);
   }
 
   /* ---------- Повідомлення ---------- */
@@ -997,8 +1050,14 @@
         } catch (e) { done(false); }
       }
     });
+    const pad = el("button", "pychik-copy", "📝 " + tx("toPadBtn"));
+    pad.type = "button";
+    pad.addEventListener("click", () => { sfx("click"); close(); toPad(code); });
+    const btns = el("div", "pychik-code-btns");
+    btns.appendChild(pad);
+    btns.appendChild(btn);
     wrap.appendChild(pre);
-    wrap.appendChild(btn);
+    wrap.appendChild(btns);
     container.appendChild(wrap);
   }
 
@@ -1043,6 +1102,37 @@
       key = h < 6 ? "greetNight" : h < 12 ? "greetMorning" : h < 18 ? "greetDay" : h < 23 ? "greetEvening" : "greetNight";
     }
     addMsg("bot", tx(key));
+  }
+
+  /* ---------- Факти й пояснення помилки останнього запуску ---------- */
+  let lastFact = -1;
+  function tellFact() {
+    const arr = FACTS[lang()] || FACTS.en;
+    let i;
+    do { i = Math.floor(Math.random() * arr.length); } while (arr.length > 1 && i === lastFact);
+    lastFact = i;
+    mood("happy");
+    sfx("pop");
+    addMsg("bot", "💡 " + arr[i]);
+  }
+
+  function lastTraceText() {
+    try {
+      return global.PythonPad && global.PythonPad.lastTraceback ? (global.PythonPad.lastTraceback() || "") : "";
+    } catch (e) { return ""; }
+  }
+
+  const TRY_Q = { uk: "Як приборкати помилку: try/except", en: "Tame the error: try/except", tr: "Hatayı yola getir: try/except" };
+
+  function explainLast() {
+    const tr = lastTraceText();
+    if (!tr) return;
+    const lastLine = tr.split("\n").filter(Boolean).slice(-1)[0].slice(0, 120);
+    addMsg("user", "🚨 " + lastLine);
+    const r = explainError(tr);
+    mood("sad");
+    const q = pick(TRY_Q);
+    addMsg("bot", r.text, r.code, [{ label: q, q: q }]);
   }
 
   /* ---------- Локальний «мозок» розмови (pychik-ai.js) ---------- */
@@ -1196,10 +1286,15 @@
 
   /* ---------- Мозок ---------- */
   function answer(question) {
+    if (/(^|\s)(факт|цікаве|цікавий|fun.?fact|interesting|fact|bilgi)(\s|$|!|\?)/i.test(question)) {
+      tellFact();
+      return;
+    }
     if (looksLikeError(question)) {
       const r = explainError(question);
       mood("sad");
-      addMsg("bot", r.text, r.code);
+      const tq = pick(TRY_Q);
+      addMsg("bot", r.text, r.code, [{ label: tq, q: tq }]);
       return;
     }
     /* спершу розмовний мозок: він сам звертається до бази знань, коли треба */
@@ -2081,6 +2176,8 @@
     toggle: toggle,
     ask: ask,
     explainError: explainError,
+    explainLast: explainLast,
+    tellFact: tellFact,
     tour: tour,
     setContext: setContext,
     mood: mood

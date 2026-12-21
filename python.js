@@ -1375,6 +1375,7 @@
 
   function printRunError(e, code) {
     const msg = e && e.message ? e.message : String(e);
+    lastTrace = msg;
     setOutput(msg, true, null, tracebackLine(msg));
     const hits = unsupportedHint(code);
     if (hits.length) {
@@ -1385,6 +1386,9 @@
     if (hint) setOutput("💡 " + hint, true);
     global.Audio2 && global.Audio2.SFX.error();
   }
+
+  /* Останній трейсбек майданчика — Пайтончик пропонує пояснити помилку одним тапом. */
+  let lastTrace = null;
 
   async function run() {
     out.innerHTML = "";
@@ -1445,6 +1449,7 @@
     const t1 = performance.now();
     try {
       await py.runPythonAsync(codeEl.value);
+      lastTrace = null;
       global.Audio2 && global.Audio2.SFX.success();
       document.dispatchEvent(new CustomEvent("pythonrun"));
     } catch (e) {
@@ -1705,5 +1710,5 @@
     });
   }
 
-  global.PythonPad = { init, run, execute, loadPackage, loadedPackages, installPypi, errorBrief, indentCheck };
+  global.PythonPad = { init, run, execute, loadPackage, loadedPackages, installPypi, errorBrief, indentCheck, lastTraceback: () => lastTrace };
 })(window);

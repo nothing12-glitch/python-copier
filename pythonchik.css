@@ -192,10 +192,14 @@ body.focus-mode .pychik-fab { opacity: 0; pointer-events: none; }
   white-space: pre;
 }
 body:not(.dark) .pychik-pre { background: rgba(0, 0, 0, .05); color: #1d3a1d; }
-.pychik-copy {
+.pychik-code-btns {
   position: absolute;
   top: 6px;
   right: 6px;
+  display: flex;
+  gap: 4px;
+}
+.pychik-copy {
   padding: 2px 8px;
   border-radius: 8px;
   border: 1px solid var(--nu-line, rgba(255, 255, 255, .18));
