@@ -912,7 +912,7 @@
        базу знань питаємо першою, інакше коротке «що таке» перемагає в TALK */
     if (asksTheory && api && api.kb) {
       const th = api.kb(text);
-      if (th) return finish(rep({ t: th.a, code: th.code || null }));
+      if (th) return finish(rep({ t: th.a, code: th.code || null, sugs: th.sugs || null }));
     }
 
     const rec = recipeReply(text, wantsCode);
@@ -938,7 +938,7 @@
     const theory = function () {
       if (!api || !api.kb) return null;
       const e = api.kb(text);
-      return e ? rep({ t: e.a, code: e.code || null }) : null;
+      return e ? rep({ t: e.a, code: e.code || null, sugs: e.sugs || null }) : null;
     };
     const picked = (wantsCode && !asksTheory) ? (fuzzy(text) || theory()) : (theory() || fuzzy(text));
     if (picked) return finish(picked);
@@ -1009,7 +1009,7 @@
       const kbe = api.kb(best.first);
       /* слово з бази — це основа («змін»), тому показуємо слово саме користувача («змінна») */
       const kbSaid = pick({ uk: bestWord, en: bestWord });
-      if (kbe) return rep({ t: { uk: "Схоже, ти про «" + kbSaid + "». Ось:", en: "Sounds like you mean “" + kbSaid + "”. Here:" }, code: kbe.code || null });
+      if (kbe) return rep({ t: { uk: "Схоже, ти про «" + kbSaid + "». Ось:", en: "Sounds like you mean “" + kbSaid + "”. Here:" }, code: kbe.code || null, sugs: kbe.sugs || null });
     }
     if (best.kind === "rec") {
       const r = RECIPES.filter(function (x) { return x.id === best.id; })[0];

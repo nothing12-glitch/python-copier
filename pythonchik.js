@@ -53,6 +53,10 @@
       greetCourse: "Привіт! Ти в курсі Python. Не зрозумів тему уроку? Запитай мене — поясню коротко і просто.",
       greetModules: "Привіт! Це розділ модулів. Хочеш дізнатися, що таке модуль у Python? Запитай мене.",
       greetTasks: "Привіт! Це задачі. Якщо застряг — запитай мене про потрібну тему, наприклад про цикли чи умови.",
+      greetMorning: "Доброго ранку! Я Пайтончик, твій помічник. На свіжу голову навіть цикли даються легше — запитай щось про Python або встав текст помилки.",
+      greetDay: "Привіт! Я Пайтончик. Чудовий час, щоб дізнатися щось нове: запитай про Python або встав текст помилки — поясню просто.",
+      greetEvening: "Добрий вечір! Я Пайтончик. Давай закриємо день одним корисним питанням про Python? Або кинь мені текст помилки.",
+      greetNight: "Ого, пізно! Я Пайтончик. Одна хвилинка Python — і спати. Запитай щось легеньке або встав помилку, якщо вона не дає спокою.",
       suggest: "Спробуй запитати:"
     },
     en: {
@@ -91,6 +95,10 @@
       greetCourse: "Hi! You are in the Python course. Did a lesson topic feel unclear? Ask me and I will explain it briefly.",
       greetModules: "Hi! This is the modules section. Want to know what a Python module is? Ask me.",
       greetTasks: "Hi! These are the tasks. If you are stuck — ask me about a topic, for example loops or conditions.",
+      greetMorning: "Good morning! I am Pythonchik, your helper. Fresh heads learn loops faster — ask me about Python or paste an error text.",
+      greetDay: "Hi! I am Pythonchik. Great time to learn something new: ask about Python or paste an error text — I will explain it simply.",
+      greetEvening: "Good evening! I am Pythonchik. Let us close the day with one useful Python question — or just paste me an error.",
+      greetNight: "Wow, late night! I am Pythonchik. One minute of Python and then to bed — ask something light or paste that stubborn error.",
       suggest: "Try asking:"
     },
     tr: {
@@ -129,6 +137,10 @@
       greetCourse: "Merhaba! Python kursundasın. Bir ders konusu anlaşılmaz mı geldi? Sor, kısaca açıklayayım.",
       greetModules: "Merhaba! Bu, modüller bölümü. Python'da modül nedir, öğrenmek ister misin? Sor.",
       greetTasks: "Merhaba! Burası görevler bölümü. Takıldıysan bir konuyu sor, örneğin döngüleri ya da koşulları.",
+      greetMorning: "Günaydın! Ben Pythonchik, yardımcınım. Taze kafa döngüleri daha çabuk kavrar — Python hakkında sor ya da hata metnini yapıştır.",
+      greetDay: "Merhaba! Ben Pythonchik. Yeni bir şey öğrenmek için harika zaman: Python hakkında sor ya da bir hata metni yapıştır, sade anlatayım.",
+      greetEvening: "İyi akşamlar! Ben Pythonchik. Günü tek bir faydalı Python sorusuyla kapatalım mı? Ya da bana bir hata metni at.",
+      greetNight: "Ay, ne kadar geç! Ben Pythonchik. Bir dakikalık Python ve yatış — hafif bir şey sor ya da peşini bırakmayan hatayı yapıştır.",
       suggest: "Şunu sorabilirsin:"
     }
   };
@@ -169,10 +181,14 @@
         en: "print() shows text or a number on screen. Put text in quotes — that is a string.",
         tr: "print() ekrana metin ya da sayı yazar. Metni tırnak içine al; bu bir dizedir."
       },
-      code: "print(\"Привіт, Python!\")\nprint(2026)"
+      code: "print(\"Привіт, Python!\")\nprint(2026)",
+      related: [
+        { uk: "Що таке змінна?", en: "What is a variable?", tr: "Değişken nedir?" },
+        { uk: "Що таке f-рядок?", en: "What is an f-string?", tr: "f-dize nedir?" }
+      ]
     },
     {
-      kw: "змін перемен variable değişken atama",
+      kw: "змінна змінні перемен variable değişken atama",
       a: {
         uk: "Змінна — це ім'я для значення. Ліворуч ім'я, праворуч після = значення.",
         en: "A variable is a name for a value. The name goes on the left, the value after = on the right.",
@@ -187,7 +203,10 @@
         en: "input() reads a line from the keyboard. To get a number, wrap it: int() for a whole number, float() for a decimal.",
         tr: "input() klavyeden bir satır okur. Sayı almak için sar: tam sayı için int(), ondalık için float()."
       },
-      code: "n = int(input())\nx = float(input())\nprint(n + x)"
+      code: "n = int(input())\nx = float(input())\nprint(n + x)",
+      related: [
+        { uk: "Що таке TypeError?", en: "What is TypeError?", tr: "TypeError nedir?" }
+      ]
     },
     {
       kw: "string строк рядк текст dize",
@@ -214,7 +233,11 @@
         en: "if checks a condition, elif checks the next one, and else runs when no condition was true. Put a colon after the condition and write the body indented.",
         tr: "if bir koşulu denetler, elif sıradaki koşulu denetler, else hiçbir koşul sağlanmazsa çalışır. Koşuldan sonra iki nokta koy, gövdeyi girintili yaz."
       },
-      code: "n = int(input())\nif n > 0:\n    print(\"додатне\")\nelif n < 0:\n    print(\"від'ємне\")\nelse:\n    print(\"нуль\")"
+      code: "n = int(input())\nif n > 0:\n    print(\"додатне\")\nelif n < 0:\n    print(\"від'ємне\")\nelse:\n    print(\"нуль\")",
+      related: [
+        { uk: "Які є оператори порівняння?", en: "What comparison operators are there?", tr: "Karşılaştırma operatörleri nelerdir?" },
+        { uk: "Що таке True і False?", en: "What are True and False?", tr: "True ve False nedir?" }
+      ]
     },
     {
       kw: "порівн сравн сравнен comparison == != більше менше дорівню buyuk",
@@ -232,7 +255,11 @@
         en: "for visits every item of a sequence. range(a, b) gives numbers from a up to b minus one.",
         tr: "for bir dizideki her öğeyi dolaşır. range(a, b) a'dan b-1'e kadar sayılar verir."
       },
-      code: "for i in range(1, 6):\n    print(i)  # 1 2 3 4 5"
+      code: "for i in range(1, 6):\n    print(i)  # 1 2 3 4 5",
+      related: [
+        { uk: "Як працює while?", en: "How does while work?", tr: "while nasıl çalışır?" },
+        { uk: "Що робить break?", en: "What does break do?", tr: "break ne yapar?" }
+      ]
     },
     {
       kw: "while поки доки whilst während пока цикл shart",
@@ -250,7 +277,11 @@
         en: "A list holds many values under one name, in square brackets separated by commas. Use .append() to add an item.",
         tr: "Liste, tek ad altında birçok değeri köşeli parantez içinde virgülle tutar. Yeni öğeyi .append() ekler."
       },
-      code: "a = [3, 1, 4]\na.append(5)\nprint(a)  # [3, 1, 4, 5]"
+      code: "a = [3, 1, 4]\na.append(5)\nprint(a)  # [3, 1, 4, 5]",
+      related: [
+        { uk: "Як зробити зріз списку?", en: "How do I slice a list?", tr: "Dilim nedir?" },
+        { uk: "Як відсортувати список?", en: "How do I sort a list?", tr: "sorted nasıl kullanılır?" }
+      ]
     },
     {
       kw: "індекс индекс index елемент numbering нумерац öğe indis",
@@ -268,7 +299,10 @@
         en: "A dictionary stores key-value pairs. Get a value by its key in square brackets.",
         tr: "Sözlük, anahtar-değer çiftleri tutar. Bir değeri köşeli parantez içinde anahtarıyla alırsın."
       },
-      code: "d = {\"name\": \"Olya\", \"age\": 13}\nprint(d[\"name\"])  # Olya"
+      code: "d = {\"name\": \"Olya\", \"age\": 13}\nprint(d[\"name\"])  # Olya",
+      related: [
+        { uk: "Що таке оператор in?", en: "What is the in operator?", tr: "in operatörü nedir?" }
+      ]
     },
     {
       kw: "def функц function функція fonksiyon tanımla",
@@ -277,7 +311,11 @@
         en: "def creates a function: a name and parameters in brackets, and the body below, indented.",
         tr: "def bir fonksiyon oluşturur: parantez içinde ad ve parametreler, altında girintili gövde."
       },
-      code: "def greet(name):\n    print(\"Привіт,\", name)\n\ngreet(\"Olya\")"
+      code: "def greet(name):\n    print(\"Привіт,\", name)\n\ngreet(\"Olya\")",
+      related: [
+        { uk: "Навіщо потрібен return?", en: "Why do I need return?", tr: "return neden gerekli?" },
+        { uk: "Що таке max()?", en: "What is max()?", tr: "max nedir?" }
+      ]
     },
     {
       kw: "return поверн верни поверта результат döndür geri",
@@ -404,6 +442,88 @@
         tr: "IndexError — indeks listenin dışında. Son öğenin indeksi len(a) - 1'dir."
       },
       code: "a = [1, 2, 3]\nprint(a[len(a) - 1])  # 3"
+    },
+    {
+      kw: "try except виключн исключение error обробл перехоп hata yakala",
+      a: {
+        uk: "try/except ловить помилку і не дає програмі впастати: у try пишеш ризикований код, а в except — що робити, якщо сталася біда.",
+        en: "try/except catches an error so the program does not crash: put the risky code in try, and what to do if it fails in except.",
+        tr: "try/except hatayı yakalar ve programın çökmesini engeller: riskli kodu try içine, sorun olunca ne yapılacağını except içine yaz."
+      },
+      code: "try:\n    print(10 / 0)\nexcept ZeroDivisionError:\n    print(\"На нуль ділити не можна\")",
+      related: [
+        { uk: "Що таке ZeroDivisionError?", en: "What is ZeroDivisionError?", tr: "ZeroDivisionError nedir?" },
+        { uk: "Навіщо потрібен int()?", en: "Why do I need int()?", tr: "int() neden gerekli?" }
+      ]
+    },
+    {
+      kw: "enumerate перелік перебор нумерація з порядковим enumerate say",
+      a: {
+        uk: "enumerate дає одразу й номер елемента, і сам елемент — зручно, коли під час циклу потрібен його індекс.",
+        en: "enumerate gives both the item number and the item itself — handy when a loop needs the index too.",
+        tr: "enumerate hem öğe numarasını hem öğenin kendisini verir; döngüde indeks gerekiyorsa çok kullanışlıdır."
+      },
+      code: "fruits = [\"apple\", \"pear\"]\nfor i, f in enumerate(fruits):\n    print(i, f)  # 0 apple, 1 pear",
+      related: [
+        { uk: "Як працює цикл for?", en: "How does a for loop work?", tr: "for döngüsü nasıl çalışır?" }
+      ]
+    },
+    {
+      kw: "min max sum мінімум максимум maximum сума总金额 en küçük en büyük toplam maksimu",
+      a: {
+        uk: "min() і max() шукають найменше й найбільше число списку, а sum() додає всі елементи разом.",
+        en: "min() and max() find the smallest and largest number of a list, and sum() adds all items together.",
+        tr: "min() ve max() listenin en küçük ve en büyük sayısını bulur, sum() ise tüm öğeleri toplar."
+      },
+      code: "a = [3, 1, 4, 1, 5]\nprint(min(a), max(a), sum(a))  # 1 5 14",
+      related: [
+        { uk: "Як відсортувати список?", en: "How do I sort a list?", tr: "sorted nasıl kullanılır?" }
+      ]
+    },
+    {
+      kw: "round округл заокругл округление yuvarla",
+      a: {
+        uk: "round() округлює число: без другого аргументу — до цілого, round(x, 2) — до двох знаків після коми.",
+        en: "round() rounds a number: with no second argument to a whole number, round(x, 2) to two decimal places.",
+        tr: "round() sayıyı yuvarlar: ikinci argüman yoksa tam sayıya, round(x, 2) ise virgülden sonra iki basamağa."
+      },
+      code: "print(round(3.7))     # 4\nprint(round(2.3456, 2))  # 2.35",
+      related: [
+        { uk: "Навіщо потрібен //?", en: "Why use //?", tr: "// ne işe yarar?" }
+      ]
+    },
+    {
+      kw: "slice зріз срез切片 dilim a[1:3] підмножин",
+      a: {
+        uk: "Зріз a[start:stop] відрізає шматок списку або рядка: від start до stop, не включаючи stop.",
+        en: "A slice a[start:stop] cuts a piece out of a list or string: from start up to stop, not including stop.",
+        tr: "Dilim a[start:stop], liste veya dizeden bir parça keser: start'tan stop'a kadar, stop hariç."
+      },
+      code: "a = [0, 1, 2, 3, 4]\nprint(a[1:4])  # [1, 2, 3]\nprint(a[:3])   # [0, 1, 2]",
+      related: [
+        { uk: "З чого починається індекс?", en: "What does an index start at?", tr: "indeks kaçtan başlar?" }
+      ]
+    },
+    {
+      kw: "membership оператор in чи містить внутри содержит içinde mi var mı",
+      a: {
+        uk: "Оператор in питає «чи є це тут?»: `if \"a\" in text:` або `if item in list:`. Зворот — not in.",
+        en: "The operator in asks \"is it here?\": `if \"a\" in text:` or `if item in list:`. The opposite is not in.",
+        tr: "in operatörü «burada mı?» diye sorar: `if \"a\" in text:` ya da `if item in list:`. Tersi not in."
+      },
+      code: "a = [1, 2, 3]\nprint(2 in a)      # True\nprint(9 not in a)  # True",
+      related: [
+        { uk: "Як працює if?", en: "How does if work?", tr: "if nasıl çalışır?" }
+      ]
+    },
+    {
+      kw: "random випадк случайн rastgele şans рендом",
+      a: {
+        uk: "Модуль random дає випадкові числа: randint(a, b) — ціле в межах від a до b, а choice(a) — випадковий елемент списку.",
+        en: "The random module gives random numbers: randint(a, b) is a whole number between a and b, choice(a) picks a random list item.",
+        tr: "random modülü rastgele sayılar verir: randint(a, b) a ile b arasında tam sayı, choice(a) listeden rastgele öğe seçer."
+      },
+      code: "import random\nprint(random.randint(1, 6))          # кид кубика\nprint(random.choice([\"rock\", \"paper\"]))"
     }
   ];
 
@@ -441,7 +561,8 @@
   const ERR_TYPES = [
     "IndentationError", "ModuleNotFoundError", "SyntaxError", "NameError",
     "TypeError", "ZeroDivisionError", "IndexError", "ValueError",
-    "EOFError", "AttributeError", "RecursionError"
+    "EOFError", "AttributeError", "RecursionError",
+    "KeyError", "FileNotFoundError", "KeyboardInterrupt"
   ];
 
   const ERR = {
@@ -634,6 +755,60 @@
         tr: "Fonksiyonun kendini çağırmadan değer döndürdüğü bir çıkış koşulu ekle."
       },
       code: "def f(n):\n    if n <= 0:\n        return 0\n    return f(n - 1)"
+    },
+    KeyError: {
+      what: {
+        uk: "KeyError — у словнику немає такого ключа.",
+        en: "KeyError — the dictionary has no such key.",
+        tr: "KeyError — sözlükte böyle bir anahtar yok."
+      },
+      cause: {
+        uk: "Звернувся до ключа, якого в словнику не існує: зазвичай одруківка або плутанина великої й малої літери.",
+        en: "You asked for a key that does not exist in the dictionary: usually a typo or mixed upper/lower case.",
+        tr: "Sözlükte olmayan bir anahtar istendi: genelde yazım yanlışı ya da büyük/küçük harf karışıklığı."
+      },
+      fix: {
+        uk: "Візьми значення з запасним варіантом: d.get(key, 0), або спершу перевір «чи є ключ» через in.",
+        en: "Use a fallback value: d.get(key, 0), or first check whether the key exists with in.",
+        tr: "Yedek değerle al: d.get(key, 0), ya da önce anahtarın var olduğunu in ile denetle."
+      },
+      code: "d = {\"a\": 1}\nprint(d.get(\"b\", 0))  # 0 замість помилки"
+    },
+    FileNotFoundError: {
+      what: {
+        uk: "FileNotFoundError — файл не знайдено за вказаним шляхом.",
+        en: "FileNotFoundError — the file was not found at the given path.",
+        tr: "FileNotFoundError — dosya verilen yolda bulunamadı."
+      },
+      cause: {
+        uk: "Ім'я чи шлях файлу неправильні, або файл лежить не в тій папці, звідки працює програма.",
+        en: "The file name or path is wrong, or the file sits in a different folder than the one the program runs from.",
+        tr: "Dosya adı ya da yolu yanlış ya da dosya programın çalıştığı klasörde değil."
+      },
+      fix: {
+        uk: "Перевір назву літера за літерою разом із розширенням (.txt тощо) і поклади файл у ту саму папку, що й програму.",
+        en: "Check the name letter by letter together with the extension (.txt and so on) and put the file in the same folder as the program.",
+        tr: "Adı uzantıyla (.txt vb.) birlikte harf harf denetle ve dosyayı programla aynı klasöre koy."
+      },
+      code: "import os\nprint(os.path.exists(\"data.txt\"))  # True чи False"
+    },
+    KeyboardInterrupt: {
+      what: {
+        uk: "KeyboardInterrupt — програму зупинили вручну, це не помилка в коді.",
+        en: "KeyboardInterrupt — the program was stopped by hand; it is not a bug in the code.",
+        tr: "KeyboardInterrupt — program elle durduruldu; bu kodda bir hata değil."
+      },
+      cause: {
+        uk: "Хтось натиснув Ctrl+C — найчастіше тоді, коли цикл «застряг» і крутиться без кінця.",
+        en: "Someone pressed Ctrl+C — most often when a loop got stuck and spins forever.",
+        tr: "Biri Ctrl+C'ye bastı — genelde sonsuz dönen takılmış bir döngüde olur."
+      },
+      fix: {
+        uk: "Якщо зупинка була випадковою — просто запусти ще раз. Якщо цикл не закінчувався: перевір, що лічильник всередині дійсно змінюється.",
+        en: "If the stop was accidental — just run it again. If the loop never ended: check that the counter inside really changes.",
+        tr: "Durdurma kaza ile olduysa yeniden çalıştır. Döngü bitmiyorsa: içindeki sayacın gerçekten değiştiğini denetle."
+      },
+      code: "n = 5\nwhile n > 0:\n    print(n)\n    n -= 1  # лічильник рухається до виходу"
     }
   };
 
@@ -683,7 +858,7 @@
   }
 
   function looksLikeError(text) {
-    return /traceback/i.test(text) || /[A-Za-z]Error\b/.test(text);
+    return /traceback/i.test(text) || /[A-Za-z]Error\b/.test(text) || /KeyboardInterrupt\b/.test(text);
   }
 
   /* ---------- Маскот: статична SVG-розмітка (без користувацьких даних) ---------- */
@@ -859,9 +1034,15 @@
   function greet() {
     const g = {
       python: "greetPython", course: "greetCourse", modules: "greetModules",
-      tasks: "greetTasks", default: "greetDefault"
+      tasks: "greetTasks"
     };
-    addMsg("bot", tx(g[ctx.section] || g.default));
+    let key = g[ctx.section];
+    if (!key) {
+      /* на головній вітаємось за часом доби — «пізна» завжди влучніше за «привіт» */
+      const h = new Date().getHours();
+      key = h < 6 ? "greetNight" : h < 12 ? "greetMorning" : h < 18 ? "greetDay" : h < 23 ? "greetEvening" : "greetNight";
+    }
+    addMsg("bot", tx(key));
   }
 
   /* ---------- Локальний «мозок» розмови (pychik-ai.js) ---------- */
@@ -870,6 +1051,15 @@
     en: { course: "Course", tasks: "Tasks", modules: "Modules", ach: "Achievements", of: "of" },
     tr: { course: "Kurs", tasks: "Görevler", modules: "Modüller", ach: "Başarımlar", of: "/" }
   };
+
+  /* «Пов'язані теми» ззапису бази — чіпи з тим самим питанням як запит */
+  function relSugs(entry) {
+    if (!entry || !entry.related) return null;
+    return entry.related.map((o) => {
+      const t = pick(o);
+      return { label: t, q: t };
+    });
+  }
 
   function kbWords() {
     const seen = {};
@@ -961,7 +1151,7 @@
       section: () => ctx.section,
       kb: (q) => {
         const e = matchKB(q);
-        return e ? { a: e.a, code: e.code || null } : null;
+        return e ? { a: e.a, code: e.code || null, sugs: relSugs(e) } : null;
       },
       kbWords: kbWords,
       routeLabel: routeLabel,
@@ -1018,7 +1208,7 @@
       const entry = matchKB(question);
       if (entry) {
         mood("happy");
-        addMsg("bot", pick(entry.a), entry.code || null);
+        addMsg("bot", pick(entry.a), entry.code || null, relSugs(entry));
       } else {
         mood("sad");
         addMsg("bot", tx("fallback"), null, SUGGEST.map((s) => ({ label: pick(s), q: s.q })));

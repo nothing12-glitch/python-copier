@@ -3,10 +3,21 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.42";
+  const VERSION = "26.12.43";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.43": {
+      uk: [
+        "Пайтончик став розумнішим: 7 нових тем (try/except, enumerate, min/max/sum, round, зрізи, оператор in, random), після відповіді пропонує повʼязані теми, розпізнає KeyError, FileNotFoundError та KeyboardInterrupt, а вітається залежно від пори доби"
+      ],
+      en: [
+        "Pythonchik got smarter: 7 new topics (try/except, enumerate, min/max/sum, round, slicing, the in operator, random), suggests related topics after each answer, now explains KeyError, FileNotFoundError and KeyboardInterrupt, and greets you by time of day"
+      ],
+      tr: [
+        "Pythonchik akıllandı: 7 yeni konu (try/except, enumerate, min/max/sum, round, dilimleme, in operatörü, random), yanıttan sonra ilgili konuları öneriyor, KeyError, FileNotFoundError ve KeyboardInterrupt açıklamayı biliyor ve saate göre selam veriyor"
+      ]
+    },
     "26.12.42": {
       uk: [
         "Побив власний рекорд у різдвяній грі? Тепер одразу побачиш 🏆 «новий рекорд!» на фінальному екрані"
