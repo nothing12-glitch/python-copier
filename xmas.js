@@ -152,8 +152,8 @@
     box.addEventListener("pointerdown", onPtr);
     const onKey = (e) => {
       if (paused()) return;
-      if (e.key === "ArrowLeft") { move(bx - 0.07); e.preventDefault(); }
-      if (e.key === "ArrowRight") { move(bx + 0.07); e.preventDefault(); }
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { move(bx - 0.07); e.preventDefault(); }
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { move(bx + 0.07); e.preventDefault(); }
     };
     window.addEventListener("keydown", onKey);
     function spawn() {

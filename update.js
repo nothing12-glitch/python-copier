@@ -3,10 +3,21 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.37";
+  const VERSION = "26.12.38";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.38": {
+      uk: [
+        "Піймай подарунок: кошик тепер слухається не лише стрілок, а й клавіш A та D — як у справжніх аркадах"
+      ],
+      en: [
+        "Catch the Gift: the basket now answers to A and D keys as well as the arrows — arcade style"
+      ],
+      tr: [
+        "Hediyeyi Yakala: sepet artık okların yanında A ve D tuşlarına da uyuyor — tam arcade tarzı"
+      ]
+    },
     "26.12.37": {
       uk: [
         "Сніжкобій: рідкісна золота сніжинка-зоря ⭐ дає одразу 3 очки — лови швидше за всіх!"
