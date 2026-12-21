@@ -10,7 +10,10 @@
   const paused = () => !!(global.Games && global.Games.isPaused());
 
   function rec(id, val, better) {
-    try { global.Profile && global.Profile.setRecord(id, val, better); } catch (e) { /* без профілю */ }
+    try { return global.Profile && global.Profile.setRecord(id, val, better); } catch (e) { return null; }
+  }
+  function recBadge(r) {
+    return r && r.isNew && r.prev != null ? " · \u{1F3C6} " + L().record : "";
   }
   /* значення налаштування гри з Settings (діалог ⚙ у хабі) */
   function opt(key, fb) {
@@ -28,9 +31,9 @@
   }
 
   const TXT = {
-    uk: { over: "Гра завершена", result: "Результат", again: "Ще раз", time: "Час", misses: "Промахи", bomb: "Бомба!", right: "Правильно!", wrong: "Неправильно!", watch: "Дивись...", your: "Твоя черга", qOf: "Питання {a} з {b}", hint: "Підказка", goal: "Мета", flag: "Прапорець", sapBoom: "Бум! 💥", sapWin: "Поле очищене! 🎉", wasWord: "Слово було:", typePh: "Твоє слово…", wOf: "Слово {a} з {b}", noPeek: "Без підказок" },
-    en: { over: "Game over", result: "Result", again: "Play again", time: "Time", misses: "Misses", bomb: "Bomb!", right: "Correct!", wrong: "Wrong!", watch: "Watch...", your: "Your turn", qOf: "Question {a} of {b}", hint: "Hint", goal: "Goal", flag: "Flag", sapBoom: "Boom! 💥", sapWin: "Field cleared! 🎉", wasWord: "The word was:", typePh: "Your word…", wOf: "Word {a} of {b}", noPeek: "No hints" },
-    tr: { over: "Oyun bitti", result: "Sonuç", again: "Tekrar oyna", time: "Süre", misses: "Iska", bomb: "Bomba!", right: "Doğru!", wrong: "Yanlış!", watch: "İzle...", your: "Sıra sende", qOf: "Soru {a}/{b}", hint: "İpucu", goal: "Hedef", flag: "Bayrak", sapBoom: "Patladı! 💥", sapWin: "Alan temizlendi! 🎉", wasWord: "Kelime şuydu:", typePh: "Tahminin…", wOf: "Soru {a}/{b}", noPeek: "İpucu yok" }
+    uk: { over: "Гра завершена", result: "Результат", again: "Ще раз", time: "Час", misses: "Промахи", bomb: "Бомба!", right: "Правильно!", wrong: "Неправильно!", watch: "Дивись...", your: "Твоя черга", qOf: "Питання {a} з {b}", hint: "Підказка", goal: "Мета", flag: "Прапорець", sapBoom: "Бум! 💥", sapWin: "Поле очищене! 🎉", wasWord: "Слово було:", typePh: "Твоє слово…", wOf: "Слово {a} з {b}", noPeek: "Без підказок", record: "новий рекорд!" },
+    en: { over: "Game over", result: "Result", again: "Play again", time: "Time", misses: "Misses", bomb: "Bomb!", right: "Correct!", wrong: "Wrong!", watch: "Watch...", your: "Your turn", qOf: "Question {a} of {b}", hint: "Hint", goal: "Goal", flag: "Flag", sapBoom: "Boom! 💥", sapWin: "Field cleared! 🎉", wasWord: "The word was:", typePh: "Your word…", wOf: "Word {a} of {b}", noPeek: "No hints", record: "new record!" },
+    tr: { over: "Oyun bitti", result: "Sonuç", again: "Tekrar oyna", time: "Süre", misses: "Iska", bomb: "Bomba!", right: "Doğru!", wrong: "Yanlış!", watch: "İzle...", your: "Sıra sende", qOf: "Soru {a}/{b}", hint: "İpucu", goal: "Hedef", flag: "Bayrak", sapBoom: "Patladı! 💥", sapWin: "Alan temizlendi! 🎉", wasWord: "Kelime şuydu:", typePh: "Tahminin…", wOf: "Soru {a}/{b}", noPeek: "İpucu yok", record: "yeni rekor!" }
   };
   function L() { return global.I18n ? global.I18n.langMap(TXT) : TXT.uk; }
 
@@ -115,10 +118,10 @@
     });
     function over() {
       stop();
-      rec("xsnow", hits, "high");
+      const r = rec("xsnow", hits, "high");
       SFX() && SFX().lose();
       box.innerHTML = "";
-      mk("div", "xs-over", box, `${L().over}: ${hits} ❄️`);
+      mk("div", "xs-over", box, `${L().over}: ${hits} ❄️` + recBadge(r));
       again("xsnow", 2200);
     }
     return stop;
@@ -191,10 +194,10 @@
       box.removeEventListener("pointermove", onPtr);
       box.removeEventListener("pointerdown", onPtr);
       window.removeEventListener("keydown", onKey);
-      rec("xcatch", pts, "high");
+      const r = rec("xcatch", pts, "high");
       SFX() && SFX().lose();
       box.innerHTML = "";
-      mk("div", "xs-over", box, bomb ? `💥 ${L().bomb} ${pts} 🎁` : `${L().over}: ${pts} 🎁`);
+      mk("div", "xs-over", box, (bomb ? `💥 ${L().bomb} ${pts} 🎁` : `${L().over}: ${pts} 🎁`) + recBadge(r));
       again("xcatch", 2200);
     }
     return () => {
@@ -235,8 +238,7 @@
           SFX() && SFX().coin();
           if (done === set.length) {
             SFX() && SFX().win();
-            win.textContent = "🎉 " + L().result + ": " + moves;
-            rec("xmemory", moves, "low");
+            win.textContent = "🎉 " + L().result + ": " + moves + recBadge(rec("xmemory", moves, "low"));
             again("xmemory", 2400);
           }
         } else {
@@ -309,9 +311,9 @@
       box.removeEventListener("pointerdown", jump);
       window.removeEventListener("keydown", onKey);
       const pts = Math.floor(dist / 40);
-      rec("xsleigh", pts, "high");
+      const r = rec("xsleigh", pts, "high");
       SFX() && SFX().lose();
-      mk("div", "xs-over", box, `${L().over}: ${pts} м`);
+      mk("div", "xs-over", box, `${L().over}: ${pts} м` + recBadge(r));
       again("xsleigh", 2200);
     }
     return () => {
@@ -477,9 +479,9 @@
     }
     function finish() {
       stopTick();
-      rec("xquiz", pts, "high");
+      const r = rec("xquiz", pts, "high");
       SFX() && SFX().win();
-      q.textContent = `${L().result}: ${pts}/${qs.length} 🎄`;
+      q.textContent = `${L().result}: ${pts}/${qs.length} 🎄` + recBadge(r);
       row.innerHTML = ""; info.textContent = "";
       again("xquiz", 2600);
     }
@@ -554,9 +556,9 @@
     }
     function over() {
       dead = true;
-      rec("xi2048", pts, "high");
+      const r = rec("xi2048", pts, "high");
       SFX() && SFX().lose();
-      mk("div", "xs-over", box, L().over + ": " + pts);
+      mk("div", "xs-over", box, L().over + ": " + pts + recBadge(r));
       again("xi2048", 2400);
     }
     const DIRK = { ArrowLeft: 0, ArrowUp: 1, ArrowRight: 2, ArrowDown: 3, a: 0, w: 1, d: 2, s: 3 };
@@ -642,9 +644,9 @@
     function win() {
       dead = true;
       if (timer) { clearInterval(timer); timer = null; }
-      rec("xsaper", secs, "low");
+      const r = rec("xsaper", secs, "low");
       SFX() && SFX().win();
-      mk("div", "xs-over", box, L().sapWin + " ⏱ " + secs + "s");
+      mk("div", "xs-over", box, L().sapWin + " ⏱ " + secs + "s" + recBadge(r));
       again("xsaper", 2600);
     }
     function open(i) {
@@ -764,8 +766,8 @@
       newRound();
     }
     function finish() {
-      rec("xcode", pts, "high");
-      mk("div", "xs-over", box, L().result + ": " + pts);
+      const r = rec("xcode", pts, "high");
+      mk("div", "xs-over", box, L().result + ": " + pts + recBadge(r));
       again("xcode", 2600);
     }
     function hint() {

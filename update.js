@@ -3,10 +3,21 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.41";
+  const VERSION = "26.12.42";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.42": {
+      uk: [
+        "Побив власний рекорд у різдвяній грі? Тепер одразу побачиш 🏆 «новий рекорд!» на фінальному екрані"
+      ],
+      en: [
+        "Beat your own record in a Christmas game? The end screen now flashes a 🏆 new-record badge right away"
+      ],
+      tr: [
+        "Noel oyununda kendi rekorunu kırdın mı? Bitiş ekranı artık 🏆 yeni rekor rozetini anında gösteriyor"
+      ]
+    },
     "26.12.41": {
       uk: [
         "Шифровка Діда: після неправильної спроби слово лишається в полі й виділяється — можна виправити одну літеру, а не друкувати заново; на телефоні клавіатура одразу з великих літер"
