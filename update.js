@@ -3,10 +3,21 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.44";
+  const VERSION = "26.12.45";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.45": {
+      uk: [
+        "Пайтончик тепер памʼятає вашу розмову навіть після перезавантаження (останні 30 реплік), у шапці чату зʼявилась кнопка «🧹 Нова розмова», а коли твій код у майданчику нарешті запускається без помилок — маскот підстрибує від радості"
+      ],
+      en: [
+        "Pythonchik now remembers your conversation even after a reload (the last 30 replies), the chat header gained a 🧹 New chat button, and when your playground code finally runs without errors the mascot hops for joy"
+      ],
+      tr: [
+        "Pythonchik artık sohbetini hatırlıyor — yenilesek bile (son 30 mesaj); sohbetin başına 🧹 Yeni sohbet düğmesi geldi; oyun alanındaki kodun hatasız çalıştığında maskot sevinçten zıplıyor"
+      ]
+    },
     "26.12.44": {
       uk: [
         "Пайтончик тепер бачить твій останній запуск: після помилки в чаті зʼвляється чіп «🚨 Поясни останню помилку», у кожного прикладу коду — кнопка «📝 У редактор», а ще — чіп «💡 Цікавий факт» (напиши просто «факт»)"

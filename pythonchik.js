@@ -60,6 +60,7 @@
       toPadBtn: "У редактор",
       errChip: "Поясни останню помилку",
       factChip: "Цікавий факт",
+      newChatL: "Нова розмова",
       suggest: "Спробуй запитати:"
     },
     en: {
@@ -105,6 +106,7 @@
       toPadBtn: "To editor",
       errChip: "Explain my last error",
       factChip: "Fun fact",
+      newChatL: "New chat",
       suggest: "Try asking:"
     },
     tr: {
@@ -150,6 +152,7 @@
       toPadBtn: "Editöre",
       errChip: "Son hatamı açıkla",
       factChip: "İlginç bilgi",
+      newChatL: "Yeni sohbet",
       suggest: "Şunu sorabilirsin:"
     }
   };
@@ -957,7 +960,7 @@
       spotEl = null, petEl = null, pawEl = null, sayEl = null, lockEl = null,
       sayTextEl = null, sayCountEl = null,
       sayPrevBtn = null, sayAutoBtn = null, sayNextBtn = null, saySkipBtn = null,
-      devStampEl = null, devTagEl = null;
+      devStampEl = null, devTagEl = null, newChatBtn = null;
   let ctx = { section: "home" };
   let thinkTimer = null;
 
@@ -968,10 +971,15 @@
     return node;
   }
 
+  let cheerTimer = null;
   function mood(name) {
     if (!root) return;
-    ["idle", "think", "happy", "sad"].forEach((m) => root.classList.remove("mood-" + m));
-    root.classList.add("mood-" + (["think", "happy", "sad"].indexOf(name) !== -1 ? name : "idle"));
+    ["idle", "think", "happy", "sad", "cheer"].forEach((m) => root.classList.remove("mood-" + m));
+    const m = ["think", "happy", "sad", "cheer"].indexOf(name) !== -1 ? name : "idle";
+    root.classList.add("mood-" + m);
+    clearTimeout(cheerTimer);
+    /* «чеер» — коротке свято: саме повертається в спокій */
+    if (m === "cheer") cheerTimer = setTimeout(() => mood("idle"), 2800);
   }
 
   /* ---------- Чіпи підказок ---------- */
@@ -1087,7 +1095,45 @@
     }
     msgsEl.appendChild(m);
     msgsEl.scrollTop = msgsEl.scrollHeight;
+    persistMsg(who, text, code);
     return m;
+  }
+
+  /* ---------- Пам'ять розмови: останні репліки переживають перезавантаження ---------- */
+  const CHAT_KEY = "pychik.chat.v1";
+  const CHAT_CAP = 30;
+  let restoring = false;
+
+  function loadChat() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(CHAT_KEY) || "[]");
+      return Array.isArray(arr) ? arr.filter((m) => m && m.t && (m.w === "bot" || m.w === "user")).slice(-CHAT_CAP) : [];
+    } catch (e) { return []; }
+  }
+
+  function persistMsg(who, text, code) {
+    if (restoring) return;
+    const arr = loadChat();
+    arr.push({ w: who, t: String(text).slice(0, 600), c: code ? String(code).slice(0, 1200) : null });
+    try { localStorage.setItem(CHAT_KEY, JSON.stringify(arr.slice(-CHAT_CAP))); } catch (e) { /* приватний режим */ }
+  }
+
+  function restoreChat() {
+    const saved = loadChat();
+    if (!saved.length) { greet(); return; }
+    restoring = true;
+    saved.forEach((m) => addMsg(m.w, m.t, m.c || null));
+    restoring = false;
+    transcript = saved.map((m) => ({ me: m.w === "user", text: m.t })).slice(-16);
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+  }
+
+  function clearChat() {
+    try { localStorage.removeItem(CHAT_KEY); } catch (e) { /* */ }
+    transcript = [];
+    if (msgsEl) while (msgsEl.firstChild) msgsEl.removeChild(msgsEl.firstChild);
+    sfx("pop");
+    greet();
   }
 
   function greet() {
@@ -1919,7 +1965,7 @@
     root.classList.add("pychik-open");
     fab.setAttribute("aria-expanded", "true");
     sfx("pop");
-    if (!msgsEl.childNodes.length) greet();
+    if (!msgsEl.childNodes.length) restoreChat();
     renderChips();
     setTimeout(() => { if (inputEl) inputEl.focus(); }, 220);
   }
@@ -2018,6 +2064,12 @@
     tourBtn.setAttribute("aria-label", tx("tourBtnL"));
     tourBtn.addEventListener("click", () => { sfx("click"); tour(); });
     head.appendChild(tourBtn);
+    newChatBtn = el("button", "pychik-head-btn");
+    newChatBtn.type = "button";
+    newChatBtn.innerHTML = '<span class="material-icons">restart_alt</span>';
+    newChatBtn.setAttribute("aria-label", tx("newChatL"));
+    newChatBtn.addEventListener("click", () => { sfx("click"); clearChat(); });
+    head.appendChild(newChatBtn);
     const closeBtn = el("button", "pychik-close", "\u00D7");
     closeBtn.type = "button";
     closeBtn.setAttribute("aria-label", tx("close"));
@@ -2100,6 +2152,7 @@
       fab.setAttribute("aria-label", tx("fabLabel"));
       panel.querySelector(".pychik-title").textContent = tx("name");
       panel.querySelector(".pychik-close").setAttribute("aria-label", tx("close"));
+      if (newChatBtn) newChatBtn.setAttribute("aria-label", tx("newChatL"));
       panel.querySelector(".pychik-send").textContent = tx("send");
       if (devStampEl) devStampEl.querySelector(".pychik-dev-text").textContent = ui("pychik.devStamp");
       if (devTagEl) devTagEl.textContent = ui("pychik.devStamp");
@@ -2178,6 +2231,7 @@
     explainError: explainError,
     explainLast: explainLast,
     tellFact: tellFact,
+    clearChat: clearChat,
     tour: tour,
     setContext: setContext,
     mood: mood

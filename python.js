@@ -1451,6 +1451,8 @@
       await py.runPythonAsync(codeEl.value);
       lastTrace = null;
       global.Audio2 && global.Audio2.SFX.success();
+      /* Пайтончик стрибає від радості, коли код користувача нарешті спрацював */
+      if (global.Pythonchik) global.Pythonchik.mood("cheer");
       document.dispatchEvent(new CustomEvent("pythonrun"));
     } catch (e) {
       printRunError(e, codeEl.value);
