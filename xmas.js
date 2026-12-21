@@ -664,6 +664,11 @@
       flagCount += c.flag ? 1 : -1;
       paint(i);
       hudRender();
+      /* всі міни позначені правильно — поле взятe, відкриваємо решту самі */
+      if (flagCount === MINES && cells.every((x) => x.flag === x.mine)) {
+        cells.forEach((x, n) => { if (!x.open) { x.open = true; paint(n); } });
+        win();
+      }
     }
     flagBtn.onclick = () => { flagMode = !flagMode; hudRender(); };
     cells.forEach((c, i) => {
