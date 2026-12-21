@@ -77,14 +77,15 @@
     function renderHud() { hud.textContent = `${L().time}: ${Math.ceil(left)}s · ${L().misses}: ${miss}/${MISS_MAX}`; }
     renderHud();
     function spawn() {
-      const s = mk("div", "xs-snow", box, "❄️");
+      const golden = Math.random() < 0.05;
+      const s = mk("div", "xs-snow" + (golden ? " xs-gold" : ""), box, golden ? "⭐" : "❄️");
       s.style.left = (4 + Math.random() * 90) + "%";
-      s.style.fontSize = Math.round(30 * SZ) + "px";
-      const it = { node: s, x: s.offsetLeft, y: -40, v: (130 + Math.random() * 160) * SPD, dead: false };
+      s.style.fontSize = Math.round((golden ? 28 : 30) * SZ) + "px";
+      const it = { node: s, x: s.offsetLeft, y: -40, v: (130 + Math.random() * 160) * SPD, dead: false, golden };
       s.addEventListener("pointerdown", (e) => {
         e.stopPropagation();
         if (it.dead || paused()) return;
-        it.dead = true; hits++;
+        it.dead = true; hits += golden ? 3 : 1;
         setScore(score, t("games.score"), hits);
         SFX() && SFX().coin();
         s.classList.add("xs-pop");

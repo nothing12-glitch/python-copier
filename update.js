@@ -3,10 +3,21 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.36";
+  const VERSION = "26.12.37";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.37": {
+      uk: [
+        "Сніжкобій: рідкісна золота сніжинка-зоря ⭐ дає одразу 3 очки — лови швидше за всіх!"
+      ],
+      en: [
+        "Snowflake Catch: the rare golden star-flake ⭐ is worth 3 points — catch it fast!"
+      ],
+      tr: [
+        "Kartopu Yakala: nadir altın yıldız ⭐ artık 3 puan — hızlı davran!"
+      ]
+    },
     "26.12.36": {
       major: true,
       uk: [

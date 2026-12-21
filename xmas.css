@@ -45,6 +45,7 @@
   cursor: pointer;
 }
 .xs-pop { animation: xsPop .2s ease forwards; }
+.xs-gold { filter: drop-shadow(0 0 8px #ffd166); }
 @keyframes xsPop {
   to { transform: translateX(-50%) scale(1.8); opacity: 0; }
 }
