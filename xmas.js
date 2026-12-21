@@ -723,6 +723,9 @@
     const masked = mk("div", "xs-code-masked", box);
     const input = mk("input", "xs-code-input", box);
     input.placeholder = L().typePh;
+    input.autocomplete = "off";
+    input.spellcheck = false;
+    input.setAttribute("autocapitalize", "characters");
     const btnRow = mk("div", "xs-code-btns", box);
     const guessBtn = mk("button", "btn contained", btnRow, "✔");
     const hintBtn = mk("button", "btn outlined", btnRow, "💡 " + L().hint);
@@ -789,7 +792,6 @@
         setTimeout(advance, 1400);
       } else {
         lives--;
-        input.value = "";
         SFX() && SFX().lose();
         render();
         if (lives <= 0) {
@@ -799,7 +801,12 @@
           msg.textContent = L().wasWord + " " + word;
           input.disabled = true; guessBtn.disabled = true; hintBtn.disabled = true;
           setTimeout(advance, 1800);
-        } else msg.textContent = L().wrong;
+        } else {
+          /* залишаємо введений текст і виділяємо — хай гравць править, а не друкує заново */
+          input.focus();
+          input.select();
+          msg.textContent = L().wrong;
+        }
       }
     }
     guessBtn.onclick = guess;

@@ -3,10 +3,21 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.40";
+  const VERSION = "26.12.41";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.41": {
+      uk: [
+        "Шифровка Діда: після неправильної спроби слово лишається в полі й виділяється — можна виправити одну літеру, а не друкувати заново; на телефоні клавіатура одразу з великих літер"
+      ],
+      en: [
+        "Santa's Cipher: a wrong guess now stays in the field, selected — fix a single letter instead of retyping; mobile keyboards start in caps"
+      ],
+      tr: [
+        "Noel Baba Şifresi: yanlış tahmin alanlarda seçili kalıyor — tek harfi düzelt yeter; mobil klavye büyük harfle açılır"
+      ]
+    },
     "26.12.40": {
       uk: [
         "Різдвяне 2048: під полем тепер видно твою найсильнішу плитку — стеж, як росте ⛄→🎅"
