@@ -3,10 +3,21 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.39";
+  const VERSION = "26.12.40";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.40": {
+      uk: [
+        "Різдвяне 2048: під полем тепер видно твою найсильнішу плитку — стеж, як росте ⛄→🎅"
+      ],
+      en: [
+        "Christmas 2048: the board footer now shows your strongest tile — watch ⛄ grow into 🎅"
+      ],
+      tr: [
+        "Noel 2048: tahtanın altında en güçlü karon görünüyor — ⛄'ın 🎅'e dönüşüşünü izle"
+      ]
+    },
     "26.12.39": {
       uk: [
         "Сніговий сапер: познач усі міни прапорцями — і поле здается саме, без клопітного доклікування"

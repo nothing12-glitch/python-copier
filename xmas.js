@@ -505,7 +505,8 @@
         const c = mk("div", v ? "xt xt" + lv : "xt xt0", wrap);
         if (v) { mk("span", "xt-ico", c, ICONS[v] || "🎅"); mk("span", "xt-num", c, String(v)); }
       });
-      hud.textContent = L().goal + ": 🎅 2048 · " + L().result + ": " + pts;
+      const best = cells.reduce((a, b) => Math.max(a, b), 0);
+      hud.textContent = L().goal + ": 🎅 2048 · " + L().result + ": " + pts + (best ? " · " + (ICONS[best] || "🎅") + best : "");
       setScore(score, t("games.score"), pts);
     }
     function addTile() {
