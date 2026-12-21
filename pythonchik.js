@@ -1613,11 +1613,13 @@
     const pr = petEl.getBoundingClientRect();
     const pw = Math.round(pr.width) || petEl.offsetWidth || 104;
     const ph = Math.round(pr.height) || petEl.offsetHeight || 104;
-    const gap = 14;
     /* 18px: кільце малюється на 8px ширше за ціль, ще ~8px може додати анімація
        й округлення вимірювань — з таким запасом маскот не зачіпає рамку навіть
        на вузькому екрані, де він менший за 104px */
     const clear = 18;
+    /* кандидат має починатися ЗА межами кільця clear: якщо відступ менший,
+       кожен варіант «врізається» в ціль і маскот зникає з усього туру */
+    const gap = clear + 2;
     const rt = inflate(r, clear), st = sayBox ? inflate(sayBox, 8) : null;
     const cands = [
       [r.right + gap, r.top + r.height / 2 - ph / 2],

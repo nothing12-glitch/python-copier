@@ -3,10 +3,21 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.45";
+  const VERSION = "26.12.46";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.46": {
+      uk: [
+        "Повернули Пайтончика в туторіал! Від осені маскот ховався під час автопроходу сайтом (лапка-калькулятор «з’їдав» його за межі екрана) — тепер він знову повзає поруч із підсвіченим розділом і показує на нього лапкою"
+      ],
+      en: [
+        "Pythonchik is back in the tutorial! Since autumn the mascot hid itself during the site autopilot (a placement bug pushed every spot out of bounds) — now it crawls next to the highlighted section and points at it with its paw again"
+      ],
+      tr: [
+        "Pythonchik turun'a geri döndü! Sonbahardan beri tanıtım turunda maskot kayboluyordu (yerleşim hatısı onu hep ekran dışına itiyordu) — şimdi yine vurgulanan bölümün yanında dolaşıp patiyle gösteriyor"
+      ]
+    },
     "26.12.45": {
       uk: [
         "Пайтончик тепер памʼятає вашу розмову навіть після перезавантаження (останні 30 реплік), у шапці чату зʼявилась кнопка «🧹 Нова розмова», а коли твій код у майданчику нарешті запускається без помилок — маскот підстрибує від радості"
