@@ -3,10 +3,21 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.46";
+  const VERSION = "26.12.47";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.47": {
+      uk: [
+        "Чат Пайтончика тепер гортається по-людськи: колесо миші гортає розмову, нові повідомлення не смикають її назад, а ще можна просто тягнути повідомлення мишкою чи пальцем — і скролбар став видимим"
+      ],
+      en: [
+        "The Pythonchik chat now scrolls like a real one: the mouse wheel moves the conversation, new messages no longer yank it back, and you can simply drag messages with the mouse or finger — the scrollbar is visible too now"
+      ],
+      tr: [
+        "Pythonchik sohbeti artık insan gibi kayıyor: fare tekerleği konuşmayı çeviriyor, yeni mesajlar sayfayı geri çekmiyor, ayrıca mesajları fareyle ya da parmağınla sürükleyebilirsin — kaydırma çubuğu da artık görünüyor"
+      ]
+    },
     "26.12.46": {
       uk: [
         "Повернули Пайтончика в туторіал! Від осені маскот ховався під час автопроходу сайтом (лапка-калькулятор «з’їдав» його за межі екрана) — тепер він знову повзає поруч із підсвіченим розділом і показує на нього лапкою"

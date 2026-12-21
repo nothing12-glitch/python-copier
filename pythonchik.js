@@ -1093,8 +1093,12 @@
       });
       bubble.appendChild(srow);
     }
+    /* Людина могла загортати вгору, щоб дочитати історію, — не смикаємо
+       її назад униз при кожному новому повідомленні. Приклеюємось, лише
+       якщо до цього вже були біля самого низу (або відновлюємо чат). */
+    const nearBottom = msgsEl.scrollHeight - msgsEl.scrollTop - msgsEl.clientHeight < 80;
     msgsEl.appendChild(m);
-    msgsEl.scrollTop = msgsEl.scrollHeight;
+    if (nearBottom || restoring) msgsEl.scrollTop = msgsEl.scrollHeight;
     persistMsg(who, text, code);
     return m;
   }
@@ -2117,6 +2121,36 @@
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? msgsEl.clientHeight : 1;
       msgsEl.scrollTop += e.deltaY * unit;
     }, { passive: false });
+
+    /* На телефоні розмову гортають пальцем, і на комп'ютері до чата тягнуться
+       так само — колесо це не завжди вгадують. Тому звичайне тягнення
+       мишкою по повідомленнях теж стає скролом. На блоці коду не втручаємося:
+       там зазвичай виділяють текст. */
+    let dragY = null;
+    let dragMoved = 0;
+    msgsEl.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || e.target.closest(".pychik-code")) return;
+      dragY = e.clientY;
+      dragMoved = 0;
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (dragY === null) return;
+      const dy = e.clientY - dragY;
+      if (!dy) return;
+      dragY = e.clientY;
+      dragMoved += Math.abs(dy);
+      msgsEl.scrollTop -= dy;
+      if (dragMoved > 6 && !msgsEl.classList.contains("pychik-dragging")) {
+        msgsEl.classList.add("pychik-dragging");
+        const sel = global.getSelection && global.getSelection();
+        if (sel) sel.removeAllRanges();
+      }
+    });
+    window.addEventListener("pointerup", () => { dragY = null; msgsEl.classList.remove("pychik-dragging"); });
+    /* Після справжнього тягнення клік-луна по кнопці не повинна нічого вмикати */
+    msgsEl.addEventListener("click", (e) => {
+      if (dragMoved > 6) { e.stopPropagation(); e.preventDefault(); }
+    }, true);
 
     root.appendChild(panel);
     root.appendChild(fab);

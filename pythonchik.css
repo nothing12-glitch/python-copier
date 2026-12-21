@@ -146,11 +146,24 @@ body.focus-mode .pychik-fab { opacity: 0; pointer-events: none; }
   min-height: 120px;
   overflow-y: auto;
   overscroll-behavior: contain;
+  touch-action: pan-y;
   padding: 12px;
   display: flex;
   flex-direction: column;
   gap: 8px;
   scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, .28) transparent;
+}
+/* тонкий скролбар непомітний на темному тлі — робимо його видимим */
+.pychik-msgs::-webkit-scrollbar { width: 8px; }
+.pychik-msgs::-webkit-scrollbar-track { background: transparent; }
+.pychik-msgs::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, .28);
+  border-radius: 8px;
+}
+.pychik-msgs.pychik-dragging {
+  cursor: grabbing;
+  user-select: none;
 }
 .pychik-msg { display: flex; }
 .pychik-msg-bot { justify-content: flex-start; }
