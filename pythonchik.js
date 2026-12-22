@@ -62,6 +62,9 @@
       factChip: "Цікавий факт",
       newChatL: "Нова розмова",
       toTopL: "До початку розмови",
+      rateUpL: "Допомогло",
+      rateDownL: "Не допомогло",
+      rateThanks: "Дякую! Записав собі на майбутнє",
       suggest: "Спробуй запитати:"
     },
     en: {
@@ -109,6 +112,9 @@
       factChip: "Fun fact",
       newChatL: "New chat",
       toTopL: "Back to the start of the chat",
+      rateUpL: "This helped",
+      rateDownL: "This did not help",
+      rateThanks: "Thanks! Noted for the future",
       suggest: "Try asking:"
     },
     tr: {
@@ -156,6 +162,9 @@
       factChip: "İlginç bilgi",
       newChatL: "Yeni sohbet",
       toTopL: "Sohbetin başına dön",
+      rateUpL: "İşime yaradı",
+      rateDownL: "Yaramadı",
+      rateThanks: "Teşekkürler! İlerisi için not aldım",
       suggest: "Şunu sorabilirsin:"
     }
   };
@@ -574,6 +583,42 @@
       code: "a = [1, 2]\na.append(3)      # [1, 2, 3]\na.insert(0, 0)   # [0, 1, 2, 3]\na.remove(2)      # [0, 1, 3]",
       related: [
         { uk: "Як працює len()?", en: "How does len() work?", tr: "len() nasıl çalışır?" }
+      ]
+    },
+    {
+      kw: "str int float перетворенн перевести конвертац dönüşüm type casting str() int()",
+      a: {
+        uk: "Типи можна перетворювати: int(\"42\") робить число з рядка, str(42) — навпаки. Класична пастка: input() завжди дає рядок, тому для математики обгорни його в int().",
+        en: "Types convert on demand: int(\"42\") turns a string into a number, str(42) the other way. Classic trap: input() always returns a string, so wrap it in int() for math.",
+        tr: "Türler istenince dönüşür: int(\"42\") metni sayı yapar, str(42) tam tersi. Klasik tuzak: input() hep metin döner, hesap için int() ile sar."
+      },
+      code: "age = int(input(\"Скільки тобі років? \"))\nprint(\"Через 5 буде\", str(age + 5) + \"!\")",
+      related: [
+        { uk: "Як читати з клавіатури?", en: "How to read from keyboard?", tr: "Klavyeden nasıl okunur?" }
+      ]
+    },
+    {
+      kw: "коментар коментарі comment注释 yorum # поясн",
+      a: {
+        uk: "Все після # — коментар: Python його не читає, а людина — так. Пиши коротко «навіщо», а не «що»: код і так показує, що він робить.",
+        en: "Everything after # is a comment: Python ignores it, humans read it. Write the why, not the what — the code already shows what it does.",
+        tr: "# sonrası yorumdur: Python görmezden gelir, insan okur. Ne yaptığını değil neden yaptığını yaz; kodu zaten kendisi anlatır."
+      },
+      code: "x = 7  # щасливе число\n# print(x)  — цей рядок вимкнено до кінця прогону",
+      related: [
+        { uk: "Як працює print()?", en: "How does print() work?", tr: "print() nasıl çalışır?" }
+      ]
+    },
+    {
+      kw: "none null нічого порожньо pass boş bir şey yok nothing",
+      a: {
+        uk: "None — це «нічого», окреме значення (не 0 і не порожній рядок). Функція без return повертає саме None. А pass — порожня дія-заглушка, коли синтаксис вимагає тіло, а робити поки нічого.",
+        en: "None means literally \"nothing\" — its own value, not 0 or an empty string. A function without return gives back None. And pass is an empty placeholder statement when the syntax needs a body but you have nothing to do yet.",
+        tr: "None kelimenin tam anlamıyla \"hiçbir şey\"dir — 0 ya da boş metin değil. return olmayan fonksiyon None döndürür. pass ise gövde gerekip henüz bir şey yapılmadığında konan boş yer tutucudur."
+      },
+      code: "def hello():\n    print(\"Привіт\")\n\nx = hello()\nprint(x)   # None — функція нічого не повернула",
+      related: [
+        { uk: "Як працює return?", en: "How does return work?", tr: "return nasıl çalışır?" }
       ]
     }
   ];
@@ -1123,6 +1168,32 @@
     });
   }
 
+  function addRate(bubble) {
+    const old = msgsEl.querySelector(".pychik-rate");
+    if (old) old.remove();
+    const row = el("div", "pychik-rate");
+    const up = el("button", "pychik-rate-btn", "👍");
+    const down = el("button", "pychik-rate-btn", "👎");
+    up.type = down.type = "button";
+    up.setAttribute("aria-label", tx("rateUpL"));
+    down.setAttribute("aria-label", tx("rateDownL"));
+    const done = (key) => {
+      let r = { up: 0, down: 0 };
+      try { r = JSON.parse(localStorage.getItem(RATE_KEY) || "null") || r; } catch (e) {}
+      r[key] = (r[key] || 0) + 1;
+      try { localStorage.setItem(RATE_KEY, JSON.stringify(r)); } catch (e) {}
+      while (row.firstChild) row.removeChild(row.firstChild);
+      row.appendChild(document.createTextNode("🩷 " + tx("rateThanks")));
+      row.classList.add("pychik-rate-done");
+      sfx("pop");
+    };
+    up.addEventListener("click", () => done("up"));
+    down.addEventListener("click", () => done("down"));
+    row.appendChild(up);
+    row.appendChild(down);
+    bubble.appendChild(row);
+  }
+
   function addMsg(who, text, code, suggestions, note) {
     if (!msgsEl) return null;
     const m = el("div", "pychik-msg pychik-msg-" + who);
@@ -1147,6 +1218,8 @@
       });
       bubble.appendChild(srow);
     }
+    /* 👍/👎 — лише на найсвіжішій відповіді: оцінюють Пайтончика, а не музей */
+    if (who === "bot" && !restoring) addRate(bubble);
     /* Людина могла загортати вгору, щоб дочитати історію, — не смикаємо
        її назад униз при кожному новому повідомленні. Приклеюємось, лише
        якщо до цього вже були біля самого низу (або відновлюємо чат). */
@@ -1160,6 +1233,9 @@
   /* ---------- Пам'ять розмови: останні репліки переживають перезавантаження ---------- */
   const CHAT_KEY = "pychik.chat.v1";
   const CHAT_CAP = 30;
+  /* Панель, відкрита в цій сесії, повертається після перезавантаження */
+  const OPEN_KEY = "pychik.openSession";
+  const RATE_KEY = "pychik.rate.v1";
   let restoring = false;
 
   function loadChat() {
@@ -2027,6 +2103,7 @@
     sfx("pop");
     if (!msgsEl.childNodes.length) restoreChat();
     renderChips();
+    try { sessionStorage.setItem(OPEN_KEY, "1"); } catch (e) {}
     setTimeout(() => { if (inputEl) inputEl.focus(); }, 220);
   }
 
@@ -2035,6 +2112,7 @@
     panel.classList.remove("pychik-open");
     root.classList.remove("pychik-open");
     fab.setAttribute("aria-expanded", "false");
+    try { sessionStorage.removeItem(OPEN_KEY); } catch (e) {}
   }
 
   function toggle() {
@@ -2365,6 +2443,8 @@
       let seen = false;
       try { seen = localStorage.getItem(TOUR_KEY) === "1"; } catch (e) {}
       if (!seen) scheduleTour();
+      /* закривав чат у цій сесії чи ні — відновлюємо відкритий стан */
+      try { if (sessionStorage.getItem(OPEN_KEY) === "1") open(); } catch (e) {}
     } catch (e) {
       if (global.console) console.warn("[pythonchik] init failed", e);
     }

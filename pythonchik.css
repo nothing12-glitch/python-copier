@@ -194,6 +194,22 @@ body.focus-mode .pychik-fab { opacity: 0; pointer-events: none; }
 .pychik-totop:hover { color: var(--md-primary, #6750a4); }
 .pychik-totop .material-icons { font-size: 20px; }
 
+/* 👍/👎 під найсвіжішою відповідью */
+.pychik-rate { display: flex; gap: 2px; margin-top: 4px; }
+.pychik-rate-btn {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  padding: 3px 5px;
+  border-radius: 8px;
+  opacity: .55;
+  transition: opacity .12s ease, background .12s ease;
+}
+.pychik-rate-btn:hover { opacity: 1; background: rgba(255, 255, 255, .08); }
+.pychik-rate-done { font-size: 11px; opacity: .75; padding: 2px 4px; }
+
 /* лічильник символів: видно лише коли текст уже довгий */
 .pychik-count {
   position: absolute;
