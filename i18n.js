@@ -4343,8 +4343,8 @@
     ["hu", "Magyar"], ["ro", "Română"], ["el", "Ελληνικά"], ["id", "Bahasa Indonesia"],
     ["hi", "हिन्दी"], ["zh", "中文"], ["ja", "日本語"], ["ko", "한국어"],
     ["ar", "العربية"], ["he", "עברית"], ["vi", "Tiếng Việt"], ["th", "ไทย"],
-    ["da", "Dansk", "BETA"], ["fi", "Suomi", "BETA"], ["no", "Norsk bokmål", "BETA"],
-    ["bg", "Български", "BETA"], ["fa", "فارسی", "BETA"], ["ms", "Bahasa Melayu", "BETA"]
+    ["da", "Dansk"], ["fi", "Suomi"], ["no", "Norsk bokmål"],
+    ["bg", "Български"], ["fa", "فارسی"], ["ms", "Bahasa Melayu"]
   ];
   const RTL = { ar: 1, he: 1, fa: 1 };
 

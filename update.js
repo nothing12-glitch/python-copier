@@ -3,10 +3,21 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.64";
+  const VERSION = "26.12.65";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.65": {
+      uk: [
+        "Шість мов виросли з BETA: данська, фінська, норвезька, болгарська, перська та малайська тепер перекладені повністю — як і решта списку. Позначки BETA зникли з вибору мови назавжди"
+      ],
+      en: [
+        "Six languages graduated from BETA: Danish, Finnish, Norwegian, Bulgarian, Persian and Malay are now fully translated — same as the rest of the list. The BETA badges are gone from the language picker for good"
+      ],
+      tr: [
+        "Altı dil BETA'dan mezun oldu: Danca, Fince, Norveççe, Bulgarca, Farsça ve Malayca artık tamamen çevrildi — listenin geri kalanı gibi. Dil seçicideki BETA rozetleri kalıcı olarak kaldırıldı"
+      ]
+    },
     "26.12.64": {
       uk: [
         "Переклад закінчено: усі 21 мова тепер покриті повністю й без позначки BETA. А ще сайт знайшов шість нових мов — dansk, suomi, norsk, български, فارسی та Bahasa Melayu (поки що BETA, але вже з перекладеним головним меню)"
