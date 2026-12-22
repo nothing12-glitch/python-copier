@@ -1773,6 +1773,7 @@
         { label: pick({ uk: "Міні-квіз 🎲", en: "Mini quiz 🎲", tr: "Mini yarışma 🎲" }), q: "квіз" },
         { label: pick({ uk: "Цікавий факт 💡", en: "Fun fact 💡", tr: "İlginç bilgi 💡" }), q: "факт" }
       ]);
+      document.dispatchEvent(new CustomEvent("tooluse", { detail: { tool: "menu" } }));
       return;
     }
     if (/(^|\s)(факт|цікаве|цікавий|fun.?fact|interesting|fact|bilgi)(\s|$|!|\?)/i.test(question)) {

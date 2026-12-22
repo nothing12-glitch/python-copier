@@ -186,7 +186,19 @@
 
     const res = document.createElement("div");
     res.className = "conv-result";
+    res.title = s.pwdCopy;
+    res.style.cursor = "pointer";
     res.textContent = convCalc() + " " + conv.to;
+    /* клік по результату — копія числа в буфер, і коротке «Скопійовано!» */
+    res.onclick = () => {
+      const done = () => {
+        res.textContent = s.pwdCopied;
+        setTimeout(() => { res.textContent = convCalc() + " " + conv.to; }, 900);
+      };
+      const num = String(convCalc());
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(num).then(done).catch(done);
+      else done();
+    };
     box.appendChild(res);
   }
 

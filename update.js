@@ -3,10 +3,21 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.59";
+  const VERSION = "26.12.60";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.60": {
+      uk: [
+        "Дві нові досягнення: «Квізоман» за пройдений міні-квіз і «Довідковий» за «допомога» в чаті. Конвертер величин тепер копіює результат одним кліком по ньому"
+      ],
+      en: [
+        "Two new achievements: Quiz Wizard for finishing the mini quiz and Manual Reader for asking Pythonchik for help. The unit converter now copies its result with a single click on it"
+      ],
+      tr: [
+        "İki yeni başarımlı: mini yarışmayı bitirene Yarışma Ustası, Pythonchik'e yardım diyene Rehber Okuru. Birim dönüştürücü de artık sonucuna tek dokunuşla tıklayınca sayıyı panoya kopyalıyor"
+      ]
+    },
     "26.12.59": {
       uk: [
         "Пайтончик отримав команду «меню» — напиши «допомога» або «help», і він перелічить, що вміє. Якщо резервної копії немає два тижні, сайт тихенько нагадає раз на тиждень. А в словнику — нові статті про // та any()/all()"
