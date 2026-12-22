@@ -3144,6 +3144,19 @@ body:not([data-style="new"]) .py-ask { background: rgba(148, 226, 213, .05); }
 .daily-done-text strong{font-size:15px;color:var(--md-on-surface)}
 .daily-done-text span{font-size:12px}
 .daily-countdown{font-family:var(--md-mono);font-size:22px;font-weight:800;color:var(--md-on-surface);letter-spacing:1px}
+.daily-board{margin-bottom:14px;border-inline-start:4px solid var(--md-primary)}
+.daily-board-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.daily-board-head h3{margin:0;font-size:15px;color:var(--md-on-surface)}
+.daily-board-head .muted{font-size:12px}
+.board-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.board-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:rgba(128,128,128,.08);font-size:14px;color:var(--md-on-surface)}
+.board-row.mine{outline:2px solid var(--md-primary);font-weight:700}
+.board-pos{width:26px;text-align:center;flex:none}
+.board-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board-you{font-size:11px;opacity:.7;font-weight:400}
+.board-src{flex:none;font-size:13px}
+.board-streak{flex:none;font-family:var(--md-mono);font-weight:800}
+.board-empty{font-size:13px;opacity:.7;padding:6px 2px}
 @media (max-width:640px){.daily-hero{flex-direction:column;align-items:flex-start}.daily-week{width:100%;justify-content:space-between}.daily-cell{min-width:0;flex:1}}
 
 /* ============================================================

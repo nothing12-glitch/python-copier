@@ -62,6 +62,18 @@ const TG_L = {
     menuTitle: "Що робимо сьогодні? 🐍",
     menuFb: "📝 Відгук",
     menuQuiz: "🎯 Квіз",
+    menuDaily: "🔥 Щоденний виклик",
+    dailyToday: "📆 Виклик дня — що виведе цей код?",
+    dailyDoneToday: "✅ Сьогоднішній виклик уже закрито! Новий — опівночі. Твій стрик:",
+    dailyRight: "🎯 Точно, день закрито! Стрик:",
+    dailyWrong: "😅 Не цього разу. Правильна відповідь:",
+    dailyRetry: "Спробуй ще раз до півночі — або зачекай нове завдання завтра.",
+    dailyOld: "Це завдання вже не Актуальне — лови виклик сьогодні:",
+    rankTitle: "🏆 Дошка стриків — сайт і бот разом:",
+    rankBtn: "🏆 Рейтинг",
+    rankEmpty: "Поки ніхто не тримає стрик. Стань першим: /daily",
+    rankTotal: "У гонці вже",
+    dailyReminder: "🔥 Щоденний виклик дня чекає! Розв'яжи до півночі й подовж серію:",
     menuNewsOn: "🔕 Новини: увімк",
     menuNewsOff: "🔔 Новини: вимк",
     newsOnMsg: "Новини увімкнено — писатиму, коли з'явиться щось важливе 📢",
@@ -117,6 +129,18 @@ const TG_L = {
     menuTitle: "What shall we do today? 🐍",
     menuFb: "📝 Feedback",
     menuQuiz: "🎯 Quiz",
+    menuDaily: "🔥 Daily challenge",
+    dailyToday: "📆 Today's challenge — what does this code print?",
+    dailyDoneToday: "✅ Today's challenge is already closed! A new one at midnight. Your streak:",
+    dailyRight: "🎯 Exactly, day closed! Streak:",
+    dailyWrong: "😅 Not this time. The correct answer is:",
+    dailyRetry: "Try again before midnight — or wait for tomorrow's task.",
+    dailyOld: "That task is no longer current — here is today's challenge:",
+    rankTitle: "🏆 Streak board — site and bot combined:",
+    rankBtn: "🏆 Ranking",
+    rankEmpty: "Nobody holds a streak yet. Be the first: /daily",
+    rankTotal: "In the race: ",
+    dailyReminder: "🔥 Today's daily challenge is waiting! Solve it before midnight and extend your streak:",
     menuNewsOn: "🔕 News: on",
     menuNewsOff: "🔔 News: off",
     newsOnMsg: "News are on — I'll write when something important happens 📢",
@@ -172,6 +196,18 @@ const TG_L = {
     menuTitle: "Bugün ne yapıyoruz? 🐍",
     menuFb: "📝 Geri bildirim",
     menuQuiz: "🎯 Quiz",
+    menuDaily: "🔥 Günlük meydan okuma",
+    dailyToday: "📆 Günün meydan okuması — bu kod ne yazar?",
+    dailyDoneToday: "✅ Günün meydan okuması zaten kapandı! Yarını yeni görev saat sıfırda. Serin:",
+    dailyRight: "🎯 Aynen, gün kapandı! Seri:",
+    dailyWrong: "😅 Bu sefer değil. Doğru cevap:",
+    dailyRetry: "Gece yarısına kadar tekrar dene — ya da yarınki görevi bekle.",
+    dailyOld: "Bu görev artık güncel değil — işte günün sorusu:",
+    rankTitle: "🏆 Seri sıralaması — site ve bot birlikte:",
+    rankBtn: "🏆 Sıralama",
+    rankEmpty: "Henüz seri tutan yok. İlk sen ol: /daily",
+    rankTotal: "Yarışta: ",
+    dailyReminder: "🔥 Günün meydan okuması bekliyor! Gece yarısına kadar çöz, serini uzat:",
     menuNewsOn: "🔕 Haberler: aç",
     menuNewsOff: "🔔 Haberler: kapat",
     newsOnMsg: "Haberler açık — önemli bir şey olunca yazacağım 📢",
@@ -215,6 +251,136 @@ const QUIZ = [
   { code: 'print("Hi".swapcase())', opts: ["hI", "HI", "hi", "Hi"], a: 0 },
   { code: 'print((1, 2) + (3,))', opts: ["(1, 2, 3)", "(4, 5)", "Error", "[1, 2, 3]"], a: 0 }
 ];
+
+/* ---------- сезон стриків: щоденний виклик у боті ---------- */
+/* День — UTC (збігається з датою задачі на сайті для більшості часів);
+   індекс завдання детермінований, тож уся платформа грає ту саму задачу. */
+function dayKey(ts) { return new Date(ts === undefined ? Date.now() : ts).toISOString().slice(0, 10); }
+function dayShift(days) { return dayKey(Date.now() + days * 86400000); }
+function dailyIdx(dayStr) {
+  const d = Math.floor(Date.parse(dayStr + "T00:00:00Z") / 86400000);
+  return ((d % QUIZ.length) + QUIZ.length) % QUIZ.length;
+}
+
+async function tgDailyGet(env, chatId) {
+  return env.DB.prepare(
+    "SELECT day, won, last, streak, best, total FROM tg_daily WHERE chat_id = ?"
+  ).bind(chatId).first();
+}
+
+async function tgDailyPut(env, chatId, day, won, last, streak, best, total) {
+  await env.DB.prepare(
+    "INSERT INTO tg_daily (chat_id, day, won, last, streak, best, total, updated) VALUES (?, ?, ?, ?, ?, ?, ?, ?)" +
+    " ON CONFLICT(chat_id) DO UPDATE SET day = excluded.day, won = excluded.won, last = excluded.last," +
+    " streak = excluded.streak, best = excluded.best, total = excluded.total, updated = excluded.updated"
+  ).bind(chatId, day, won, last, streak, best, total, now()).run();
+}
+
+/* Дошка — спільна: web:<handle> з сайту, tg:<chat_id> з бота. */
+async function streakUpsert(env, who, name, src, streak, best, total) {
+  await env.DB.prepare(
+    "INSERT INTO streaks (who, name, src, streak, best, total, updated) VALUES (?, ?, ?, ?, ?, ?, ?)" +
+    " ON CONFLICT(who) DO UPDATE SET name = excluded.name, src = excluded.src," +
+    " streak = excluded.streak, best = excluded.best, total = excluded.total, updated = excluded.updated"
+  ).bind(who, name, src, streak, best, total, now()).run();
+}
+
+async function tgDailyQuestion(env, chatId) {
+  const lang = (await tgLangGet(env, chatId)) || "uk";
+  const t = L(lang);
+  const day = dayKey();
+  const row = await tgDailyGet(env, chatId);
+  if (row && row.day === day && row.won) {
+    await tgCall(env, "sendMessage", {
+      chat_id: chatId,
+      text: t.dailyDoneToday + " 🔥 " + Number(row.streak || 0),
+      reply_markup: { inline_keyboard: [[{ text: t.rankBtn, callback_data: "rk" }]] }
+    });
+    return;
+  }
+  const q = QUIZ[dailyIdx(day)];
+  await tgCall(env, "sendMessage", {
+    chat_id: chatId,
+    text: t.dailyToday + "\n<code>" + escHtml(q.code) + "</code>",
+    parse_mode: "HTML",
+    reply_markup: { inline_keyboard: [q.opts.map((o, i) => ({ text: o.slice(0, 40), callback_data: `dd:${dailyIdx(day)}:${i}` }))] }
+  });
+}
+
+async function tgDailyAnswer(env, cq, qid, idx) {
+  const chatId = cq.message.chat.id;
+  const lang = (await tgLangGet(env, chatId)) || "uk";
+  const t = L(lang);
+  const day = dayKey();
+  const todayIdx = dailyIdx(day);
+  await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id });
+  if (qid !== todayIdx) {
+    await tgCall(env, "sendMessage", { chat_id: chatId, text: t.dailyOld });
+    await tgDailyQuestion(env, chatId);
+    return;
+  }
+  const q = QUIZ[qid];
+  if (!q) return;
+  const row = await tgDailyGet(env, chatId);
+  if (row && row.day === day && row.won) {
+    await tgCall(env, "sendMessage", { chat_id: chatId, text: t.dailyDoneToday + " 🔥 " + Number(row.streak || 0) });
+    return;
+  }
+  const from = cq.from || {};
+  const who = "tg:" + chatId;
+  const name = String(from.username ? "@" + from.username : (from.first_name || "анонім")).replace(/[\r\n<>]/g, "").slice(0, 24);
+  const prevBest = Number((row && row.best) || 0);
+  const prevTotal = Number((row && row.total) || 0);
+  const prevLast = String((row && row.last) || "");
+  const prevStreak = Number((row && row.streak) || 0);
+  if (idx === q.a) {
+    const streak = prevLast === dayShift(-1) ? prevStreak + 1 : 1;
+    const best = Math.max(prevBest, streak);
+    await tgDailyPut(env, chatId, day, 1, day, streak, best, prevTotal + 1);
+    await streakUpsert(env, who, name, "tg", streak, best, prevTotal + 1);
+    await tgCall(env, "sendMessage", {
+      chat_id: chatId,
+      text: t.dailyRight + " 🔥 " + streak + (streak >= 3 ? " 🚀" : ""),
+      reply_markup: { inline_keyboard: [[{ text: t.rankBtn, callback_data: "rk" }]] }
+    });
+  } else {
+    await tgDailyPut(env, chatId, day, 0, prevLast, prevStreak, prevBest, prevTotal);
+    await streakUpsert(env, who, name, "tg", prevStreak, prevBest, prevTotal);
+    await tgCall(env, "sendMessage", {
+      chat_id: chatId,
+      text: t.dailyWrong + " <code>" + escHtml(q.opts[q.a]) + "</code>\n" + t.dailyRetry,
+      parse_mode: "HTML"
+    });
+  }
+}
+
+async function tgRank(env, chatId) {
+  const lang = (await tgLangGet(env, chatId)) || "uk";
+  const t = L(lang);
+  const rows = await env.DB.prepare(
+    "SELECT who, name, streak FROM streaks WHERE streak > 0 ORDER BY streak DESC, updated ASC LIMIT 10"
+  ).all();
+  const items = rows.results || [];
+  if (!items.length) {
+    await tgCall(env, "sendMessage", { chat_id: chatId, text: t.rankEmpty });
+    return;
+  }
+  const medal = ["🥇", "🥈", "🥉"];
+  const me = "tg:" + chatId;
+  let body = t.rankTitle + "\n";
+  items.forEach((r, i) => {
+    body += (medal[i] || String(i + 1) + ".") + " " + escHtml(r.name || "???") +
+      (r.who === me ? " ⬅️" : "") + " — 🔥" + Number(r.streak) + "\n";
+  });
+  const cnt = await env.DB.prepare("SELECT COUNT(*) AS n FROM streaks WHERE streak > 0").first();
+  const own = items.findIndex((r) => r.who === me);
+  if (own < 0) {
+    const mine = await env.DB.prepare("SELECT streak FROM streaks WHERE who = ?").bind(me).first();
+    body += "\n" + t.rankTotal + " " + Number((cnt && cnt.n) || items.length) +
+      " · " + (mine && mine.streak > 0 ? "🔥" + mine.streak : "/daily");
+  }
+  await tgCall(env, "sendMessage", { chat_id: chatId, text: body, parse_mode: "HTML" });
+}
 
 /* ---------- допоміжне ---------- */
 
@@ -396,6 +562,17 @@ const MIGRATIONS = [
   /* Реліз «один бот»: роль при вході (лише чат власника бачить вибір) */
   `CREATE TABLE IF NOT EXISTS tg_role (
      chat_id INTEGER PRIMARY KEY, role TEXT NOT NULL, updated INTEGER NOT NULL
+   )`,
+  /* Реліз «сезон стриків»: щоденний виклик у боті + спільна дошка сайт↔бот */
+  `CREATE TABLE IF NOT EXISTS tg_daily (
+     chat_id INTEGER PRIMARY KEY, day TEXT NOT NULL, won INTEGER NOT NULL DEFAULT 0,
+     last TEXT NOT NULL DEFAULT '', streak INTEGER NOT NULL DEFAULT 0,
+     best INTEGER NOT NULL DEFAULT 0, total INTEGER NOT NULL DEFAULT 0, updated INTEGER NOT NULL
+   )`,
+  `CREATE TABLE IF NOT EXISTS streaks (
+     who TEXT PRIMARY KEY, name TEXT NOT NULL, src TEXT NOT NULL,
+     streak INTEGER NOT NULL DEFAULT 0, best INTEGER NOT NULL DEFAULT 0,
+     total INTEGER NOT NULL DEFAULT 0, updated INTEGER NOT NULL
    )`
 ];
 let schema = null;
@@ -623,13 +800,15 @@ async function fbStats(env) {
 
 async function tgOwnerStats(env, chatId) {
   const s = await fbStats(env);
+  const st = await streakStats(env);
   const text =
     `📊 <b>Статистика відгуків</b>\n` +
     `Всього: ${s.total}\n` +
     `Непрочитано: ${s.unread}\n` +
     `За тиждень: ${s.week}\n` +
     `🛠 У роботі: ${s.work} · ✅ Вирішено: ${s.done}\n` +
-    `Оцінка сайту: ${s.cnt} разів, середня ${s.avg}/5\n\n` +
+    `Оцінка сайту: ${s.cnt} разів, середня ${s.avg}/5\n` +
+    `🔥 Стрик-сезон: ${st.racers} у гонці, лідер — ${st.lead}\n\n` +
     s.lines;
   await tgCall(env, "sendMessage", {
     chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true
@@ -637,10 +816,20 @@ async function tgOwnerStats(env, chatId) {
 }
 
 /* Cron-дайджест: щопонеділка о 9:00 UTC власник отримує зведення за тиждень */
+async function streakStats(env) {
+  const c = await env.DB.prepare("SELECT COUNT(*) AS n FROM streaks WHERE streak > 0").first();
+  const b = await env.DB.prepare("SELECT name, streak FROM streaks ORDER BY streak DESC LIMIT 1").first();
+  return {
+    racers: Number((c && c.n) || 0),
+    lead: b && Number(b.streak) > 0 ? escHtml(String(b.name || "—")) + " 🔥" + Number(b.streak) : "—"
+  };
+}
+
 async function weeklyDigest(env) {
   await ensureSchema(env);
   if (!env.TG_CHAT_ID) return;
   const s = await fbStats(env);
+  const st = await streakStats(env);
   await tgCall(env, "sendMessage", {
     chat_id: env.TG_CHAT_ID,
     text:
@@ -649,10 +838,39 @@ async function weeklyDigest(env) {
       `Всього: ${s.total}\n` +
       `Непрочитано: ${s.unread}\n` +
       `🛠 У роботі: ${s.work} · ✅ Вирішено: ${s.done}\n` +
-      `Оцінка сайту: ${s.cnt} разів, середня ${s.avg}/5\n\n` +
+      `Оцінка сайту: ${s.cnt} разів, середня ${s.avg}/5\n` +
+      `🔥 Стрик-сезон: ${st.racers} у гонці, лідер — ${st.lead}\n\n` +
       s.lines,
     parse_mode: "HTML", disable_web_page_preview: true
   }, env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN);
+}
+
+/* Щоденне нагадування про виклик (cron 30 10 * * *): підписникам,
+   квіз-гравцям і тим, хто вже грає стрики — хто ще не закрив сьогодні. */
+async function dailyReminder(env) {
+  await ensureSchema(env);
+  if (!env.TG_BOT_TOKEN) return 0;
+  const day = dayKey();
+  const rows = await env.DB.prepare(
+    "SELECT chat_id FROM tg_sub WHERE off = 0" +
+    " UNION SELECT chat_id FROM tg_daily UNION SELECT chat_id FROM tg_quiz LIMIT 300"
+  ).all();
+  const done = await env.DB.prepare("SELECT chat_id FROM tg_daily WHERE day = ? AND won = 1").bind(day).all();
+  const skip = new Set((done.results || []).map((r) => String(r.chat_id)));
+  let sent = 0;
+  for (const s of (rows.results || [])) {
+    if (skip.has(String(s.chat_id))) continue;
+    const lang = (await tgLangGet(env, s.chat_id)) || "uk";
+    const t = L(lang);
+    await tgCall(env, "sendMessage", {
+      chat_id: s.chat_id,
+      text: t.dailyReminder,
+      reply_markup: { inline_keyboard: [[{ text: t.menuDaily, callback_data: "mn:dc" }]] }
+    });
+    sent++;
+    if (sent >= 250) break;
+  }
+  return sent;
 }
 
 /* Листи власнику з кнопками: спільний рендер для /list, /unread і /search */
@@ -1163,6 +1381,7 @@ async function tgSubToggle(env, chatId) {
 function tgMenuKeyboard(t, off) {
   return { inline_keyboard: [
     [{ text: t.menuFb, callback_data: "mn:fb" }, { text: t.menuQuiz, callback_data: "mn:qz" }],
+    [{ text: t.menuDaily, callback_data: "mn:dc" }, { text: t.rankBtn, callback_data: "rk" }],
     [{ text: t.myFb, callback_data: "mn:my" }, { text: t.langBtn, callback_data: "mn:lg" }],
     [{ text: off ? t.menuNewsOff : t.menuNewsOn, callback_data: "mn:sub" }]
   ] };
@@ -1445,11 +1664,12 @@ async function handleFbFormCallback(env, cq) {
     return;
   }
   /* Кнопки головного меню */
-  const mn = data.match(/^mn:(fb|qz|my|lg|sub)$/);
+  const mn = data.match(/^mn:(fb|qz|dc|my|lg|sub)$/);
   if (mn) {
     await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id });
     if (mn[1] === "fb") { await tgAskCats(env, chatId); return; }
     if (mn[1] === "qz") { await tgQuizAsk(env, chatId); return; }
+    if (mn[1] === "dc") { await tgDailyQuestion(env, chatId); return; }
     if (mn[1] === "my") { await tgMyFeedback(env, chatId); return; }
     if (mn[1] === "lg") { await tgAskLang(env, chatId); return; }
     const off = await tgSubToggle(env, chatId);
@@ -1463,6 +1683,18 @@ async function handleFbFormCallback(env, cq) {
     return;
   }
   if (data === "qz:score") { await tgQuizScore(env, chatId, cq.id); return; }
+  /* Щоденний виклик: рейтинг і відповідь на задачу дня */
+  if (data === "rk") {
+    await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id });
+    await tgRank(env, chatId);
+    return;
+  }
+  const dd = data.match(/^dd:(\d+):(\d)$/);
+  if (dd) {
+    if (tooMany("tgdaily:" + chatId, 20, 60)) return;
+    await tgDailyAnswer(env, cq, Number(dd[1]), Number(dd[2]));
+    return;
+  }
   const qz = data.match(/^qz:(\d+):(\d)$/);
   if (qz) {
     if (tooMany("tgqz:" + chatId, 20, 60)) return;
@@ -1528,6 +1760,8 @@ async function tgUserFlow(env, msg) {
   if (text === "/my") { await tgMyFeedback(env, chatId); return; }
   if (text === "/lang") { await tgAskLang(env, chatId); return; }
   if (text === "/quiz") { await tgQuizAsk(env, chatId); return; }
+  if (text === "/daily") { await tgDailyQuestion(env, chatId); return; }
+  if (text === "/rank") { await tgRank(env, chatId); return; }
   if (!d && (text === "/start" || text === "/menu")) { await tgStartMenu(env, chatId); return; }
   if (!d && !text.startsWith("/")) {
     /* Відкрите «віконце відповіді» розробнику має пріоритет над анкетою */
@@ -1613,7 +1847,7 @@ async function tgUserPhoto(env, msg) {
 
 /* Ознака «це команда пульта», а не звичайне повідомлення. Викликається лише
    для чату власника (TG_CHAT_ID): для решти чатів ці слова — просто текст. */
-const OWNER_CMD_RE = /^\/(stats|list|unread|todo|done|quick|broadcast|poll|search|export|help|cancel)(\s|$)/i;
+const OWNER_CMD_RE = /^\/(stats|list|unread|todo|done|quick|broadcast|poll|search|export|help|daily|rank|cancel)(\s|$)/i;
 /* Таємний вхід у консоль виглядає як безневинна пітон-шутка: /pep8 — 🛡 Адмін,
    /pep8 off — 👤 Користувач. Працює лише в чаті власника (TG_CHAT_ID);
    у всіх решту чатів «/pep8» — просто текст, на який бот відповідає меню. */
@@ -1644,6 +1878,10 @@ async function handleOwnerConsoleText(env, chatId, text) {
     await tgOwnerSearch(env, chatId, text.slice(8).trim());
   } else if (text === "/export") {
     await tgOwnerExport(env, chatId);
+  } else if (text === "/daily") {
+    await tgDailyQuestion(env, chatId);
+  } else if (text === "/rank") {
+    await tgRank(env, chatId);
   } else if (OWNER_SECRET_RE.test(text)) {
     if (/^\/pep8\s+off\b/i.test(text)) {
       await tgRoleSet(env, chatId, "user");
@@ -1905,6 +2143,31 @@ async function handle2(request, env, ctx) {
     return withCors(json({ ok: true, name }));
   }
 
+  /* --- спільна дошка стриків: сайт надсилає свій, обидва дивляться топ --- */
+
+  if (path === "/api/streaks" && request.method === "GET") {
+    await ensureSchema(env);
+    const rows = await env.DB.prepare(
+      "SELECT who, name, streak, best, total FROM streaks WHERE streak > 0" +
+      " ORDER BY streak DESC, updated ASC LIMIT 20"
+    ).all();
+    return withCors(json({ ok: true, items: (rows && rows.results) || [] }));
+  }
+
+  if (path === "/api/streaks" && request.method === "POST") {
+    if (!handle) return withCors(json({ ok: false, code: "auth" }, 401));
+    if (tooMany("streaks:" + ip, 30, 3600)) return withCors(json({ ok: false, code: "slow" }, 429));
+    const body = await readBody(request, 1024);
+    const num = (v, cap) => Math.max(0, Math.min(cap, Math.floor(Number(v) || 0)));
+    const streak = num(body && body.streak, 3650);
+    const best = Math.max(streak, num(body && body.best, 3650));
+    const total = num(body && body.total, 100000);
+    const u = await env.DB.prepare("SELECT name FROM users WHERE handle = ?").bind(handle).first();
+    await ensureSchema(env);
+    await streakUpsert(env, "web:" + handle, String((u && u.name) || handle).slice(0, 24), "web", streak, best, total);
+    return withCors(json({ ok: true }));
+  }
+
   /* --- сейв прогресу (щоб акаунт відкрився з будь-якого пристрою) --- */
 
   if (path === "/api/save" && request.method === "POST") {
@@ -2128,7 +2391,7 @@ async function handle2(request, env, ctx) {
       }, env.TG_BOT_TOKEN);
       if (data === "rl:admin") await handleOwnerConsoleText(env, chatId, "/help");
       else await tgStartMenu(env, chatId);
-    } else if (cq && /^(fc:|fr:|fs$|lg:|my$|lang$|mn:|qz:|pv:|th:)/.test(data)) {
+    } else if (cq && /^(fc:|fr:|fs$|lg:|my$|lang$|mn:|qz:|dd:|rk$|pv:|th:)/.test(data)) {
       await ensureSchema(env);
       await handleFbFormCallback(env, cq);
     }
@@ -2206,8 +2469,12 @@ export default {
     }
   },
 
-  /* Cron Trigger: щотижневий дайджест відгуків (див. wrangler.toml) */
+  /* Cron Triggers: дайджест — понеділок 9:00; нагадування про виклик — щодня 10:30 */
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(weeklyDigest(env).catch((e) => console.error("digest failed:", e && e.message)));
+    if (event && event.cron === "30 10 * * *") {
+      ctx.waitUntil(dailyReminder(env).catch((e) => console.error("daily reminder failed:", e && e.message)));
+    } else {
+      ctx.waitUntil(weeklyDigest(env).catch((e) => console.error("digest failed:", e && e.message)));
+    }
   }
 };

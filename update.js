@@ -3,10 +3,27 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.70";
+  const VERSION = "26.12.71";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.71": {
+      uk: [
+        "Стартує сезон стриків: у боті з'явився «🔥 Щоденний виклик» — питання дня з кнопками-варіантами. Команда /daily або кнопка в меню; розв'язав до півночі — день зараховано, серія росте",
+        "Сайт і бот тепер із однієї дошки: на сторінці щоденного виклику видно спільний рейтинг «🔥 Дошка стриків» — стрик сайту синхронізується з хмарою, а в боті той самий топ показує /rank чи кнопка 🏆",
+        "Бот нагадає про виклик дня щодня о 10:30 UTC, якщо серія ще не закрита; а в меню — нова кнопка «🔥 Щоденний виклик»"
+      ],
+      en: [
+        "Streak season opens: the bot gained a \"🔥 Daily Challenge\" — one question of the day with answer buttons. /daily or the menu button; solve it before midnight and the day counts toward your streak",
+        "Site and bot now share one board: the daily challenge page shows a combined \"🔥 Streak board\" — your site streak syncs to the cloud, and in the bot /rank or the 🏆 button reveals the same top",
+        "The bot nudges you daily at 10:30 UTC while today's challenge is still open, and the menu gained a new \"🔥 Daily Challenge\" button"
+      ],
+      tr: [
+        "Seri sezonu açılıyor: bota \"🔥 Günlük Meydan Okuma\" geldi — günün sorusu ve cevap düğmeleri. /daily ya da menüdeki düğme; gece yarısına kadar çözersen gün seriye yazılır",
+        "Site ve bot artık aynı puan tablosunda: günlük meydan okuma sayfası ortak \"🔥 Seri Panosu\" gösteriyor — site serin buluta eşitleniyor, botta ise /rank ya da 🏆 düğmesi aynı listeyi açıyor",
+        "Bot, günün görevi hâlâ açıkken her gün 10:30 UTC'de hatırlatıyor; menüye yeni \"🔥 Günlük Meydan Okuma\" düğmesi eklendi"
+      ]
+    },
     "26.12.70": {
       uk: [
         "Власний пульт телепортувався за таємною командою: жодних вгадуваних /admin чи /user — вхід і вихід із адмін-режиму тепер ховаються за невинною пітон-шуткою, а в чужих чатах вона лишається просто текстом"

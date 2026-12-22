@@ -244,6 +244,10 @@
       "daily.streakToast": "🔥 Серія: {n} днів поспіль!",
       "daily.againToast": "Сьогодні цей виклик уже закрито — код лишився у редакторі",
       "daily.resetConfirm": "Скинути код до початкового шаблону?",
+      "daily.boardTitle": "🔥 Дошка стриків — сайт і бот разом",
+      "daily.boardEmpty": "Поки ніхто не тримає стрик. Розв'яжи сьогоднішній виклик — стань першим!",
+      "daily.boardOffline": "Дошка недоступна без мережі — прогрес синхронізується, коли з'явиться з'єднання.",
+      "daily.boardYou": "ти",
 
       /* --- v26.11.0: проєкти, словник, іспит, статистика, резервні копії --- */
       "nav.projects": "Проєкти",
@@ -1109,6 +1113,10 @@
       "daily.streakToast": "🔥 Streak: {n} days in a row!",
       "daily.againToast": "Today's challenge is already closed — your code stays in the editor",
       "daily.resetConfirm": "Reset the code to the starting template?",
+      "daily.boardTitle": "🔥 Streak board — site and bot together",
+      "daily.boardEmpty": "Nobody holds a streak yet. Solve today's challenge — be the first!",
+      "daily.boardOffline": "The board needs a connection — your progress will sync once you're back online.",
+      "daily.boardYou": "you",
 
       /* --- v26.11.0: projects, glossary, exam, statistics, backups --- */
       "nav.projects": "Projects",
@@ -1987,6 +1995,10 @@
       "daily.streakToast": "🔥 Seri: {n} gün üst üste!",
       "daily.againToast": "Günün görevi zaten çözüldü — kod editörde kalıyor",
       "daily.resetConfirm": "Kod başlangıç şablonuna sıfırlansın mı?",
+      "daily.boardTitle": "🔥 Seri panosu — site ve bot birlikte",
+      "daily.boardEmpty": "Henüz seri tutan yok. Bugünkü görevi çöz — ilk sen ol!",
+      "daily.boardOffline": "Pano bağlantı istiyor — ilerlemen çevrimiçi olunca eşitlenecek.",
+      "daily.boardYou": "sen",
 
       /* --- v26.11.0: projeler, sözlük, sınav, istatistik, yedekler --- */
       "nav.projects": "Projeler",

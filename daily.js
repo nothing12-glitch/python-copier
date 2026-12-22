@@ -13,10 +13,13 @@
   let dateEl, streakEl, bestEl, totalEl, weekEl;
   let doneEl, countdownEl, taskEl, titleEl, textEl, metaEl, exampleEl;
   let codeEl, statusEl, hintBoxEl, checkBtn, hintBtn, resetBtn;
+  let boardListEl, boardNoteEl;
   let current = null;
   let busy = false;
   let ready = false;
   let tick = null;
+
+  const API = (global.Net && global.Net.API) || "https://python-copier-api.homakarsenij68.workers.dev";
 
   function t(k, v) { return global.I18n ? global.I18n.t(k, v) : k; }
   function pick(o) { return global.I18n ? global.I18n.localize(o) : (o && o.uk) || ""; }
@@ -531,6 +534,52 @@
   function loadDraft(d) { return localStorage.getItem(codeKey(d)) || ""; }
   function saveDraft(d, code) { localStorage.setItem(codeKey(d), code); }
 
+  /* ---------- Хмара: спільна стрик-дошка сайт ↔ бот ---------- */
+  function setBoardNote(txt) { if (boardNoteEl) boardNoteEl.textContent = txt || ""; }
+
+  function boardFetch(path, opts) {
+    return fetch(API + path, Object.assign({ credentials: "include" }, opts))
+      .then((r) => r.json())
+      .catch(() => null);
+  }
+
+  /* Синхронізуємо лише справжні акаунти: без входу дошка не бачить «web»-стрік. */
+  function syncStreak() {
+    if (user() === "guest") { loadBoard(); return; }
+    const s = getState();
+    boardFetch("/api/streaks", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ streak: currentStreak(s, new Date()), best: s.best || 0, total: s.total || 0 })
+    }).then((d) => {
+      if (d && d.ok) loadBoard();
+      else setBoardNote(t("daily.boardOffline"));
+    });
+  }
+
+  function loadBoard() {
+    if (!boardListEl) return;
+    boardFetch("/api/streaks").then((d) => {
+      if (!d || !d.ok) { setBoardNote(t("daily.boardOffline")); return; }
+      setBoardNote("");
+      const items = (d.items || []).slice(0, 10);
+      boardListEl.innerHTML = "";
+      if (!items.length) { boardListEl.appendChild(el("li", "board-empty", t("daily.boardEmpty"))); return; }
+      const mine = "web:" + user();
+      const medals = ["🥇", "🥈", "🥉"];
+      items.forEach((it, i) => {
+        const li = el("li", "board-row" + (it.who === mine ? " mine" : ""));
+        li.appendChild(el("span", "board-pos", medals[i] || String(i + 1)));
+        const name = el("span", "board-name", it.name || it.who);
+        if (it.who === mine) name.appendChild(el("span", "board-you", " (" + t("daily.boardYou") + ")"));
+        li.appendChild(name);
+        li.appendChild(el("span", "board-src", it.src === "tg" ? "🤖" : "💻"));
+        li.appendChild(el("span", "board-streak", "🔥 " + it.streak));
+        boardListEl.appendChild(li);
+      });
+    });
+  }
+
   /* ---------- Рендер шапки ---------- */
   function renderHero() {
     const now = new Date();
@@ -708,6 +757,7 @@
     document.dispatchEvent(new CustomEvent("dailydone", {
       detail: { streak: streak, total: s.total, best: s.best, tpl: current.tplId }
     }));
+    syncStreak();
   }
 
   /* ---------- Ініціалізація ---------- */
@@ -732,6 +782,8 @@
     checkBtn = $("#dailyCheck");
     hintBtn = $("#dailyHint");
     resetBtn = $("#dailyReset");
+    boardListEl = $("#boardList");
+    boardNoteEl = $("#boardNote");
     if (!taskEl || !codeEl) return;
 
     checkBtn.onclick = check;
@@ -763,6 +815,7 @@
     document.addEventListener("langchange", () => {
       if (current) renderTask();
       renderHero();
+      loadBoard();
     });
 
     document.addEventListener("routechange", (e) => {
@@ -770,6 +823,8 @@
     });
 
     render();
+    loadBoard();
+    if (user() !== "guest" && currentStreak(getState(), new Date()) > 0) syncStreak();
     console.info("[daily.js] ready, template of the day:", current && current.tplId);
   }
 

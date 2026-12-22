@@ -16,7 +16,7 @@ ADMIN_HANDLES = "gh-nothing12-glitch"
 TG_CHAT_ID = "8666312308"
 
 [triggers]
-# Щотижневий дайджест відгуків: понеділок, 9:00 UTC.
-crons = ["0 9 * * 1"]
+# Щотижневий дайджест відгуків: понеділок, 9:00 UTC. Нагадування про щоденний виклик: 10:30 UTC.
+crons = ["0 9 * * 1", "30 10 * * *"]
 
 # SESSION_SECRET і TG_BOT_TOKEN не тут: npx wrangler secret put SESSION_SECRET / TG_BOT_TOKEN
