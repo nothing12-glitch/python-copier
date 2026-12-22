@@ -3123,14 +3123,6 @@ body:not([data-style="new"]) .py-ask { background: rgba(148, 226, 213, .05); }
   .py-ask-stop span:not(.material-icons) { display: none; }
 }
 
-/* --- Пайтончик на дорозробці: банер і заблоковані рядки в налаштуваннях --- */
-.setting-dev{display:flex;align-items:center;gap:12px;margin:0 16px 10px;padding:10px 12px;border:1px dashed rgba(255,90,90,.55);border-radius:12px;background:rgba(255,90,90,.07)}
-.setting-dev-stamp{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#ff5a5a;border:2px solid #ff5a5a;border-radius:6px;padding:3px 8px;transform:rotate(-3deg);white-space:nowrap}
-.setting-dev-note{font-size:12px;line-height:1.35;color:var(--md-on-surface-variant, rgba(230,225,236,.66))}
-.setting-locked{opacity:.5}
-.setting-locked .setting-name{cursor:not-allowed}
-.setting-locked input:disabled,.setting-locked select:disabled{cursor:not-allowed;pointer-events:none}
-.setting-locked .switch,.setting-locked .track{cursor:not-allowed;pointer-events:none}
 
 /* --- Щоденний виклик: шапка з стриком, тиждень і зворотний відлік --- */
 .daily-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:14px}

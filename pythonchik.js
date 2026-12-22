@@ -1340,7 +1340,7 @@
       spotEl = null, petEl = null, pawEl = null, sayEl = null, lockEl = null,
       sayTextEl = null, sayCountEl = null,
       sayPrevBtn = null, sayAutoBtn = null, sayNextBtn = null, saySkipBtn = null,
-      devStampEl = null, devTagEl = null, newChatBtn = null;
+      newChatBtn = null;
   let toTopBtn = null, countEl = null;
   let clearArmed = false, clearTimer = null;
   let lastQ = "";
@@ -2532,8 +2532,6 @@
     mascotEl = mascotSVG("pychik-svg pychik-svg-head");
     head.appendChild(mascotEl);
     head.appendChild(el("span", "pychik-title", tx("name")));
-    devTagEl = el("span", "pychik-dev-tag", ui("pychik.devStamp"));
-    head.appendChild(devTagEl);
     const tourBtn = el("button", "pychik-head-btn");
     tourBtn.type = "button";
     tourBtn.innerHTML = '<span class="material-icons">explore</span>';
@@ -2642,13 +2640,6 @@
     panel.appendChild(countEl);
     inputEl.addEventListener("input", updateCount);
 
-    /* Асистент на дорозробці: велика печатка через усю панель, щоб жодну
-       відповідь не сприйняли як остаточну. Клікам не заважає. */
-    devStampEl = el("div", "pychik-dev");
-    devStampEl.setAttribute("aria-hidden", "true");
-    devStampEl.appendChild(el("span", "pychik-dev-text", ui("pychik.devStamp")));
-    panel.appendChild(devStampEl);
-
     /* Коліщатко над панеллю гортає лише розмову: без цього скролилася б ще й сторінка.
        Жест із дельтою по X не чіпаємо — ним гортають довгі рядки коду. */
     panel.addEventListener("wheel", (e) => {
@@ -2743,8 +2734,6 @@
       panel.querySelector(".pychik-close").setAttribute("aria-label", tx("close"));
       if (newChatBtn) newChatBtn.setAttribute("aria-label", tx("newChatL"));
       panel.querySelector(".pychik-send").textContent = tx("send");
-      if (devStampEl) devStampEl.querySelector(".pychik-dev-text").textContent = ui("pychik.devStamp");
-      if (devTagEl) devTagEl.textContent = ui("pychik.devStamp");
       sayPrevBtn.setAttribute("aria-label", tx("tutPrevL"));
       saySkipBtn.textContent = tx("tourSkip");
       renderChips();

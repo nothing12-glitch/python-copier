@@ -3,10 +3,24 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.65";
+  const VERSION = "26.12.66";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.66": {
+      uk: [
+        "Пайтончик випустився з дорозробки: водяний знак і табличку знято, а його вкладку в Налаштуваннях розблоковано — туди нарешті можна вписати власний API-ключ і модель, і хмарний мозок справді вмикнеться",
+        "Нові вміння навіть без інтернету: кинь у чат шматок коду з «перевір мій код» — Пайтончик розбере його й попередить про типові пастки (одинарне «=» в умові, незмінні, двокрапки); з'явився нотатник «запам'ятай: ...» / «що ти про мене пам'ятаєш?» і чесний відлік днів до Нового року"
+      ],
+      en: [
+        "Pychik graduated from development: the watermark and dev badge are gone, and its Settings tab is unlocked — paste your own API key and model there and the cloud brain actually switches on",
+        "New offline skills too: drop a snippet with \"check my code\" and Pychik dissects it, warning about classic traps (single \"=\" in a condition, undefined names, missing colons); there is now a memory notebook (\"remember: ...\" / \"what do you know about me?\") and an honest New Year day countdown"
+      ],
+      tr: [
+        "Pychik geliştirmeden mezun oldu: filigran ve geliştirme etiketi kaldırıldı, Ayarlar sekmesi artık açık — kendi API anahtarını ve modelini yazınca bulun beyni gerçekten devreye giriyor",
+        "Yeni çevrimdışı yetenekler: \"kodumu kontrol et\" diyerek bir kod parçası yapıştır, Pychik klasik tuzakları (şartta tek \"=\", tanımsız isimler, eksik iki nokta) bildirir; artık bir not defteri (\"şunu aklında tut: ...\" / \"benim hakkında ne hatırlıyorsun?\") ve Yılbaşına gün sayacı var"
+      ]
+    },
     "26.12.65": {
       uk: [
         "Шість мов виросли з BETA: данська, фінська, норвезька, болгарська, перська та малайська тепер перекладені повністю — як і решта списку. Позначки BETA зникли з вибору мови назавжди"

@@ -378,8 +378,8 @@
       r: [{ uk: "У мене одна перевага: я ніколи не чекаю інтернету. Поки хмарні колеги думають, я вже відповів — і в літаку, і без світла.",
         en: "I have one edge: I never wait for the internet. While cloud colleagues are thinking, I've answered — on a plane, in a blackout." }] },
     { id: "cando", kw: ["що ти вмієш", "допоможи мені", "команди", "як користуватись", "what can you do", "help me", "yardım", "хелп", "help", "потрібна допомога", "ти тут", "мовчиш", "чи ти тут"],
-      r: [{ uk: "Пояснюю Python (27 тем), лагоджу помилки (просто встав текст помилки з консолі), рахую («скільки буде 17 на 3?»), пишу цілі програмки («напиши табличку множення», «гру вгай число»), розмовляю («привіт», «бувай», «розкажи жарт») і воджу по сайту. Скажи «покажи тур» — і поїхали.",
-        en: "I explain Python (27 topics), fix errors (just paste the console text), do maths (\"what's 17 times 3?\"), write whole little programs (\"make a times table\", \"a guessing game\"), chat (\"hi\", \"bye\", \"tell a joke\") and show you around the site. Say \"show the tour\" and off we go." }] }
+      r: [{ uk: "Пояснюю Python (27 тем), лагоджу помилки (просто встав текст помилки з консолі), роздивляюся твій код, коли кажеш «перевір мій код», веду нотатник («запам'ятай: ...», «що ти про мене пам'ятаєш?»), рахую («скільки буде 17 на 3?»), пишу цілі програмки («напиши табличку множення», «гру вгай число»), розмовляю («привіт», «бувай», «розкажи жарт») і воджу по сайту. Скажи «покажи тур» — і поїхали.",
+        en: "I explain Python (27 topics), fix errors (just paste the console text), review code you paste and ask me to check, keep a memory notebook (say \"remember: ...\", \"what do you know about me?\"), do maths (\"what's 17 times 3?\"), write whole little programs (\"make a times table\", \"a guessing game\"), chat (\"hi\", \"bye\", \"tell a joke\") and show you around the site. Say \"show the tour\" and off we go." }] }
   ];
 
   /* ================= 2. ПИТАННЯ ПРО САЙТ ================= */
@@ -815,6 +815,183 @@
     return null;
   }
 
+  /* ================= 7. РОЗБІР ВСТАВЛЕНОГО КОДУ ================= */
+  /* слова, які Python знає сам — їх не вважаємо «незбереженими змінними» */
+  const PYKNOWN = ["print", "input", "len", "range", "int", "str", "float", "bool", "sum", "max", "min",
+    "abs", "round", "sorted", "reversed", "list", "dict", "set", "tuple", "type", "open", "map", "filter",
+    "zip", "enumerate", "isinstance", "chr", "ord", "pow", "divmod", "format", "any", "all", "id", "hash",
+    "iter", "next", "vars", "dir", "help", "callable", "super", "object", "Exception", "ValueError",
+    "TypeError", "NameError", "KeyError", "IndexError", "True", "False", "None", "self",
+    "if", "elif", "else", "for", "while", "def", "class", "return", "import", "from", "as", "with",
+    "try", "except", "finally", "pass", "break", "continue", "and", "or", "not", "is", "in", "lambda",
+    "yield", "raise", "global", "del", "assert", "end", "sep", "file"];
+
+  function stripPy(line) {
+    return line.replace(/#.*$/, "").replace(/(['"])(?:\\.|(?!\1).)*\1/g, "''");
+  }
+
+  function codeLook(raw) {
+    const src = String(raw || "");
+    const lines = src.split(/\r?\n/);
+    const real = lines.filter(function (l) { return l.trim() !== ""; });
+    if (real.length < 2 || real.length > 40) return null;
+    /* чистимо рядки від коментарів і рядків-строк, щоб рахувати справжню структуру */
+    const code = real.map(stripPy);
+    const kw = /^\s*(def |class |for |while |if |elif |else\s*:|import |from |try\s*:|except|with |print\(|input\()/;
+    const sig = code.filter(function (l) { return kw.test(l); }).length
+      + (/=/.test(src) && /[A-Za-z_][A-Za-z_0-9]*\s*(=[^=]|\+=|-=|\*=|\/=)/.test(src) ? 1 : 0);
+    /* просимо розбір, чи просто великий шмат коду; два слабкі рядки прозу не чіпають */
+    const asked = /(перевір|подив|глянь|мій код|цей код|код нижче|що робить|чому не|допомож|розбер|analis|review|check my|my code|what does this code)/i.test(src);
+    if (!asked && !(sig >= 2 && real.length >= 3)) return null;
+    if (sig < 1) return null;
+
+    const facts = [];
+    const imports = [];
+    const funcs = [];
+    let loops = 0, conds = 0, prints = 0, inputs = 0, returns = 0;
+    code.forEach(function (l) {
+      let m2 = /^\s*(?:import|from)\s+([a-z_][\w.]*)/i.exec(l);
+      if (m2) imports.push(m2[1].split(".")[0]);
+      m2 = /^\s*def\s+([A-Za-z_]\w*)/.exec(l);
+      if (m2) funcs.push(m2[1]);
+      if (/\b(for|while)\s/.test(l)) loops++;
+      if (/\bif\s|\belif\s/.test(l)) conds++;
+      if (/\bprint\(/.test(l)) prints++;
+      if (/\binput\(/.test(l)) inputs++;
+      if (/\breturn\b/.test(l)) returns++;
+    });
+    if (imports.length) facts.push(pick({ uk: "імпортує " + imports.join(", "), en: "imports " + imports.join(", ") }));
+    if (funcs.length) facts.push(pick({ uk: "оголошує " + funcs.length + " функц.-ю (" + funcs.join(", ") + ")", en: "defines " + funcs.length + " function(s) (" + funcs.join(", ") + ")" }));
+    if (loops) facts.push(pick({ uk: "має " + loops + " цикл(и)", en: "has " + loops + " loop(s)" }));
+    if (conds) facts.push(pick({ uk: "має " + conds + " умову(и)", en: "has " + conds + " condition(s)" }));
+    if (inputs) facts.push(pick({ uk: "питає ввід", en: "asks for input" }));
+    if (prints) facts.push(pick({ uk: "друкує у консоль", en: "prints to the console" }));
+    if (returns) facts.push(pick({ uk: "щось повертає return", en: "returns a value" }));
+
+    /* --- пошук типових паст --- */
+    const issues = [];
+    const known = {};
+    /* лише «кодlike» рядки: проза в початку вставки не повинна давати фантомні імена */
+    const codish = /[-+*/%=<>()[\]{}.]|\b(def|for|while|if|elif|else|print|input|return|import|from|try|except|with|class)\b/;
+    code.forEach(function (l) {
+      /* для циклу та присвоєння — з'являються ще до вживання в цьому ж рядку */
+      let m2 = /^\s*([A-Za-z_]\w*)\s*(=[^=]|\+=|-=|\*=|\/=)/.exec(l);
+      if (m2) known[m2[1]] = 1;
+      m2 = /^\s*for\s+([A-Za-z_]\w*)/.exec(l);
+      if (m2) known[m2[1]] = 1;
+      if (funcs.length) funcs.forEach(function (f) { known[f] = 1; });
+      if (!codish.test(l)) return;
+      const reid = /(^|[^\w.'])([a-z_][A-Za-z_0-9]*)\s*(?=\)|,|\s|$|[<>+*/%[\]=-])/g;
+      let mm;
+      while ((mm = reid.exec(l))) {
+        const w = mm[2];
+        if (!w || known[w] || PYKNOWN.indexOf(w) !== -1) continue;
+        /* числа всередині слів не змінні; атрибути .append уже відділені крапкою */
+        if (/^\d/.test(w) || !/^[_a-zA-Z]/.test(w)) continue;
+        known[w] = "?";
+        issues.push(pick({ uk: "ім'я «" + w + "» вживається, але вище його ніде не створено — пахне NameError",
+          en: "name \u201C" + w + "\u201D is used but never created above \u2014 that smells like a NameError" }));
+      }
+    });
+    /* «який біг»-класика: if x = 5 */
+    code.some(function (l) {
+      if (/^\s*(if|elif)\b[^:#]*[^=!<>]<*=[^=]/.test(l) || /^\s*(if|elif)\b[^:#]*[^=!<>]=[^=]/.test(l)) {
+        issues.push(pick({ uk: "в умові одинарне «=» замість «==» — Python сприйме це як присвоєння й видасть SyntaxError",
+          en: "a single \u201C=\u201D inside the condition instead of \u201C==\u201D \u2014 Python reads it as assignment and throws SyntaxError" }));
+        return true;
+      }
+      return false;
+    });
+    /* незакрита двокрапка на службовому рядку */
+    code.forEach(function (l) {
+      if (/^\s*(if|elif|else|for|while|def|class|try|except|finally|with)\b[^:#]*$/.test(l)) {
+        issues.push(pick({ uk: "рядок «" + l.trim().slice(0, 40) + "» мав би закінчуватися двокрапкою «:»",
+          en: "the line \u201C" + l.trim().slice(0, 40) + "\u201D should end with a colon \u201C:\u201D" }));
+      }
+    });
+    /* input() без int(): рядок не порівняється з числом */
+    const mIn = /([A-Za-z_]\w*)\s*=\s*input\(/.exec(src);
+    if (mIn) {
+      const v = mIn[1];
+      const wrap = new RegExp("(int|float)\\s*\\(\\s*" + v + "\\b").test(src);
+      const used = new RegExp("\\b" + v + "\\s*(?:[<>]|[-+*/%]\\s*\\d|\\d\\s*[-+*/%])|(?:[<>]|[-+*/%])\\s*\\b" + v + "\\b").test(src);
+      if (!wrap && used) {
+        issues.push(pick({ uk: "у «" + v + "» лежить рядок із input(), а далі він рахується чи порівнюється з числом — обгорни в int(" + v + ")",
+          en: "\u201C" + v + "\u201D holds a string from input() yet is compared or calculated with numbers later \u2014 wrap it in int(" + v + ")" }));
+      }
+    }
+    /* таби поруч із пропусками */
+    if (/^\t/.test(real.join("\n")) && /^ +\S/m.test(real.join("\n"))) {
+      issues.push(pick({ uk: "відступи мішають таби й пропуски — Python цього не любить",
+        en: "the indentation mixes tabs with spaces \u2014 Python hates that" }));
+    }
+    /* втеча з-під навчального режиму не потрібна: тут немає готового коду, лише аналіз */
+    const head = pick({ uk: "Роздивився: це " + real.length + "-рядкова програма, що " + (facts.length ? facts.join(", ") : "присвоює значення й рахує") + ".",
+      en: "Looked it over: a " + real.length + "-line program " + (facts.length ? "that " + facts.join(", ") : "of assignments and arithmetic") + "." });
+    let body;
+    if (!issues.length) {
+      body = pick({ uk: "Формально все чисто: службові рядки з двокрапками, змінні народжуються до вживання. Запусти й подивись на вивід — а якщо щось не те, кинь сюди трейсбек.",
+        en: "On the surface it is clean: colon lines end with colons, variables are born before use. Run it and watch the output \u2014 and if anything breaks, throw the traceback at me." });
+    } else {
+      const uniq = [];
+      issues.forEach(function (i) { if (uniq.indexOf(i) === -1 && uniq.length < 4) uniq.push(i); });
+      body = pick({ uk: "Кілька підозр:\n", en: "A few suspicions:\n" }) + uniq.map(function (i, k) { return (k + 1) + ". " + i; }).join("\n");
+    }
+    return rep({
+      t: { uk: head + " " + body, en: head + " " + body },
+      mood: issues.length ? "think" : "happy",
+      sugs: sq([{ uk: "Відкрий майданчик Python", en: "Open the Python playground" },
+        { uk: "Як читають трейсбек?", en: "How to read a traceback?" }])
+    });
+  }
+
+  /* ================= 8. НОТАТНИК КОРИСТУВАЧА ================= */
+  function factsCmd(raw, n) {
+    const m = mem();
+    if (!m.facts) m.facts = [];
+    const mm = /(?:запам'?ятай|remember|akl[ıi]nda tut)\s*[:\-–]?\s+(.{3,140})/i.exec(String(raw).trim());
+    if (mm) {
+      const what = mm[1].replace(/\s+/g, " ").trim().slice(0, 140);
+      m.facts.push(what);
+      if (m.facts.length > 40) m.facts.shift();
+      saveMem();
+      return rep({ t: { uk: "Записав у нотатник: «" + what + "». Нотаток уже " + m.facts.length + ".",
+        en: "Written into the notebook: \u201C" + what + "\u201D. That is note " + m.facts.length + " now." },
+        sugs: sq([{ uk: "Що ти про мене пам'ятаєш?", en: "What do you remember about me?" },
+          { uk: "Забудь усе", en: "Forget everything" }]) });
+    }
+    if (/(що ти (про мене )?пам'ятаєш|що я тобі казав|what do you remember|what do you know about me|ne hatırlıyorsun)/.test(n)) {
+      if (!m.facts.length) {
+          return rep({ t: { uk: "Нотатник порожній — ти ще нічого не просив тримати. Скажи «запам'ятай: ...» — і я понесу це в пам'яті між розмовами.",
+          en: "The notebook is empty \u2014 you haven't asked me to hold anything yet. Say \u201Cremember: ...\u201D and I'll carry it between conversations." } });
+      }
+      const list = m.facts.map(function (f, i) { return (i + 1) + ") " + f; }).join("\n");
+      return rep({ t: { uk: "Ось що я тримаю:\n" + list, en: "Here is what I hold:\n" + list } });
+    }
+    if (/(забудь (усе|все)|нотатник очист|forget everything|forget all)/.test(n)) {
+      m.facts = [];
+      saveMem();
+      return rep({ t: { uk: "Нотатник стертий — чистий лист.", en: "Notebook wiped \u2014 a clean page." } });
+    }
+    return null;
+  }
+
+  /* ================= 9. НОВОРІЧНИЙ ВІДЛІК ================= */
+  function nyReply(n) {
+    if (!/(до нового року|new year|yeni y[ıi]l)/.test(n) || !/(скільки|скільки|how many|how long|kaç|днів|день|тижн|weeks|days)/.test(n)) return null;
+    const d = new Date();
+    if (d.getMonth() === 0 && d.getDate() === 1) {
+      return rep({ t: { uk: "Він уже тут — З Новим роком! 🎉 Саме час запускати найзаповітніший код.",
+        en: "It is already here — Happy New Year! 🎉 Time to run the most wished-for code." }, mood: "happy" });
+    }
+    const ny = new Date(d.getFullYear() + 1, 0, 1);
+    const days = Math.ceil((ny - d) / 86400000);
+    const weeks = Math.floor(days / 7);
+    return rep({ t: { uk: "До Нового року " + days + " дн." + (weeks >= 2 ? " — це " + weeks + " тижнів." : "") + " Рівно опівночі я вкрию все снігом — а ти встигни залити останній код у цьому році.",
+      en: "New Year arrives in " + days + " day(s)" + (weeks >= 2 ? " — that is " + weeks + " weeks" : "") + ". At midnight sharp everything turns to snow \u2014 hurry to ship one last piece of code this year." },
+      sugs: sq([{ uk: "Як готуватись до свята?", en: "How to get ready for the holiday?" }, { uk: "Відкрий ігри", en: "Open games" }]) });
+  }
+
   /* ================= ГОЛОВНИЙ «РОЗУМ» ================= */
   function think(raw, bridge) {
     if (bridge) api = bridge;
@@ -898,6 +1075,14 @@
         en: "Nice to meet you, {name}! Noted — I'll use your name from now on." },
         sugs: sq([{ uk: "Що ти вмієш?", en: "What can you do?" }, { uk: "Покажи тур", en: "Show the tour" }]) }));
     }
+
+    /* --- нотатник, свято, вставлений код — раніше за вгадування теми --- */
+    const fact = factsCmd(text, n);
+    if (fact) return finish(fact);
+    const ny = nyReply(n);
+    if (ny) return finish(ny);
+    const look = codeLook(text);
+    if (look) return finish(look);
 
     /* --- решта — за чергою --- */
     /* наказовий тон («напиши», «зроби програму», «дай код») просить готовий код,
@@ -1064,7 +1249,8 @@
       "ГАРЯЧІ КЛАВІШІ РЕДАКТОРА: Ctrl+Enter — запуск, Ctrl+S — зберегти, Ctrl+/ — коментар, Escape — закрити вікно.",
       "ПРАВИЛА: не вигадувай того, чого на сайті немає, і не видавай себе за окрему хмарну модель — ти частина цього сайту. Відповідай мовою користувача." +
         (noCode() ? " ГОТОВОГО КОДУ НЕ ДАВАЙ узагалі: ні блоків, ні рядків для копіювання. Пояснюй ідею, на що звернути увагу і з чого почати перший рядок — код пише користувач." : ""),
-      "Користувач зараз у розділі: " + here + "." + (stats ? " Його прогрес: " + stats + "." : "")
+      "Користувач зараз у розділі: " + here + "." + (stats ? " Його прогрес: " + stats + "." : "") +
+        (mem().facts && mem().facts.length ? " нотатки з прошлых розмов, тримай у голові: " + mem().facts.slice(-6).join("; ") + "." : "")
     ].join("\n");
   }
 
