@@ -3,10 +3,21 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.58";
+  const VERSION = "26.12.59";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.59": {
+      uk: [
+        "Пайтончик отримав команду «меню» — напиши «допомога» або «help», і він перелічить, що вміє. Якщо резервної копії немає два тижні, сайт тихенько нагадає раз на тиждень. А в словнику — нові статті про // та any()/all()"
+      ],
+      en: [
+        "Pythonchik learned a menu command — type help and it lists everything it can do. And silence is no longer an option: if you have not exported a backup in two weeks, the site gently reminds you once a week. The glossary also gained articles on // and any()/all()"
+      ],
+      tr: [
+        "Pythonchik bir menü komutu öğrendi — yardım yaz, ne yapabiliyorsa sıralasın. Sessizlik de bitti: iki haftadır yedek almadıysan site sana haftada bir nazikçe hatırlatır. Sözlük ayrıca // ve any()/all() maddeleriyle büyüdü"
+      ]
+    },
     "26.12.58": {
       uk: [
         "Іспит тепер керується клавіатурою: 1–4 обирають варіант, Enter — далі, ← — назад. Кільця на «Мапі майстерності» клікабельні й ведуть у словник із фільтром теми. А Пайтончик влаштовує міні-квіз «що надрукує» — напиши просто «квіз»"

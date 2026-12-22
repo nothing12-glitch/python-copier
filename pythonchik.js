@@ -76,6 +76,7 @@
       quizWrong: "Не зовсім — правильна відповідь: {a}.",
       quizEnd: "Квіз завершено: {g} з {n}. Ти ростеш, як список після .append()!",
       quizAgainL: "Ще одну вікторину!",
+      helpList: "Я Пайтончик. О що вмію:\n• пояснити тему Python — просто запитай;\n• розібрати помилку — встав текст трейсбека;\n• сказати цікавий факт — напиши «факт»;\n• влаштувати міні-квіз — напиши «квіз»;\n• пояснити простіше — кнопка 🤔 під відповіддю;\n• Alt+P відкриває мене з будь-якої сторінки; 🧹 — нова розмова; ⧉ — скопіювати всю.",
       suggest: "Спробуй запитати:"
     },
     en: {
@@ -137,6 +138,7 @@
       quizWrong: "Not quite — the answer is: {a}.",
       quizEnd: "Quiz finished: {g} out of {n}. You are growing like a list after .append()!",
       quizAgainL: "One more quiz!",
+      helpList: "I am Pythonchik. Here is what I can do:\n• explain any Python topic — just ask;\n• dissect an error — paste the traceback;\n• tell a fun fact — type “fact”;\n• run a mini quiz — type “quiz”;\n• explain more simply — the 🤔 button under each answer;\n• Alt+P opens me from any page; 🧹 starts a new chat; ⧉ copies the whole one.",
       suggest: "Try asking:"
     },
     tr: {
@@ -198,6 +200,7 @@
       quizWrong: "Pek değil — doğru cevap: {a}.",
       quizEnd: "Yarışma bitti: {n} soruda {g}. Tıpkı .append() sonrası liste gibi büyüyordun!",
       quizAgainL: "Bir yarışma daha!",
+      helpList: "Ben Pythonchik. Neler yapabilirim:\n• herhangi bir Python konusunu anlatırım — sadece sor;\n• hatanı çözerim — hata metnini yapıştır;\n• ilginç bilgi veririm — “bilgi” yaz;\n• mini yarışma yaparım — “yarışma” yaz;\n• daha basit anlatırım — cevabın altındaki 🤔 düğmesi;\n• Alt+P ile her sayfadan açılırım; 🧹 yeni sohbet; ⧉ tümünü kopyala.",
       suggest: "Şunu sorabilirsin:"
     }
   };
@@ -1762,6 +1765,14 @@
     }
     if (/(квіз|вікторин|kviz|quiz|yarış)/i.test(question)) {
       startQuiz();
+      return;
+    }
+    if (/^\s*(допомога|меню|help|команди|commands|yapabilir|neler)\b/i.test(question) || question.trim() === "/help") {
+      mood("happy");
+      addMsg("bot", tx("helpList"), null, [
+        { label: pick({ uk: "Міні-квіз 🎲", en: "Mini quiz 🎲", tr: "Mini yarışma 🎲" }), q: "квіз" },
+        { label: pick({ uk: "Цікавий факт 💡", en: "Fun fact 💡", tr: "İlginç bilgi 💡" }), q: "факт" }
+      ]);
       return;
     }
     if (/(^|\s)(факт|цікаве|цікавий|fun.?fact|interesting|fact|bilgi)(\s|$|!|\?)/i.test(question)) {

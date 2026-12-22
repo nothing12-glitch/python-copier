@@ -288,6 +288,19 @@
   }
 
   let ready = false;
+
+  /* м'яке нагадування: бекап давніший за 2 тижні — не частіше разу на тиждень */
+  function maybeRemind() {
+    const last = lastBackup();
+    const age = last ? Date.now() - new Date(last).getTime() : Infinity;
+    if (age < 14 * 864e5) return;
+    let rem = 0;
+    try { rem = Number(localStorage.getItem("app.backupReminded")) || 0; } catch (e) { return; }
+    if (Date.now() - rem < 7 * 864e5) return;
+    try { localStorage.setItem("app.backupReminded", String(Date.now())); } catch (e) { return; }
+    setTimeout(() => { if (global.App && global.App.toast) global.App.toast(t("set.backupRemind")); }, 2500);
+  }
+
   function init() {
     if (ready) return;
     ready = true;
@@ -295,6 +308,8 @@
     const restored = localStorage.getItem("app.backupRestored");
     if (restored && Date.now() - new Date(restored).getTime() < 30000) {
       if (global.App && global.App.toast) global.App.toast(t("set.backupRestoredToast"));
+    } else {
+      maybeRemind();
     }
     console.info("[backup.js] ready", keys().length);
   }

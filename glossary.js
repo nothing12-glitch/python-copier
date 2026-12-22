@@ -317,7 +317,7 @@ print(sum(nums) / len(nums))`,
     {
       id: "zip", cat: "collections", term: "zip()",
       def: {
-        uk: "Зшиває два (і більше) списки по позиціях у пари: перший з першим, другий з другим. Цикл by two lists одночасно — найчастіше саме zip.",
+        uk: "Зшиває два (і більше) списки по позиціях у пари: перший з першим, другий з другим. Хід одразу двома списками — це майже завжди zip.",
         en: "Stitches two or more lists into pairs by position: first with first, second with second. Walking two lists at once is almost always zip.",
         tr: "İki ya da daha çok listeyi konuma göre çiftler halinde birleştirir: birinci birinciyle, ikinci ikinciyle. İki listeyi birlikte gezmek neredeyse hep zip işidir."
       },
@@ -340,6 +340,33 @@ Max 9`
       out: `0 a
 1 b
 2 c`
+    },
+    {
+      id: "floordiv", cat: "basics", term: "//",
+      def: {
+        uk: "Цілочисельне ділення: ділить і викидає дробову частину (округлює вниз). Зв'язка з % — остачею: a == (a // b) * b + a % b.",
+        en: "Floor division: divides and drops the fraction (rounds down). Its partner is % the remainder: a == (a // b) * b + a % b.",
+        tr: "Tam bölme: böler, ondalık kısmı atar (aşağı yuvarlar). Ortağı kalan % operatorüdür: a == (a // b) * b + a % b."
+      },
+      code: `print(7 // 2)
+print(7 % 2)
+print(-7 // 2)`,
+      out: `3
+1
+-4`
+    },
+    {
+      id: "any-all", cat: "basics", term: "any() / all()",
+      def: {
+        uk: "any(...) — істинне, якщо хоча б один елемент істинний; all(...) — лише якщо всі. З генераторами всередині читаються як речення: any(x > 9 for x in a).",
+        en: "any(...) is true if at least one element is; all(...) only if every one is. With inner generators they read like sentences: any(x > 9 for x in a).",
+        tr: "any(...) en az bir öğe doğruysa doğru; all(...) hepsi doğruysa. İçlerinde üreteçle cümle gibi okunurlar: any(x > 9 for x in a)."
+      },
+      code: `a = [3, 11, 7]
+print(any(x > 9 for x in a))
+print(all(x > 9 for x in a))`,
+      out: `True
+False`
     },
     {
       id: "comprehension", cat: "collections", term: "[x for x in ...]",
