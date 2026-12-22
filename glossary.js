@@ -873,6 +873,7 @@ print(c.add(), c.add(5), c.value)`,
     if (act === "toggle") {
       expanded[term.id] = !expanded[term.id];
       if (expanded[term.id]) markRead(term.id, true);
+      saveExpanded();
       const s = getState();
       renderStats(s);
       renderList(s);
@@ -894,12 +895,44 @@ print(c.add(), c.add(5), c.value)`,
     }
   }
 
+  /* ---------- Стан розгорнутих карток: переживає перезавантаження ---------- */
+  const EXP_KEY = "gloss.expanded";
+  function loadExpanded() {
+    try {
+      const a = JSON.parse(localStorage.getItem(EXP_KEY) || "[]");
+      if (Array.isArray(a)) a.forEach((id) => { if (BY_ID[id]) expanded[id] = true; });
+    } catch (e) {}
+  }
+  function saveExpanded() {
+    try {
+      localStorage.setItem(EXP_KEY, JSON.stringify(Object.keys(expanded).filter((k) => expanded[k])));
+    } catch (e) {}
+  }
+
+  /* 🎲 Випадкове слово — швидкий спосіб натрапити на термін, який сам би не обрав */
+  function pickRandom() {
+    if (!TERMS.length || !listEl) return;
+    const term = TERMS[Math.floor(Math.random() * TERMS.length)];
+    query = "";
+    if (searchEl) searchEl.value = "";
+    activeCat = "all";
+    onlyUnread = false;
+    expanded[term.id] = true;
+    markRead(term.id, true);
+    saveExpanded();
+    render();
+    const cardEl = listEl.querySelector('.gloss-card[data-id="' + term.id + '"]');
+    if (cardEl) cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (global.Audio && global.Audio.sfx) global.Audio.sfx("pop");
+  }
+
   /* ---------- Ініціалізація ---------- */
   function init() {
     if (ready) { render(); return; }
     listEl = $("#glossList");
     if (!listEl) return;
     ready = true;
+    loadExpanded();
     searchEl = $("#glossSearch");
     chipsEl = $("#glossCats");
     statsEl = $("#glossStats");
@@ -929,9 +962,13 @@ print(c.add(), c.add(5), c.value)`,
       s.seen = {};
       saveState(s);
       Object.keys(expanded).forEach((k) => { delete expanded[k]; });
+      saveExpanded();
       render();
       if (global.App && global.App.toast) global.App.toast(t("gloss.resetDone"));
     });
+
+    const diceBtn = $("#glossDice");
+    if (diceBtn) diceBtn.addEventListener("click", () => { pickRandom(); });
 
     if (filterBtn) filterBtn.addEventListener("click", () => {
       onlyUnread = !onlyUnread;

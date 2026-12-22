@@ -623,6 +623,42 @@
       related: [
         { uk: "Як працює return?", en: "How does return work?", tr: "return nasıl çalışır?" }
       ]
+    },
+    {
+      kw: "zip zipує цип pairing спарити eşleştirmek zip()",
+      a: {
+        uk: "zip() зшиває два списки по позиціях: (імена[0], оцінки[0]), (імена[1], оцінки[1])… Ідеально для «пройти двома списками одночасно».",
+        en: "zip() stitches two lists by position: (names[0], grades[0]), (names[1], grades[1])… Perfect for walking two lists at once.",
+        tr: "zip() iki listeyi konuma göre diler: (isim[0], not[0]), (isim[1], not[1])… İki listeyi aynı anda gezmek için birebirdir."
+      },
+      code: "names = [\"Оля\", \"Мак\"]\ngrades = [12, 9]\nfor n, g in zip(names, grades):\n    print(n, \"->\", g)",
+      related: [
+        { uk: "Як працює for?", en: "How does for work?", tr: "for nasıl çalışır?" }
+      ]
+    },
+    {
+      kw: "map filter lambda мап фільтр анонімн fonksiyonu filtre",
+      a: {
+        uk: "map(f, a) застосовує f до кожного елемента, filter(f, a) лишає ті, де f дала True. Lambda — коротка функція-одноразка всередині виклику.",
+        en: "map(f, a) applies f to every item; filter(f, a) keeps items where f returns True. A lambda is a throwaway one-line function written right inside the call.",
+        tr: "map(f, a) her öğeye f'yi uygular; filter(f, a) f'nin True olduğu öğeleri bırakır. lambda ise çağrının içinde yazılan tek satırlık geçici fonksiyondur."
+      },
+      code: "nums = [1, 2, 3, 4]\nsq = list(map(lambda x: x * x, nums))\neven = list(filter(lambda x: x % 2 == 0, nums))",
+      related: [
+        { uk: "Як працює def?", en: "How does def work?", tr: "def nasıl çalışır?" }
+      ]
+    },
+    {
+      kw: "global глобальн змінна всередині функції içinde küresel global",
+      a: {
+        uk: "Зсередини функції зовнішні змінні видно, але не змінюються: для запису треба global x. Частіша порада — краще повертати значення через return, ніж чіпляти глобал.",
+        en: "Inside a function you can read outer variables but not rebind them: writing needs global x. Better habit — return a new value instead of touching globals.",
+        tr: "Fonksiyon içinden dış değişkenler okunur ama yeniden atanamaz; yazmak için global x gerekir. Daha iyi alışkanlık: globale dokunmak yerine return ile yeni değer döndürmek."
+      },
+      code: "score = 0\n\ndef add(n):\n    global score\n    score += n\n\nadd(5)\nprint(score)   # 5",
+      related: [
+        { uk: "Як працює return?", en: "How does return work?", tr: "return nasıl çalışır?" }
+      ]
     }
   ];
 
