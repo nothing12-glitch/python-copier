@@ -539,6 +539,42 @@
         tr: "random modülü rastgele sayılar verir: randint(a, b) a ile b arasında tam sayı, choice(a) listeden rastgele öğe seçer."
       },
       code: "import random\nprint(random.randint(1, 6))          # кид кубика\nprint(random.choice([\"rock\", \"paper\"]))"
+    },
+    {
+      kw: "tuple кортеж кортежі крот корт tuple demet",
+      a: {
+        uk: "Кортеж (tuple) — це список, який не можна змінити: створив — і все. Його пишуть у круглих дужках, і він ідеальний для значень-констант (координати, RGB).",
+        en: "A tuple is a list you cannot change: once created — that is it. Written in round brackets, perfect for constant values like coordinates or RGB.",
+        tr: "tuple değiştirilemez bir listedir: oluşturduktan sonra nokta. Yuvarlak parantezle yazılır; koordinat, RGB gibi sabit değerler için idealdir."
+      },
+      code: "point = (10, 20)\nprint(point[0])        # 10\n# point[0] = 5         # Помилка! Кортеж незмінний",
+      related: [
+        { uk: "Що таке список?", en: "What is a list?", tr: "Liste nedir?" }
+      ]
+    },
+    {
+      kw: "set множина множества set küme benzersiz уникальн",
+      a: {
+        uk: "Множина (set) зберігає лише унікальні елементи — дублікати зникають самі. Швидка перевірка «чи є таке?» і перетини/об'єднання.",
+        en: "A set keeps only unique items — duplicates vanish on their own. It is fast at \"is it there?\" checks and supports intersections and unions.",
+        tr: "kümeler yalnız benzersiz öğeleri tutar — tekrarlar kendiliğinden kaybolur. \"var mı?\" kontrolünde hızlıdır; kesişim ve birleşim destekler."
+      },
+      code: "words = {\"я\", \"ти\", \"я\"}\nprint(len(words))      # 2 — дублікат зник\nprint(\"ти\" in words)   # True",
+      related: [
+        { uk: "Як працює in?", en: "How does in work?", tr: "in nasıl çalışır?" }
+      ]
+    },
+    {
+      kw: "append insert remove додати видалити список метод append ekle çıkar",
+      a: {
+        uk: "Список живий: append(x) додає в кінець, insert(i, x) — у позицію i, remove(x) прибирає перше знайдене. Усі три змінюють сам список.",
+        en: "A list is alive: append(x) adds at the end, insert(i, x) at position i, remove(x) deletes the first match. All three change the list itself.",
+        tr: "liste canlıdır: append(x) sona ekler, insert(i, x) i. sıraya ekler, remove(x) ilk eşleşmeyi siler. Üçü de listeyi değiştirir."
+      },
+      code: "a = [1, 2]\na.append(3)      # [1, 2, 3]\na.insert(0, 0)   # [0, 1, 2, 3]\na.remove(2)      # [0, 1, 3]",
+      related: [
+        { uk: "Як працює len()?", en: "How does len() work?", tr: "len() nasıl çalışır?" }
+      ]
     }
   ];
 
@@ -964,7 +1000,7 @@
       sayTextEl = null, sayCountEl = null,
       sayPrevBtn = null, sayAutoBtn = null, sayNextBtn = null, saySkipBtn = null,
       devStampEl = null, devTagEl = null, newChatBtn = null;
-  let toTopBtn = null;
+  let toTopBtn = null, countEl = null;
   /* Історія введених питань: стрілки вгору/вниз гортають її, як у терміналі */
   const inputHist = [];
   let histIdx = -1, histDraft = "";
@@ -2148,6 +2184,12 @@
     row.appendChild(sendBtn);
     panel.appendChild(row);
 
+    /* Лічильник спливає лише на довгих текстах — близько до ліміту 2000 */
+    countEl = el("div", "pychik-count");
+    countEl.style.display = "none";
+    panel.appendChild(countEl);
+    inputEl.addEventListener("input", updateCount);
+
     /* Асистент на дорозробці: велика печатка через усю панель, щоб жодну
        відповідь не сприйняли як остаточну. Клікам не заважає. */
     devStampEl = el("div", "pychik-dev");
@@ -2207,8 +2249,16 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (tutor) endTour(false);
-        else close();
+        if (tutor) { endTour(false); return; }
+        /* Esc у незаповненому полі закриває панель; з текстом — спершу
+           просто витирає чернетку, щоб не втратити довге питання випадково */
+        if (panel && panel.classList.contains("pychik-open") && inputEl && inputEl.value) {
+          inputEl.value = "";
+          histIdx = -1;
+          updateCount();
+          return;
+        }
+        close();
       }
     });
     window.addEventListener("resize", () => { if (tutor) tutorReposition(); });
@@ -2248,10 +2298,23 @@
     });
   }
 
+  function updateCount() {
+    if (!countEl || !inputEl) return;
+    const n = inputEl.value.length;
+    if (n > 1500) {
+      countEl.textContent = n + " / 2000";
+      countEl.classList.toggle("pychik-count-max", n >= 2000);
+      countEl.style.display = "";
+    } else {
+      countEl.style.display = "none";
+    }
+  }
+
   function sendInput() {
     const q = inputEl.value.trim();
     if (!q) return;
     inputEl.value = "";
+    updateCount();
     if (inputHist[inputHist.length - 1] !== q) {
       inputHist.push(q);
       if (inputHist.length > 50) inputHist.shift();

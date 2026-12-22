@@ -194,6 +194,23 @@ body.focus-mode .pychik-fab { opacity: 0; pointer-events: none; }
 .pychik-totop:hover { color: var(--md-primary, #6750a4); }
 .pychik-totop .material-icons { font-size: 20px; }
 
+/* лічильник символів: видно лише коли текст уже довгий */
+.pychik-count {
+  position: absolute;
+  right: 16px;
+  bottom: 58px;
+  z-index: 2;
+  font-size: 10.5px;
+  font-family: var(--md-mono, ui-monospace, Consolas, monospace);
+  color: var(--md-on-surface-var, #9a93a8);
+  background: var(--nu-surface-solid, var(--md-surface, #14101f));
+  padding: 1px 7px;
+  border-radius: 8px;
+  border: 1px solid var(--nu-line, rgba(255, 255, 255, .1));
+  pointer-events: none;
+}
+.pychik-count.pychik-count-max { color: #ff8a80; border-color: rgba(255, 138, 128, .4); }
+
 /* `моноширинна вставка` просто в тексті відповіді */
 .pychik-inl {
   font-family: var(--md-mono, "Space Mono", ui-monospace, Consolas, monospace);
