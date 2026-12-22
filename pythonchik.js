@@ -782,6 +782,42 @@
       related: [
         { uk: "Як працює break?", en: "How does break work?", tr: "break nasıl çalışır?" }
       ]
+    },
+    {
+      kw: "any all хоча б один всі перевірка истин any() all() herhangi tüm",
+      a: {
+        uk: "any(iterable) — True, якщо хоча б один елемент істинний; all(iterable) — True, лише якщо всі. Ідеально для перевірок умов списком без зайвих циклів.",
+        en: "any(iterable) is True if at least one element is truthy; all(iterable) only if every one is. Perfect for checks over a list without an explicit loop.",
+        tr: "any(iterable) en az bir öğe doğruysa True; all(iterable) hepsi doğruysa True. Döngü kurmadan liste üzerinde kontrol için idealdir."
+      },
+      code: "ages = [12, 15, 19]\nprint(any(a >= 18 for a in ages))  # True\nprint(all(a >= 18 for a in ages))  # False",
+      related: [
+        { uk: "Що таке генератор списку?", en: "What is a list comprehension?", tr: "List comprehension nedir?" }
+      ]
+    },
+    {
+      kw: "dict comprehension генератор словника словник з циклу sözlük anlama dict {}",
+      a: {
+        uk: "Дикт-компрехенсія будує словник в один рядок: {ключ: значення for ... in ...}. Наприклад, квадрати чисел або перестановка ключів і значень.",
+        en: "A dict comprehension builds a dictionary in one line: {key: value for ... in ...}. For example squares of numbers or swapping keys and values.",
+        tr: "Sözlük anlama (dict comprehension) sözlüğü tek satırda kurar: {anahtar: değer for ... in ...}. Örneğin kareler ya da anahtar-değer değişimi."
+      },
+      code: "squares = {n: n * n for n in range(5)}\nprint(squares)  # {0: 0, 1: 1, 2: 4, 3: 9, 4: 16}",
+      related: [
+        { uk: "Як працює keys(), values(), items()?", en: "How do keys(), values(), items() work?", tr: "keys(), values(), items() nasıl çalışır?" }
+      ]
+    },
+    {
+      kw: "подвійний слеш цілочисельне ділення floor // бөлю ділення без остачі",
+      a: {
+        uk: "// ділить і відкидає дробову частину: 7 // 2 = 3. Зручно для «скільки цілих коробок» чи центрів сітки. Звичайний / завжди дає float.",
+        en: "// divides and drops the fraction: 7 // 2 = 3. Handy for \"how many whole boxes\" or grid centers. Plain / always gives a float.",
+        tr: "// böler ve ondalık kısmı atar: 7 // 2 = 3. \"Kaç tam kutu\" ya da ızgara merkezi için kullanışlı. Normal / daima float verir."
+      },
+      code: "print(7 / 2)   # 3.5\nprint(7 // 2)  # 3\nprint(-7 // 2) # -4 (округлення вниз)",
+      related: [
+        { uk: "Що таке % (остача)?", en: "What is % (modulo)?", tr: "% (kalan) nedir?" }
+      ]
     }
   ];
 

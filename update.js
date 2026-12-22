@@ -3,10 +3,120 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.56";
+  const VERSION = "26.12.57";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.57": {
+      uk: [
+        "У вікні «Правила» кожної гри додалась шпаргалка гарячих клавіш унизу списку, а Пайтончик тепер пояснює any()/all(), генератори словників і цілочисельне ділення //. І нарешті — історія оновлень 48–56 наздогнана у вікні «Що нового»"
+      ],
+      en: [
+        "Every game's Rules dialog now ends with a hotkey cheat sheet, and Pythonchik explains any()/all(), dict comprehensions and floor division //. Finally, release notes 48–56 caught up in the What's new window"
+      ],
+      tr: [
+        "Her oyunun Kurallar penceresinin altında artık kısayol tuşları ipucu listesi var; Pythonchik artık any()/all(), sözlük anlama ve tam bölme // anlatıyor. Neyse ki 48–56 sürüm notları da Yenilikler penceresine yetişti"
+      ]
+    },
+    "26.12.56": {
+      uk: [
+        "Калькулятор в Інструментах тепер приймає цифри й дії прямо з клавіатури (Enter — дорівнює, Esc — скинути), генератор паролів показує смужку надійності, а Пайтончик дізнався про count()/index, форматування .2f та меню на while True"
+      ],
+      en: [
+        "The Tools calculator now accepts numbers and operators straight from the keyboard (Enter equals, Esc clears), the password generator shows a strength meter, and Pythonchik learned count()/index, .2f formatting and while True menus"
+      ],
+      tr: [
+        "Araçlar'daki hesap makinesi artık sayıları ve işlemleri doğrudan klavyeden kabul ediyor (Enter eşittir, Esc temizler), parola üreteci güç çubuğu gösteriyor, Pythonchik ise count()/index, .2f biçimlendirme ve while True menülerini öğrendi"
+      ]
+    },
+    "26.12.55": {
+      uk: [
+        "Під кожною відповіддю Пайтончика зʼявилась кнопка «🤔 Простіше» — він переказує останнє пояснення простішими словами"
+      ],
+      en: [
+        "Every Pythonchik reply now has a 🤔 Simpler button — it re-explains the last answer in plainer words"
+      ],
+      tr: [
+        "Her Pythonchik yanıtının altında artık 🤔 Daha basit düğmesi var — son açıklamayı daha sade sözlerle tekrar anlatıyor"
+      ]
+    },
+    "26.12.54": {
+      uk: [
+        "У чаті Пайтончика кнопка скопіювала всю розмову одним дотиком, а в повторенні карток на кнопках зʼявились підказки клавіш 1/2/3 і Enter"
+      ],
+      en: [
+        "One tap in the Pythonchik header copies the whole conversation, and the review cards now show 1/2/3 and Enter key hints right on the buttons"
+      ],
+      tr: [
+        "Pythonchik başlığındaki tek dokunuş tüm sohbeti panoya kopyalıyor; kart tekrarında ise 1/2/3 ve Enter tuş ipuçları artık düğmelerin üzerinde"
+      ]
+    },
+    "26.12.53": {
+      uk: [
+        "Alt+P тепер відкриває й закриває Пайтончика з будь-якого місця сайту, а картки в повторенні можна оцінювати з клавіатури: Enter показує відповідь, 1/2/3 — «ще раз»/«добре»/«легко»"
+      ],
+      en: [
+        "Alt+P now toggles Pythonchik from anywhere on the site, and review cards can be graded by keyboard: Enter reveals, 1/2/3 mean again/good/easy"
+      ],
+      tr: [
+        "Alt+P artık Pythonchik'i sitenin her yerinden açıp kapatıyor; kart tekrarında Enter cevabı gösteriyor, 1/2/3 ise tekrar/iyi/kolay demek"
+      ]
+    },
+    "26.12.52": {
+      uk: [
+        "У словнику зʼялась кнопка «🎲 Випадкове слово» для стрибка крізь теми, словник тепер памʼятає розгорнуті статті, а Пайтончик пояснив zip та enumerate"
+      ],
+      en: [
+        "The glossary gained a 🎲 Random word button for hopping across topics, it now remembers which articles you expanded, and Pythonchik explained zip and enumerate"
+      ],
+      tr: [
+        "Sözlüğe konular arasında sıçramayı sağlayan 🎲 Rastgele sözcük düğmesi geldi, açtığın maddeler artık hatırlanıyor; Pythonchik de zip ve enumerate'yi anlattı"
+      ]
+    },
+    "26.12.51": {
+      uk: [
+        "Кнопка «🧹 Нова розмова» тепер просить підтвердження другим натисканням, сповіщення вишикувались у чергу й не перекривають одне одного, а пошук показує «🕘 Нещодавні» запити"
+      ],
+      en: [
+        "The 🧹 New chat button now asks to confirm with a second tap, toasts queue up instead of stacking over each other, and search shows your 🕘 recent queries"
+      ],
+      tr: [
+        "🧹 Yeni sohbet düğmesi artık ikinci dokunuşla onay istiyor, bildirimler üst üste binmek yerine sıraya diziliyor, arama ise 🕘 son sorgularını gösteriyor"
+      ]
+    },
+    "26.12.50": {
+      uk: [
+        "Панель Пайтончика тепер памʼятає, що ти її тримав відкритою, у межах сесії, а під кожною відповідкою — кнопки 👍/👎, щоб оцінити пояснення"
+      ],
+      en: [
+        "The Pythonchik panel now stays open across reloads within your session, and every answer has 👍/👎 buttons to rate the explanation"
+      ],
+      tr: [
+        "Pythonchik paneli artık oturum boyunca açık kaldığını hatırlıyor; her yanıtın altında açıklamayı puanlamak için 👍/👎 düğmeleri var"
+      ]
+    },
+    "26.12.49": {
+      uk: [
+        "Esc тепер спочатку чистить рядок введення й лише потім закриває чат, а лічильник нагадує про межу 2000 символів, коли ти наближаєшся до неї"
+      ],
+      en: [
+        "Esc now clears the input line first and only then closes the chat, and the counter warns about the 2000-character limit as you approach it"
+      ],
+      tr: [
+        "Esc artık önce giriş satırını temizleyip sonra sohbeti kapatıyor; sayaç ise 2000 karakter sınırına yaklaştığında uyarıyor"
+      ]
+    },
+    "26.12.48": {
+      uk: [
+        "Пайтончик форматує текст: `код` у відповідях тепер підсвічується, у чаті зʼявилась кнопка «нагору», а стрілки вгору/вниз перебирають історію твоїх запитів"
+      ],
+      en: [
+        "Pythonchik formats its answers — `code` in replies is now highlighted — the chat gained a back-to-top button, and Up/Down arrows cycle through your question history"
+      ],
+      tr: [
+        "Pythonchik yanıtlarını biçimlendiriyor — yanıtlardaki `kod` artık vurgulanıyor; sohbete yukarı dön düğmesi geldi, Yukarı/Aşağı okları soru geçmişinde dolaşıyor"
+      ]
+    },
     "26.12.47": {
       uk: [
         "Чат Пайтончика тепер гортається по-людськи: колесо миші гортає розмову, нові повідомлення не смикають її назад, а ще можна просто тягнути повідомлення мишкою чи пальцем — і скролбар став видимим"

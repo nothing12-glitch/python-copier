@@ -4,9 +4,18 @@
    Підключати ПІСЛЯ games.js і ДО app.js (обгортає Games.renderHub/init/open/close). */
 (function (global) {
   const UI = {
-    uk: { rules: "Правила", close: "Закрити" },
-    en: { rules: "Rules", close: "Close" },
-    tr: { rules: "Kurallar", close: "Kapat" }
+    uk: {
+      rules: "Правила", close: "Закрити",
+      keys: "Гарячі клавіші: Alt+P — помічник Pythonchik, / — пошук, Enter — показати відповідь, 1/2/3 — оцінка в повторенні, Esc — закрити вікно. Калькулятор приймає цифри з клавіатури."
+    },
+    en: {
+      rules: "Rules", close: "Close",
+      keys: "Hotkeys: Alt+P opens the Pythonchik assistant, / focuses search, 1/2/3 and Enter grade review cards, Esc closes dialogs. The calculator accepts keyboard input."
+    },
+    tr: {
+      rules: "Kurallar", close: "Kapat",
+      keys: "Kısayollar: Alt+P Pythonchik asistanını açar, / aramaya gider, 1/2/3 ve Enter kart notudur, Esc pencereyi kapatır. Hesap makinesi klavyeyi de kabul eder."
+    }
   };
 
   const R = {
@@ -330,6 +339,10 @@
       li.textContent = line;
       listEl.appendChild(li);
     });
+    const kl = document.createElement("li");
+    kl.className = "grules-keys";
+    kl.textContent = "\u{2328} " + u.keys;
+    listEl.appendChild(kl);
   }
 
   function open(id) {

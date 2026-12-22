@@ -670,6 +670,8 @@ body[data-style="new"].bg-animate-on .blob{opacity:.22}
 .grules-list{margin:0;padding:0;list-style:none;display:grid;gap:10px}
 .grules-list li{display:flex;gap:10px;font-size:14px;line-height:1.55}
 .grules-list li::before{content:"";flex:0 0 auto;width:6px;height:6px;margin-top:8px;border-radius:50%;background:var(--md-primary)}
+.grules-list li.grules-keys{padding:8px 10px;border-radius:10px;background:rgba(128,128,128,.14);font-size:13px;opacity:.85}
+.grules-list li.grules-keys::before{display:none}
 .grules-foot{display:flex;justify-content:flex-end;margin-top:18px}
 @keyframes nu-dialog-in{from{transform:translateY(14px) scale(.97);opacity:0}to{transform:none;opacity:1}}
 
