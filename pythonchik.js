@@ -66,6 +66,9 @@
       rateDownL: "Не допомогло",
       rateThanks: "Дякую! Записав собі на майбутнє",
       clearAsk: "Тисни ще раз, щоб стерти все",
+      copyChatL: "Скопіювати розмову",
+      chatCopied: "Розмову скопійовано",
+      meLabel: "Ти",
       suggest: "Спробуй запитати:"
     },
     en: {
@@ -117,6 +120,9 @@
       rateDownL: "This did not help",
       rateThanks: "Thanks! Noted for the future",
       clearAsk: "Click again to erase everything",
+      copyChatL: "Copy the conversation",
+      chatCopied: "Conversation copied",
+      meLabel: "You",
       suggest: "Try asking:"
     },
     tr: {
@@ -168,6 +174,9 @@
       rateDownL: "Yaramadı",
       rateThanks: "Teşekkürler! İlerisi için not aldım",
       clearAsk: "Her şeyi silmek için tekrar bas",
+      copyChatL: "Sohbeti kopyala",
+      chatCopied: "Sohbet kopyalandı",
+      meLabel: "Sen",
       suggest: "Şunu sorabilirsin:"
     }
   };
@@ -695,6 +704,42 @@
       related: [
         { uk: "Що таке множина?", en: "What is a set?", tr: "kümeler nedir?" }
       ]
+    },
+    {
+      kw: "class клас класи об'єкт ооп class object sinif sınıф",
+      a: {
+        uk: "class — це креслення нового типу: __init__ зустрічає аргументи й створює поля об'єкта, self — сам об'єкт всередині методів. Навіщо? Тримати дані та дії з ними в одному місці.",
+        en: "A class is a blueprint for a new type: __init__ takes the arguments and builds the object's fields, self is the object itself inside methods. Why? Data and the actions on it live together.",
+        tr: "class yeni bir türün planıdır: __init__ argümanları alıp alanları kurar, self ise metodların içindeki nesnenin kendisidir. Neden? Veri ve onunla yapılan işler tek yerde durur."
+      },
+      code: "class Cat:\n    def __init__(self, name):\n        self.name = name\n    def speak(self):\n        print(self.name, \"meow!\")\n\nCat(\"Murzik\").speak()",
+      related: [
+        { uk: "Як працює def?", en: "How does def work?", tr: "def nasıl çalışır?" }
+      ]
+    },
+    {
+      kw: "with open файл читати запис file dosya oku yaz контекст",
+      a: {
+        uk: "Файли відкривають через with open(\"a.txt\") as f: — крапка з комою обіцяє закрийти файл навіть якщо всередині станеться помилка. mode=\"w\" перезаписує, \"a\" дописує, без mode — читання.",
+        en: "Open files with with open(\"a.txt\") as f: — the with-statement promises to close the file even if the body crashes. mode=\"w\" overwrites, \"a\" appends, no mode means reading.",
+        tr: "dosyaları with open(\"a.txt\") as f: ile aç — with bloğu, içinde hata olsa bile dosyayı kapatma sözü verir. mode=\"w\" üzerine yazar, \"a\" ekler, mode yoksa okuma."
+      },
+      code: "with open(\"notes.txt\", \"w\") as f:\n    f.write(\"перший рядок\\n\")\n\nwith open(\"notes.txt\") as f:\n    print(f.read())",
+      related: [
+        { uk: "Як працює try/except?", en: "How does try/except work?", tr: "try/except nasıl çalışır?" }
+      ]
+    },
+    {
+      kw: "sorted key сортування за параметром sıralama anahtar key=",
+      a: {
+        uk: "sorted(a, key=len) сортує не за значеннями, а за чимось, що ти сам порахуєш: key — це функція-лінійний. За словником: sorted(people, key=lambda p: p[\"age\"]).",
+        en: "sorted(a, key=len) sorts not by the values themselves but by whatever you compute: key is the function that measures each item. For dicts: sorted(people, key=lambda p: p[\"age\"]).",
+        tr: "sorted(a, key=len) değerlerin kendine göre değil senin hesapladığın şeye göre sıralar: key her öğeyi ölçen fonksiyondur. Sözlükte: sorted(people, key=lambda p: p[\"age\"])."
+      },
+      code: "words = [\"фікус\", \"ялина\", \"баобаб\"]\nprint(sorted(words, key=len))",
+      related: [
+        { uk: "Як працює lambda?", en: "How does lambda work?", tr: "lambda nasıl çalışır?" }
+      ]
     }
   ];
 
@@ -1203,6 +1248,26 @@
   }
 
   /* ---------- Повідомлення ---------- */
+  /* Clipboard з фолбеком: у Firefox-приваті та на http:// API буфера може
+     не бути — тоді рятує приховане textarea+execCommand. */
+  function copyAny(text, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => done(true)).catch(() => done(false));
+      return;
+    }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      done(ok);
+    } catch (e) { done(false); }
+  }
+
   function addCodeBlock(container, code) {
     const wrap = el("div", "pychik-code");
     const pre = el("pre", "pychik-pre");
@@ -1210,25 +1275,10 @@
     const btn = el("button", "pychik-copy", tx("copy"));
     btn.type = "button";
     btn.addEventListener("click", () => {
-      const done = (ok) => {
+      copyAny(code, (ok) => {
         toast(ok ? tx("copied") : tx("copyFail"));
         if (ok) sfx("pop");
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).then(() => done(true)).catch(() => done(false));
-      } else {
-        try {
-          const ta = document.createElement("textarea");
-          ta.value = code;
-          ta.style.position = "fixed";
-          ta.style.opacity = "0";
-          document.body.appendChild(ta);
-          ta.select();
-          const ok = document.execCommand("copy");
-          ta.remove();
-          done(ok);
-        } catch (e) { done(false); }
-      }
+      });
     });
     const pad = el("button", "pychik-copy", "📝 " + tx("toPadBtn"));
     pad.type = "button";
@@ -2307,6 +2357,27 @@
       clearChat();
     });
     head.appendChild(newChatBtn);
+    /* 📜 — скопіювати всю розмову текстом (вчуток, щоб вставити у нотатник) */
+    const copyChatBtn = el("button", "pychik-head-btn");
+    copyChatBtn.type = "button";
+    copyChatBtn.innerHTML = '<span class="material-icons">content_copy</span>';
+    copyChatBtn.setAttribute("aria-label", tx("copyChatL"));
+    copyChatBtn.addEventListener("click", () => {
+      sfx("click");
+      const lines = [];
+      msgsEl.querySelectorAll(".pychik-msg").forEach((m) => {
+        const b = m.querySelector(".pychik-bubble");
+        if (!b) return;
+        const who = m.classList.contains("pychik-msg-user") ? tx("meLabel") : tx("name");
+        lines.push(who + ": " + b.textContent.replace(/\s+/g, " ").trim());
+      });
+      if (!lines.length) return;
+      copyAny(lines.join("\n"), (ok) => {
+        toast(ok ? tx("chatCopied") : tx("copyFail"));
+        if (ok) sfx("pop");
+      });
+    });
+    head.appendChild(copyChatBtn);
     const closeBtn = el("button", "pychik-close", "\u00D7");
     closeBtn.type = "button";
     closeBtn.setAttribute("aria-label", tx("close"));

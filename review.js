@@ -207,12 +207,12 @@
           '<pre class="gloss-code code-block">' + esc(card.code) + "</pre>" + io +
         "</div>" +
         '<div class="task-actions review-grade">' +
-          '<button class="btn text" type="button" data-grade="again"><span class="material-icons">restart_alt</span><span>' + esc(t("review.again")) + "</span></button>" +
-          '<button class="btn outlined" type="button" data-grade="good"><span class="material-icons">thumb_up</span><span>' + esc(t("review.good")) + "</span></button>" +
-          '<button class="btn contained" type="button" data-grade="easy"><span class="material-icons">bolt</span><span>' + esc(t("review.easy")) + "</span></button>" +
+          '<button class="btn text" type="button" data-grade="again"><span class="material-icons">restart_alt</span><span>' + esc(t("review.again")) + '</span><kbd>1</kbd></button>' +
+          '<button class="btn outlined" type="button" data-grade="good"><span class="material-icons">thumb_up</span><span>' + esc(t("review.good")) + '</span><kbd>2</kbd></button>' +
+          '<button class="btn contained" type="button" data-grade="easy"><span class="material-icons">bolt</span><span>' + esc(t("review.easy")) + '</span><kbd>3</kbd></button>' +
         "</div>"
       : '<div class="task-actions review-grade">' +
-          '<button class="btn contained" type="button" data-act="reveal"><span class="material-icons">visibility</span><span>' + esc(t("review.reveal")) + "</span></button>" +
+          '<button class="btn contained" type="button" data-act="reveal"><span class="material-icons">visibility</span><span>' + esc(t("review.reveal")) + '</span><kbd>↵</kbd></button>' +
         "</div>";
 
     stageEl.innerHTML =
