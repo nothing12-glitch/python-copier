@@ -836,6 +836,30 @@
       related: [
         { uk: "Що таке % (остача)?", en: "What is % (modulo)?", tr: "% (kalan) nedir?" }
       ]
+    },
+    {
+      kw: "args kwargs зірочки довільна кількість аргументів іменовані argüman sayı *args **kwargs",
+      a: {
+        uk: "Зірка в оголошенні функції збирає зайві аргументи: *args — у кортеж, **kwargs — у словник іменованих. Так print() приймає скільки завгодно значень.",
+        en: "A star in the definition gathers the extras: *args into a tuple, **kwargs into a dict of named arguments. That is how print() takes any number of values.",
+        tr: "Tanımlamada yıldız fazlalıkları toplar: *args demete, **kwargs isimli argümanlar sözlüğe. print() işte böyle istediğin kadar değer alır."
+      },
+      code: "def log(tag, *args, **kw):\n    print(tag, args, kw)\nlog(\"hi\", 1, 2, lvl=3)",
+      related: [
+        { uk: "Як працюють функції?", en: "How do functions work?", tr: "Fonksiyonlar nasıl çalışır?" }
+      ]
+    },
+    {
+      kw: "finally інакше else у спробі try else блок виконання sonunda finally eninde sonunda",
+      a: {
+        uk: "try/except має й інші блоки: else виконується, якщо помилки НЕ було, а finally — завжди, навіть із return усередині. finally — місце для закриття файлів і зʼєднань.",
+        en: "try/except has more blocks: else runs only when nothing failed, finally runs always — even around a return. finally is where files and connections get closed.",
+        tr: "try/except başka bloklara da sahip: else hiçbir şey patlamadığında çalışır, finally ise return olsa bile her zaman çalışır. Dosya ve bağlantı kapatma yeri finally'dir."
+      },
+      code: "try:\n    n = int(s)\nexcept ValueError:\n    print(\"не число\")\nelse:\n    print(\"ок,\", n)\nfinally:\n    print(\"все одно закрию\")",
+      related: [
+        { uk: "Як працює try/except?", en: "How does try/except work?", tr: "try/except nasıl çalışır?" }
+      ]
     }
   ];
 
@@ -884,8 +908,10 @@
     const fb = (ok ? "✅ " + tx("quizRight") : "❌ " + tx("quizWrong", { a: item.a })) + " " + pick(item.why);
     if (quiz.i >= QUIZ.length) {
       const res = fb + "\n\n" + tx("quizEnd", { g: quiz.good, n: QUIZ.length });
+      const good = quiz.good;
       quiz = null;
       addMsg("bot", res, null, [{ label: tx("quizAgainL"), q: "квіз" }]);
+      document.dispatchEvent(new CustomEvent("quizdone", { detail: { good, total: QUIZ.length } }));
     } else {
       addMsg("bot", fb + "\n\n" + pick(QUIZ[quiz.i].q));
     }

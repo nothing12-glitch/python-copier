@@ -7,7 +7,7 @@
   const KEY = "app.season.";
   const XP = {
     task: 12, lesson: 8, daily: 25, project: 20, glossary: 3,
-    exam: 40, contest: 15, game: 5, turtle: 15, maker: 18
+    exam: 40, contest: 15, game: 5, turtle: 15, maker: 18, quiz: 6
   };
   const LEAGUES = [
     { id: 0, ico: "forest", name: { uk: "Дерево", en: "Wood", tr: "Tahta" } },
@@ -325,6 +325,7 @@
       ["contestdone", (e) => addXp("contest", "contest:" + (e.detail && e.detail.id), 1)],
       ["gameplayed", (e) => addXp("game", "game:" + (e.detail && e.detail.id) + ":" + todayKey(), 1)],
       ["turtledone", (e) => addXp("turtle", "turtle:" + (e.detail && e.detail.id), 1)],
+      ["quizdone", () => addXp("quiz", "quiz:" + todayKey(), 1)],
       ["makertaskdone", (e) => addXp("maker", "maker:" + (e.detail && e.detail.id), 1)]
     ];
     map.forEach((pair) => document.addEventListener(pair[0], (e) => {

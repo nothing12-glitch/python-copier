@@ -11,7 +11,8 @@
       coin: "Монетка", heads: "Орел", tails: "Решка", flip: "Підкинути",
       dice: "Кубик", roll: "Кинути", err: "Помилка", badRange: "Мін має бути менше за Макс",
       pwd: "Генератор паролів", pwdLen: "Довжина", pwdGen: "Згенерувати", pwdCopy: "Копіювати", pwdCopied: "Скопійовано!",
-      pwdStrength: "Надійність", pwdS1: "слабкий", pwdS2: "терпний", pwdS3: "добрий", pwdS4: "мурований"
+      pwdStrength: "Надійність", pwdS1: "слабкий", pwdS2: "терпний", pwdS3: "добрий", pwdS4: "мурований",
+      date: "Різниця дат", dFrom: "Від", dTo: "До", dEq: "Це той самий день", dDays: "днів різниці", dY: "р", dM: "міс", dD: "дн"
     },
     en: {
       nav: "Tools", title: "Tools", calc: "Calculator", conv: "Unit converter", rand: "Random",
@@ -21,7 +22,8 @@
       coin: "Coin", heads: "Heads", tails: "Tails", flip: "Flip",
       dice: "Dice", roll: "Roll", err: "Error", badRange: "Min must be less than Max",
       pwd: "Password generator", pwdLen: "Length", pwdGen: "Generate", pwdCopy: "Copy", pwdCopied: "Copied!",
-      pwdStrength: "Strength", pwdS1: "weak", pwdS2: "fair", pwdS3: "good", pwdS4: "rock-solid"
+      pwdStrength: "Strength", pwdS1: "weak", pwdS2: "fair", pwdS3: "good", pwdS4: "rock-solid",
+      date: "Date difference", dFrom: "From", dTo: "To", dEq: "That is the same day", dDays: "days apart", dY: "y", dM: "mo", dD: "d"
     },
     tr: {
       nav: "Araçlar", title: "Araçlar", calc: "Hesap Makinesi", conv: "Birim dönüştürücü", rand: "Rastgele",
@@ -31,7 +33,8 @@
       coin: "Para", heads: "Yazı", tails: "Tura", flip: "At",
       dice: "Zar", roll: "At", err: "Hata", badRange: "Min, Maks'tan küçük olmalı",
       pwd: "Parola oluşturucu", pwdLen: "Uzunluk", pwdGen: "Oluştur", pwdCopy: "Kopyala", pwdCopied: "Kopyalandı!",
-      pwdStrength: "Güç", pwdS1: "zayıf", pwdS2: "idaresiz", pwdS3: "iyi", pwdS4: "kale gibi"
+      pwdStrength: "Güç", pwdS1: "zayıf", pwdS2: "idaresiz", pwdS3: "iyi", pwdS4: "kale gibi",
+      date: "Tarih farkı", dFrom: "Başlangıç", dTo: "Bitiş", dEq: "Aynı gün", dDays: "gün fark", dY: "y", dM: "ay", dD: "g"
     }
   };
   const S = () => (global.I18n ? global.I18n.langMap(TL) : TL.uk);
@@ -339,17 +342,65 @@
     box.appendChild(btns);
   }
 
+  /* ---------- Date difference ---------- */
+  function buildDate() {
+    const box = $("#dateBox");
+    if (!box) return;
+    box.innerHTML = "";
+    const s = S();
+    const today = new Date();
+    const iso = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+
+    const row = document.createElement("div");
+    row.className = "conv-row";
+    const a = document.createElement("input");
+    a.type = "date"; a.className = "md-input"; a.value = iso(today); a.title = s.dFrom;
+    const arrow = document.createElement("span");
+    arrow.className = "material-icons muted";
+    arrow.textContent = "arrow_forward";
+    const b = document.createElement("input");
+    b.type = "date"; b.className = "md-input"; b.value = iso(today); b.title = s.dTo;
+    row.append(a, arrow, b);
+    box.appendChild(row);
+
+    const res = document.createElement("div");
+    res.className = "conv-result";
+    const calc = () => {
+      const d1 = new Date(a.value), d2 = new Date(b.value);
+      if (isNaN(d1.getTime()) || isNaN(d2.getTime())) { res.textContent = "\u{2014}"; return; }
+      const days = Math.round((d2 - d1) / 864e5);
+      if (days === 0) { res.textContent = s.dEq; return; }
+      const from = days > 0 ? d1 : d2, to = days > 0 ? d2 : d1;
+      let y = to.getFullYear() - from.getFullYear();
+      let m = to.getMonth() - from.getMonth();
+      let dd = to.getDate() - from.getDate();
+      if (dd < 0) { m -= 1; dd += new Date(to.getFullYear(), to.getMonth(), 0).getDate(); }
+      if (m < 0) { y -= 1; m += 12; }
+      const ymd = (y ? " \u{2248} " + y + s.dY : "") + (m ? " " + m + s.dM : "") + " " + dd + s.dD;
+      res.textContent = Math.abs(days) + " " + s.dDays + ymd;
+    };
+    const onChange = () => {
+      calc();
+      document.dispatchEvent(new CustomEvent("tooluse", { detail: { tool: "date" } }));
+    };
+    a.onchange = onChange;
+    b.onchange = onChange;
+    calc();
+    box.appendChild(res);
+  }
+
   /* ---------- Labels & init ---------- */
   function applyLabels() {
     const s = S();
     const nav = $("#toolsNavLabel"), ttl = $("#toolsTitle");
     if (nav) nav.textContent = s.nav;
     if (ttl) ttl.textContent = s.title;
-    const c = $("#calcTitle"), v = $("#convTitle"), r = $("#randTitle"), p = $("#pwdTitle");
+    const c = $("#calcTitle"), v = $("#convTitle"), r = $("#randTitle"), p = $("#pwdTitle"), dt = $("#dateTitle");
     if (c) c.textContent = s.calc;
     if (v) v.textContent = s.conv;
     if (r) r.textContent = s.rand;
     if (p) p.textContent = s.pwd;
+    if (dt) dt.textContent = s.date;
   }
 
   function render() {
@@ -358,6 +409,7 @@
     buildConv();
     buildRand();
     buildPwd();
+    buildDate();
   }
 
   function init() {

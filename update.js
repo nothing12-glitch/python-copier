@@ -3,10 +3,21 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.61";
+  const VERSION = "26.12.62";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.62": {
+      uk: [
+        "Новий інструмент — «Різниця дат»: два дати, і ось тобі й дні різниці, і приблизно роками-місяцями. Міні-квіз Пайтончика тепер капає XP у сезон. А база знань поповнилася *args/**kwargs та else/finally у try"
+      ],
+      en: [
+        "A new tool — Date difference: give it two dates and get the gap in days plus a rough years-months-days breakdown. Finishing Pythonchik's mini quiz now drips XP into the season. And the knowledge base gained *args/**kwargs and try's else/finally"
+      ],
+      tr: [
+        "Yeni araç — Tarih farkı: iki tarih ver, gün sayısıyla yaklaşık yıl-ay-gün dökümü hemen gelsin. Pythonchik'in mini yarışmasını bitirmek de sezona XP damlatıyor. Bilgi bankası ise *args/**kwargs ile try'nın else/finally bloklarına kavuştu"
+      ]
+    },
     "26.12.61": {
       uk: [
         "У черепашці тепер працюють клавіатура-джерела: Ctrl+Enter запускає (а на задачах — перевіряє), Tab робить відступ. «🧹 Нова розмова» чесно скидає й незавершений квіз. А на головному екрані помічник пропонує «Міні-квіз 🎲» прямо серед підказок"
