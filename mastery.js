@@ -114,12 +114,12 @@
   }
 
   function topicCard(x) {
-    return '<div class="ms-topic">' +
+    return '<button class="ms-topic" type="button" data-act="topic" data-cat="' + esc(x.id) + '" title="' + esc(t("mastery.topicJump")) + '">' +
       ring(x.pct) +
       '<span class="ms-topic-name"><span class="material-icons">' + esc(x.ico) + "</span>" + esc(L(x.name)) + "</span>" +
       '<span class="ms-topic-sub">' + esc(t("mastery.topicRead", { d: x.read, t: x.total })) + "</span>" +
       '<span class="ms-topic-sub muted">' + esc(t("mastery.topicMastered", { n: x.mastered })) + "</span>" +
-    "</div>";
+    "</button>";
   }
 
   function sectionRow(s) {
@@ -181,7 +181,7 @@
   }
 
   function onClick(ev) {
-    const btn = ev.target.closest("[data-act='study']");
+    const btn = ev.target.closest("[data-act='study'],[data-act='topic']");
     if (!btn) return;
     sfx("click");
     const cat = btn.getAttribute("data-cat");

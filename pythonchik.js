@@ -71,6 +71,11 @@
       meLabel: "Ти",
       simplerBtn: "Простіше",
       simplerAsk: "Поясни простіше, для початківця:",
+      quizStart: "Міні-квіз на {n} питань! Пиши відповідь прямо в чат — я скажу, чи влучив.",
+      quizRight: "Точно! Саме так.",
+      quizWrong: "Не зовсім — правильна відповідь: {a}.",
+      quizEnd: "Квіз завершено: {g} з {n}. Ти ростеш, як список після .append()!",
+      quizAgainL: "Ще одну вікторину!",
       suggest: "Спробуй запитати:"
     },
     en: {
@@ -127,6 +132,11 @@
       meLabel: "You",
       simplerBtn: "Simpler",
       simplerAsk: "Explain more simply, for a beginner:",
+      quizStart: "A mini-quiz of {n} questions! Type your answer right in the chat — I will tell you if you nailed it.",
+      quizRight: "Exactly! That is it.",
+      quizWrong: "Not quite — the answer is: {a}.",
+      quizEnd: "Quiz finished: {g} out of {n}. You are growing like a list after .append()!",
+      quizAgainL: "One more quiz!",
       suggest: "Try asking:"
     },
     tr: {
@@ -183,6 +193,11 @@
       meLabel: "Sen",
       simplerBtn: "Daha basit",
       simplerAsk: "Yeni başlayana anlatır gibi daha basit anlat:",
+      quizStart: "{n} soruluk mini bilgi yarışması! Cevabı doğrudan sohbete yaz — isabet edip etmediğini söyleyeyim.",
+      quizRight: "Aynen öyle! Tam isabet.",
+      quizWrong: "Pek değil — doğru cevap: {a}.",
+      quizEnd: "Yarışma bitti: {n} soruda {g}. Tıpkı .append() sonrası liste gibi büyüyordun!",
+      quizAgainL: "Bir yarışma daha!",
       suggest: "Şunu sorabilirsin:"
     }
   };
@@ -821,7 +836,61 @@
     }
   ];
 
+  /* ---------- Міні-квіз у чаті: 5 питань «що надрукує» ---------- */
+  const QUIZ = [
+    {
+      q: { uk: "Що надрукує `print(7 // 2)`?", en: "What does `print(7 // 2)` print?", tr: "`print(7 // 2)` ne yazdırır?" },
+      a: "3",
+      why: { uk: "// ділить націло: 7 // 2 = 3, остачу просто викидає.", en: "// is floor division: 7 // 2 = 3, the remainder is dropped.", tr: "// tam bölme: 7 // 2 = 3, kalan atılır." }
+    },
+    {
+      q: { uk: "А це? `print(len([1, 2, 3, 4][1:3]))`", en: "And this one? `print(len([1, 2, 3, 4][1:3]))`", tr: "Ya bu? `print(len([1, 2, 3, 4][1:3]))`" },
+      a: "2",
+      why: { uk: "Зріз [1:3] бере індекси 1 і 2 — це [2, 3], довжина 2.", en: "The slice [1:3] takes indexes 1 and 2 — that is [2, 3], length 2.", tr: "[1:3] dilimi 1 ve 2 indekslerini alır; yani [2, 3], uzunluk 2." }
+    },
+    {
+      q: { uk: "`print(\"ab\" * 3)` — що вийде?", en: "`print(\"ab\" * 3)` — what comes out?", tr: "`print(\"ab\" * 3)` — sonuç ne?" },
+      a: "ababab",
+      why: { uk: "Рядок можна множити: \"ab\" * 3 склеює його тричі.", en: "Strings multiply: \"ab\" * 3 joins it three times.", tr: "Metin çarpılır: \"ab\" * 3 üç kez birleştirir." }
+    },
+    {
+      q: { uk: "`print(bool([]))` — правда чи ні?", en: "`print(bool([]))` — true or false?", tr: "`print(bool([]))` — doğru mu yanlış mı?" },
+      a: "false",
+      why: { uk: "Порожня колекція — хибність, тож bool([]) = False.", en: "An empty collection is falsy, so bool([]) = False.", tr: "Boş koleksiyon yanlıştır; bu yüzden bool([]) = False." }
+    },
+    {
+      q: { uk: "Останнє: `print(2 ** 3)`?", en: "Last one: `print(2 ** 3)`?", tr: "Son soru: `print(2 ** 3)`?" },
+      a: "8",
+      why: { uk: "** — це ступінь: 2 у кубі = 8.", en: "** is exponentiation: 2 cubed = 8.", tr: "** üs alma: 2'nin küpü = 8." }
+    }
+  ];
+  let quiz = null;
+
+  function startQuiz() {
+    quiz = { i: 0, good: 0 };
+    mood("happy");
+    addMsg("bot", tx("quizStart", { n: QUIZ.length }) + "\n\n" + pick(QUIZ[0].q));
+  }
+
+  function answerQuiz(msg) {
+    const item = QUIZ[quiz.i];
+    const ok = norm(msg).includes(item.a.toLowerCase());
+    if (ok) quiz.good += 1;
+    quiz.i += 1;
+    mood(ok ? "happy" : "think");
+    const fb = (ok ? "✅ " + tx("quizRight") : "❌ " + tx("quizWrong", { a: item.a })) + " " + pick(item.why);
+    if (quiz.i >= QUIZ.length) {
+      const res = fb + "\n\n" + tx("quizEnd", { g: quiz.good, n: QUIZ.length });
+      quiz = null;
+      addMsg("bot", res, null, [{ label: tx("quizAgainL"), q: "квіз" }]);
+    } else {
+      addMsg("bot", fb + "\n\n" + pick(QUIZ[quiz.i].q));
+    }
+    document.dispatchEvent(new CustomEvent("tooluse", { detail: { tool: "quiz" } }));
+  }
+
   const SUGGEST = [
+    { uk: "Міні-квіз 🎲", en: "Mini quiz 🎲", tr: "Mini yarışma 🎲", q: "квіз" },
     { uk: "Як вивести текст?", en: "How do I print text?", tr: "Metin nasıl yazdırılır?", q: "print" },
     { uk: "Що таке змінна?", en: "What is a variable?", tr: "Değişken nedir?", q: "variable" },
     { uk: "Як працює if?", en: "How does if work?", tr: "if nasıl çalışır?", q: "if else" },
@@ -1687,6 +1756,14 @@
 
   /* ---------- Мозок ---------- */
   function answer(question) {
+    if (quiz && !/(квіз|вікторин|kviz|quiz|yarış)/i.test(question)) {
+      answerQuiz(question);
+      return;
+    }
+    if (/(квіз|вікторин|kviz|quiz|yarış)/i.test(question)) {
+      startQuiz();
+      return;
+    }
     if (/(^|\s)(факт|цікаве|цікавий|fun.?fact|interesting|fact|bilgi)(\s|$|!|\?)/i.test(question)) {
       tellFact();
       return;

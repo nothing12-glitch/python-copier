@@ -3,10 +3,21 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.57";
+  const VERSION = "26.12.58";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.58": {
+      uk: [
+        "Іспит тепер керується клавіатурою: 1–4 обирають варіант, Enter — далі, ← — назад. Кільця на «Мапі майстерності» клікабельні й ведуть у словник із фільтром теми. А Пайтончик влаштовує міні-квіз «що надрукує» — напиши просто «квіз»"
+      ],
+      en: [
+        "The exam is now keyboard-driven: 1–4 pick an option, Enter moves on, ← steps back. The rings on the Mastery map are clickable and open the glossary filtered by topic. And Pythonchik runs a mini \"what does it print\" quiz — just type quiz"
+      ],
+      tr: [
+        "Sınav artık klavyeyle yönetiliyor: 1–4 şıkkı seçer, Enter ilerletir, ← geri gider. Ustalık haritasındaki halkalar tıklanabilir ve sözlüğü konuya filtreleyerek açar. Pythonchik de \"ne yazdırır\" mini yarışması düzenliyor — yeter ki yarışma de"
+      ]
+    },
     "26.12.57": {
       uk: [
         "У вікні «Правила» кожної гри додалась шпаргалка гарячих клавіш унизу списку, а Пайтончик тепер пояснює any()/all(), генератори словників і цілочисельне ділення //. І нарешті — історія оновлень 48–56 наздогнана у вікні «Що нового»"

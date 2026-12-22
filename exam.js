@@ -502,6 +502,7 @@
       escapeHtml(t("exam.best", { n: s.best, total: DRAW })) + "</span>");
     if (s.bestTime) parts.push('<span class="exam-pill"><span class="material-icons">timer</span>' +
       escapeHtml(fmtTime(s.bestTime)) + "</span>");
+    parts.push('<span class="exam-pill" title="1–4 · Enter · ←"><span class="material-icons">keyboard</span>1–4 · ⏎</span>');
     metaEl.innerHTML = parts.join("");
   }
 
@@ -668,6 +669,23 @@
     historyEl = $("#examHistory");
 
     stageEl.addEventListener("click", onClick);
+
+    /* Клавіатура: 1–4 вибирають варіант, Enter/→ далі, ← назад */
+    document.addEventListener("keydown", (e) => {
+      if (!round || round.finishedAt) return;
+      if (!document.querySelector("#view-exam.active")) return;
+      const ae = document.activeElement;
+      if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
+      if (/^[1-4]$/.test(e.key)) {
+        const q = BY_ID[round.ids[cursor]];
+        const i = Number(e.key) - 1;
+        if (q && i < q.opts.length) { pick(i); e.preventDefault(); }
+      } else if (e.key === "Enter" || e.key === "ArrowRight") {
+        next(); e.preventDefault();
+      } else if (e.key === "ArrowLeft" && cursor > 0) {
+        cursor -= 1; renderQuestion(); e.preventDefault();
+      }
+    });
 
     const startBtn = $("#examStart");
     if (startBtn) startBtn.addEventListener("click", start);
