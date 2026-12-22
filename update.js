@@ -3,10 +3,24 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.67";
+  const VERSION = "26.12.68";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.68": {
+      uk: [
+        "Один бот замість двох: консоль власника переїхала прямо в головний бот @nothing_pc_feedback_bot — усі листи про відгуки й команди (/todo, /quick, /stats, відповіді) тепер в одному чаті, а /help показує шпаргалку. Другий бот більше не потрібен",
+        "Для користувачів нічого не змінилося: вони бачать і пишуть лише туди, де анкета й «Мої відгуки» — жодних службових чатів поруч"
+      ],
+      en: [
+        "One bot instead of two: the owner console moved right into the main bot @nothing_pc_feedback_bot — every feedback letter and command (/todo, /quick, /stats, replies) now lives in a single chat, with /help as the cheat sheet. The second bot is no longer needed",
+        "Nothing changed for users: they only see and write to the survey and \"My feedback\" chat — no service chats anywhere near them"
+      ],
+      tr: [
+        "İki bot yerine tek bot: sahip konsolu doğrudan ana bot @nothing_pc_feedback_bot'a taşındı — tüm geri bildirim mektupları ve komutlar (/todo, /quick, /stats, yanıtlar) artık tek sohbette, /help ise hızlı rehber. İkinci bota artık gerek yok",
+        "Kullanıcılar için hiçbir şey değişmedi: onlar yalnızca anket ve \"Geri bildirimlerim\" sohbetini görüyor — hizmet sohbeleri artık onların tarafında hiç yok"
+      ]
+    },
     "26.12.67": {
       uk: [
         "Велике оновлення Telegram-бота зворотного зв'язку: з'явилося «❓ Питання розробнику» та 📸 скриншоти прямо в анкеті — баг тепер можна показати, а не описувати; у «Моїх відгуках» видно статус — 🛠 у роботі чи ✅ вирішено, і бот сам повідомить, коли розробник візьме твій відгук у роботу або закриє його",

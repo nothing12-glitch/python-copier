@@ -514,7 +514,7 @@ async function tgDeliverReply(env, chatId, fid, text) {
   if (!row || !row.tgchat) {
     await tgCall(env, "sendMessage",
       { chat_id: chatId, text: "Цей автор писав не з Telegram — відповісти неможливо 🤔" },
-      env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN);
+      env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN);
     return;
   }
   const rlang = (await tgLangGet(env, row.tgchat)) || "uk";
@@ -529,13 +529,13 @@ async function tgDeliverReply(env, chatId, fid, text) {
     chat_id: chatId,
     text: res && res.ok ? "Відповідь надіслано автору ✅"
       : "Не вдалося надіслати: людина, мабуть, заблокувала бота."
-  }, env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN);
+  }, env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN);
 }
 
 /* Власник пише текст у відповідь — надіслати його людині через основний
    бот (сам туди приходять листи) і підтвердити власнику. */
 async function tgOwnerReply(env, chatId, text) {
-  const ownerToken = env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN;
+  const ownerToken = env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN;
   if (tooMany("tg2owner:" + chatId, 20, 60)) return;
   const t = await env.DB.prepare("SELECT fid FROM tg_reply WHERE chat_id = ?").bind(chatId).first();
   if (text === "/cancel") {
@@ -564,7 +564,7 @@ async function tgQuickAll(env) {
 }
 
 async function tgOwnerQuick(env, chatId, arg) {
-  const token2 = env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN;
+  const token2 = env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN;
   if (!arg) {
     const items = await tgQuickAll(env);
     if (!items.length) {
@@ -629,7 +629,7 @@ async function tgOwnerStats(env, chatId) {
     s.lines;
   await tgCall(env, "sendMessage", {
     chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true
-  }, env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN);
+  }, env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN);
 }
 
 /* Cron-дайджест: щопонеділка о 9:00 UTC власник отримує зведення за тиждень */
@@ -648,7 +648,7 @@ async function weeklyDigest(env) {
       `Оцінка сайту: ${s.cnt} разів, середня ${s.avg}/5\n\n` +
       s.lines,
     parse_mode: "HTML", disable_web_page_preview: true
-  }, env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN);
+  }, env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN);
 }
 
 /* Листи власнику з кнопками: спільний рендер для /list, /unread і /search */
@@ -658,10 +658,10 @@ async function tgOwnerLetters(env, chatId, sql, binds, emptyText) {
   const rows = await env.DB.prepare(sql).bind(...binds).all();
   const items = rows.results || [];
   if (!items.length) {
-    await tgCall(env, "sendMessage", { chat_id: chatId, text: emptyText }, env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN);
+    await tgCall(env, "sendMessage", { chat_id: chatId, text: emptyText }, env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN);
     return;
   }
-  const token2 = env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN;
+  const token2 = env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN;
   for (const r of items) {
     const who = r.handle ? "@" + escHtml(r.handle) : escHtml("анонімно");
     const when = new Date((r.created || 0) * 1000).toISOString().slice(0, 16).replace("T", " ");
@@ -727,7 +727,7 @@ async function tgAudience(env) {
 
 /* /broadcast текст — чернетка розсилки з підтвердженням перед відправкою */
 async function tgOwnerBroadcast(env, chatId, body) {
-  const token2 = env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN;
+  const token2 = env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN;
   if (body.length < 3) {
     await tgCall(env, "sendMessage", { chat_id: chatId, text: "Формат: /broadcast текст оголошення" }, token2);
     return;
@@ -749,7 +749,7 @@ async function tgOwnerBroadcast(env, chatId, body) {
 
 /* /poll питання | варіант1 | варіант2 — опитування всій аудиторії */
 async function tgOwnerPoll(env, chatId, arg) {
-  const token2 = env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN;
+  const token2 = env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN;
   const parts = arg.split("|").map((s) => s.trim()).filter(Boolean);
   if (parts.length < 3 || parts.length > 7) {
     await tgCall(env, "sendMessage", {
@@ -791,7 +791,7 @@ async function tgOwnerPoll(env, chatId, arg) {
    надіслано лист (редагувати markup вміє лише він). */
 async function handleOwnerMiscCallback(env, cq, token) {
   const chatId = cq.message && cq.message.chat && cq.message.chat.id;
-  const token2 = token || env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN;
+  const token2 = token || env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN;
   const data = String(cq.data || "");
   const bc = data.match(/^bc:(yes|no):(\d+)$/);
   if (bc) {
@@ -923,7 +923,7 @@ async function handleOwnerMiscCallback(env, cq, token) {
 
 /* /export — останні 200 відгуків у CSV, шматками під ліміт Telegram */
 async function tgOwnerExport(env, chatId) {
-  const token2 = env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN;
+  const token2 = env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN;
   const rows = await env.DB.prepare(
     "SELECT id, cat, lang, handle, email, body, created, is_read, replied FROM feedback ORDER BY id DESC LIMIT 200"
   ).all();
@@ -953,7 +953,7 @@ async function tgSend(env, html, markup) {
     parse_mode: "HTML",
     disable_web_page_preview: true,
     reply_markup: markup
-  }, env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN);
+  }, env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN);
 }
 
 /* Натискання кнопок «⭐n», «Прочитано» і «Відповісти» — спільне для /tg
@@ -1296,7 +1296,7 @@ async function tgThreadSend(env, from, chatId, text) {
       chat_id: env.TG_CHAT_ID,
       text: `↩️ <b>Відповідь людини (відгук #${th.fid})</b>\n${who}:\n${escHtml(text.slice(0, FB_MAX))}`.slice(0, 4000),
       parse_mode: "HTML", disable_web_page_preview: true
-    }, env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN);
+    }, env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN);
   }
   await tgCall(env, "sendMessage", { chat_id: chatId, text: t.thSent });
   return true;
@@ -1339,7 +1339,7 @@ async function tgFinalize(env, from, chatId, cat, body, email, ownerExtra, lang 
   const when = new Date().toISOString().slice(0, 16).replace("T", " ");
   const mailLine = email ? `✉️ ${escHtml(email)}\n` : "";
   const extra = ownerExtra ? `\n${ownerExtra}` : "";
-  const token2 = env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN;
+  const token2 = env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN;
   const html = `🐍 <b>Відгук python-copier #${fid}</b>\n${FB_CATS[cat] || "•"} ${escHtml(cat)} · ${who} · 🌐 ${langTag} · 🕒 ${when} UTC${photo ? " · 📸" : ""}\n${mailLine}${escHtml(body)}${extra}`;
   const markup = fbKeyboard(fid, 0, 0, chatId, "");
   /* Фото — окремим листом-картинкою: caption Telegram обмежує 1024 символами,
@@ -1556,11 +1556,52 @@ async function tgUserPhoto(env, msg) {
     const who = from.username ? "@" + escHtml(from.username) : escHtml(from.first_name || "анонімно");
     await tgOwnerPhotoLetter(env, env.TG_CHAT_ID, fileId,
       `↩️ <b>Фото у відповіді (відгук #${th.fid})</b>\n${who}`, undefined,
-      env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN);
+      env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN);
     await tgCall(env, "sendMessage", { chat_id: chatId, text: t.thSent });
     return;
   }
   await tgCall(env, "sendMessage", { chat_id: chatId, text: t.photoNoDraft });
+}
+
+/* ---------- консоль власника (працює в головному боті, не окремо) ---------- */
+
+/* Ознака «це команда пульта», а не звичайне повідомлення. Викликається лише
+   для чату власника (TG_CHAT_ID): для решти чатів ці слова — просто текст. */
+const OWNER_CMD_RE = /^\/(stats|list|unread|todo|done|quick|broadcast|poll|search|export|help|cancel)(\s|$)/i;
+
+/* Текстові команди пульта власника. Спільні для /tg (головний бот) і /tg2
+   (старий особистий бот — поки живий, його листи ще можна обробляти). */
+async function handleOwnerConsoleText(env, chatId, text) {
+  if (text === "/stats") {
+    await tgOwnerStats(env, chatId);
+  } else if (text === "/list") {
+    await tgOwnerList(env, chatId);
+  } else if (text === "/unread") {
+    await tgOwnerUnread(env, chatId);
+  } else if (text === "/todo") {
+    await tgOwnerTodo(env, chatId);
+  } else if (text === "/done") {
+    await tgOwnerDone(env, chatId);
+  } else if (text === "/quick") {
+    await tgOwnerQuick(env, chatId, "");
+  } else if (text.startsWith("/quick ")) {
+    await tgOwnerQuick(env, chatId, text.slice(7).trim());
+  } else if (text.startsWith("/broadcast ")) {
+    await tgOwnerBroadcast(env, chatId, text.slice(11).trim());
+  } else if (text.startsWith("/poll ")) {
+    await tgOwnerPoll(env, chatId, text.slice(6).trim());
+  } else if (text.startsWith("/search ")) {
+    await tgOwnerSearch(env, chatId, text.slice(8).trim());
+  } else if (text === "/export") {
+    await tgOwnerExport(env, chatId);
+  } else if (text === "/help") {
+    await tgCall(env, "sendMessage", {
+      chat_id: chatId,
+      text: "🐍 Консоль власника — прямо в головному боті, окремого бота не треба\n\n/stats — зведена статистика\n/todo — робоча черга (нове + в роботі)\n/list — останні 5 відгуків\n/unread — непрочитані\n/done — вирішені\n/search слово — пошук\n/export — 200 відгуків CSV\n/broadcast текст — новина всім (з підтвердженням)\n/poll питання | варіант1 | варіант2 — опитування\n/quick текст — швидка відповідь; /quick — список\n\nПід кожним листом: ⭐ оцінка, ✅ прочитано, 🛠/✅ статус (автор отримує повіст), 💬 відповідь (можна шаблоном), 🔇 заглушити, 🗑 видалити. Листи з 📸 мають окремий скріншот.\n\nЩопонеділка о 9:00 UTC — автоматичний дайджест.\nУ режимі відповіді будь-який текст летить авторові; /cancel — вийти.\nЯкщо хочеш сам залишити відгук — /start."
+    }, env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN);
+  } else {
+    await tgOwnerReply(env, chatId, text.trim());
+  }
 }
 
 /* ---------- вхід через GitHub ---------- */
@@ -1954,8 +1995,8 @@ async function handle2(request, env, ctx) {
       const when = new Date().toISOString().slice(0, 16).replace("T", " ");
       const mailLine = email ? `✉️ ${escHtml(email)}\n` : "";
       ctx.waitUntil(tgSend(env,
-        `🐍 <b>Відгук python-copier</b>\n${FB_CATS[cat]} ${escHtml(cat)} · ${who} · 🌐 ${escHtml(lang)} · 🕒 ${when} UTC\n${mailLine}${escHtml(text)}`,
-        fbKeyboard(fid, 0, 0)));
+        `🐍 <b>Відгук python-copier #${fid}</b>\n${FB_CATS[cat] || "•"} ${escHtml(cat)} · ${who} · 🌐 ${escHtml(lang)} · 🕒 ${when} UTC\n${mailLine}${escHtml(text)}`,
+        fbKeyboard(fid, 0, 0, null, "")));
     }
     return withCors(json({ ok: true, admin: isAdmin(env, handle) }));
   }
@@ -2005,11 +2046,12 @@ async function handle2(request, env, ctx) {
     const cq = upd && upd.callback_query;
     const chatId = cq && cq.message && cq.message.chat && cq.message.chat.id;
     const data = cq ? String(cq.data || "") : "";
-    if (cq && String(chatId) === String(env.TG_CHAT_ID) && /^(r:|rd:|rp:)/.test(data)) {
+    const ownerCq = cq && String(chatId) === String(env.TG_CHAT_ID);
+    if (ownerCq && /^(r:|rd:|rp:)/.test(data)) {
       await ensureSchema(env);
       await handleFbCallback(env, cq);
-    } else if (cq && String(chatId) === String(env.TG_CHAT_ID) && /^(st:|dl:|dly:|mu:|qs:|qk:)/.test(data)) {
-      /* Листи застосунку живуть у чаті бота1 — його ж токеном і правимо markup */
+    } else if (ownerCq && /^(st:|dl:|dly:|mu:|qs:|qk:|bc:|pl:)/.test(data)) {
+      /* Листи головного бота в його ж чаті — правимо markup токеном бота1 */
       await ensureSchema(env);
       await handleOwnerMiscCallback(env, cq, env.TG_BOT_TOKEN);
     } else if (cq && /^(fc:|fr:|fs$|lg:|my$|lang$|mn:|qz:|pv:|th:)/.test(data)) {
@@ -2019,7 +2061,20 @@ async function handle2(request, env, ctx) {
     const msg = upd && upd.message;
     if (msg && typeof msg.text === "string") {
       await ensureSchema(env);
-      await tgUserFlow(env, msg);
+      const ownerChat = msg.chat && String(msg.chat.id) === String(env.TG_CHAT_ID);
+      const txt = String(msg.text).trim();
+      /* Чат власника: команди пульта й текст у режимі відповіді — консоль;
+         решта (навіть /start) — звичайний користувацький шлях */
+      let consoleRoute = false;
+      if (ownerChat) {
+        consoleRoute = OWNER_CMD_RE.test(txt);
+        if (!consoleRoute && !txt.startsWith("/")) {
+          const pending = await env.DB.prepare("SELECT fid FROM tg_reply WHERE chat_id = ?").bind(msg.chat.id).first();
+          consoleRoute = !!pending;
+        }
+      }
+      if (consoleRoute) await handleOwnerConsoleText(env, msg.chat.id, txt);
+      else await tgUserFlow(env, msg);
     } else if (msg && msg.photo) {
       await ensureSchema(env);
       await tgUserPhoto(env, msg);
@@ -2050,36 +2105,9 @@ async function handle2(request, env, ctx) {
     if (msg2 && typeof msg2.text === "string" &&
         String(m2Chat) === String(env.TG_CHAT_ID)) {
       await ensureSchema(env);
-      if (msg2.text === "/stats") {
-        await tgOwnerStats(env, m2Chat);
-      } else if (msg2.text === "/list") {
-        await tgOwnerList(env, m2Chat);
-      } else if (msg2.text === "/unread") {
-        await tgOwnerUnread(env, m2Chat);
-      } else if (msg2.text === "/todo") {
-        await tgOwnerTodo(env, m2Chat);
-      } else if (msg2.text === "/done") {
-        await tgOwnerDone(env, m2Chat);
-      } else if (msg2.text === "/quick") {
-        await tgOwnerQuick(env, m2Chat, "");
-      } else if (msg2.text.startsWith("/quick ")) {
-        await tgOwnerQuick(env, m2Chat, msg2.text.slice(7).trim());
-      } else if (msg2.text.startsWith("/broadcast ")) {
-        await tgOwnerBroadcast(env, m2Chat, msg2.text.slice(11).trim());
-      } else if (msg2.text.startsWith("/poll ")) {
-        await tgOwnerPoll(env, m2Chat, msg2.text.slice(6).trim());
-      } else if (msg2.text.startsWith("/search ")) {
-        await tgOwnerSearch(env, m2Chat, msg2.text.slice(8).trim());
-      } else if (msg2.text === "/export") {
-        await tgOwnerExport(env, m2Chat);
-      } else if (msg2.text === "/help" || msg2.text === "/start") {
-        await tgCall(env, "sendMessage", {
-          chat_id: m2Chat,
-          text: "Особистий бот відгуків 🐍 — повний пульт керування\n\n/stats — зведена статистика\n/list — останні 5 відгуків із кнопками\n/unread — усі непрочитані відгуки\n/todo — робоча черга (нове + в роботі)\n/done — вирішені останні\n/search слово — пошук у відгуках\n/export — останні 200 відгуків у CSV\n/broadcast текст — новина всім користувачам бота (з підтвердженням)\n/poll питання | варіант1 | варіант2 — опитування всіх\n/quick текст — додати швидку відповідь; /quick — список і видалення\n\nПід кожним листом: ⭐ оцінка, ✅ прочитано, 🛠/✅ статус (автор отримує повіст), 💬 відповідь (можна шаблоном), 🔇 заглушити розсилки авторові, 🗑 видалити з підтвердженням. Листи з 📸 мають окремий скріншот.\n\nЩопонеділка о 9:00 UTC бот сам надсилає дайджест за тиждень.\n\nСкасувати будь-що — /cancel."
-        }, env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN);
-      } else {
-        await tgOwnerReply(env, m2Chat, msg2.text.trim());
-      }
+      /* Той самий пульт, що й у головному боті: рядок з /tg2 може бути
+         відповіддю в режимі rp: (tg_reply), решта — команди */
+      await handleOwnerConsoleText(env, m2Chat, msg2.text.trim());
     }
     return new Response("{}", { status: 200, headers: { "content-type": "application/json" } });
   }
