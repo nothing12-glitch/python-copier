@@ -315,6 +315,33 @@ print(sum(nums) / len(nums))`,
 5.25`
     },
     {
+      id: "zip", cat: "collections", term: "zip()",
+      def: {
+        uk: "Зшиває два (і більше) списки по позиціях у пари: перший з першим, другий з другим. Цикл by two lists одночасно — найчастіше саме zip.",
+        en: "Stitches two or more lists into pairs by position: first with first, second with second. Walking two lists at once is almost always zip.",
+        tr: "İki ya da daha çok listeyi konuma göre çiftler halinde birleştirir: birinci birinciyle, ikinci ikinciyle. İki listeyi birlikte gezmek neredeyse hep zip işidir."
+      },
+      code: `names = ["Olya", "Max"]
+grades = [12, 9]
+for n, g in zip(names, grades):
+    print(n, g)`,
+      out: `Olya 12
+Max 9`
+    },
+    {
+      id: "enumerate", cat: "collections", term: "enumerate()",
+      def: {
+        uk: "Дає елемент разом із його номером: (0, перший), (1, другий)… Зручніше й надійніше, ніж лічити індекс вручну.",
+        en: "Hands you each item together with its number: (0, first), (1, second)… Neater and safer than counting an index by hand.",
+        tr: "Her öğeyi numarasıyla birlikte verir: (0, birinci), (1, ikinci)… Elle sayaç tutmaktan daha derli toplu ve güvenlidir."
+      },
+      code: `for i, word in enumerate(["a", "b", "c"]):
+    print(i, word)`,
+      out: `0 a
+1 b
+2 c`
+    },
+    {
       id: "comprehension", cat: "collections", term: "[x for x in ...]",
       def: {
         uk: "Генератор списку будує новий список одним рядком: вираз, цикл і за бажанням умова if наприкінці. Замінює три-чотири рядки з append.",

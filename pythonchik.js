@@ -69,6 +69,8 @@
       copyChatL: "Скопіювати розмову",
       chatCopied: "Розмову скопійовано",
       meLabel: "Ти",
+      simplerBtn: "Простіше",
+      simplerAsk: "Поясни простіше, для початківця:",
       suggest: "Спробуй запитати:"
     },
     en: {
@@ -123,6 +125,8 @@
       copyChatL: "Copy the conversation",
       chatCopied: "Conversation copied",
       meLabel: "You",
+      simplerBtn: "Simpler",
+      simplerAsk: "Explain more simply, for a beginner:",
       suggest: "Try asking:"
     },
     tr: {
@@ -177,6 +181,8 @@
       copyChatL: "Sohbeti kopyala",
       chatCopied: "Sohbet kopyalandı",
       meLabel: "Sen",
+      simplerBtn: "Daha basit",
+      simplerAsk: "Yeni başlayana anlatır gibi daha basit anlat:",
       suggest: "Şunu sorabilirsin:"
     }
   };
@@ -1167,6 +1173,7 @@
       devStampEl = null, devTagEl = null, newChatBtn = null;
   let toTopBtn = null, countEl = null;
   let clearArmed = false, clearTimer = null;
+  let lastQ = "";
   function disarmClear() {
     clearArmed = false;
     clearTimeout(clearTimer);
@@ -1323,8 +1330,16 @@
     };
     up.addEventListener("click", () => done("up"));
     down.addEventListener("click", () => done("down"));
+    const simpler = el("button", "pychik-rate-btn", "🤔 " + tx("simplerBtn"));
+    simpler.type = "button";
+    simpler.addEventListener("click", () => {
+      if (!lastQ) return;
+      sfx("click");
+      ask(tx("simplerAsk") + " " + lastQ);
+    });
     row.appendChild(up);
     row.appendChild(down);
+    row.appendChild(simpler);
     bubble.appendChild(row);
   }
 
@@ -1628,6 +1643,7 @@
   function ask(question) {
     const q = String(question || "").trim();
     if (!q) return;
+    lastQ = q;
     if (panel && !panel.classList.contains("pychik-open")) open();
     addMsg("user", q);
     mood("think");
