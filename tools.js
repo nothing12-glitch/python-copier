@@ -10,7 +10,8 @@
       randNum: "Випадкове число", min: "Мін", max: "Макс", generate: "Згенерувати",
       coin: "Монетка", heads: "Орел", tails: "Решка", flip: "Підкинути",
       dice: "Кубик", roll: "Кинути", err: "Помилка", badRange: "Мін має бути менше за Макс",
-      pwd: "Генератор паролів", pwdLen: "Довжина", pwdGen: "Згенерувати", pwdCopy: "Копіювати", pwdCopied: "Скопійовано!"
+      pwd: "Генератор паролів", pwdLen: "Довжина", pwdGen: "Згенерувати", pwdCopy: "Копіювати", pwdCopied: "Скопійовано!",
+      pwdStrength: "Надійність", pwdS1: "слабкий", pwdS2: "терпний", pwdS3: "добрий", pwdS4: "мурований"
     },
     en: {
       nav: "Tools", title: "Tools", calc: "Calculator", conv: "Unit converter", rand: "Random",
@@ -19,7 +20,8 @@
       randNum: "Random number", min: "Min", max: "Max", generate: "Generate",
       coin: "Coin", heads: "Heads", tails: "Tails", flip: "Flip",
       dice: "Dice", roll: "Roll", err: "Error", badRange: "Min must be less than Max",
-      pwd: "Password generator", pwdLen: "Length", pwdGen: "Generate", pwdCopy: "Copy", pwdCopied: "Copied!"
+      pwd: "Password generator", pwdLen: "Length", pwdGen: "Generate", pwdCopy: "Copy", pwdCopied: "Copied!",
+      pwdStrength: "Strength", pwdS1: "weak", pwdS2: "fair", pwdS3: "good", pwdS4: "rock-solid"
     },
     tr: {
       nav: "Araçlar", title: "Araçlar", calc: "Hesap Makinesi", conv: "Birim dönüştürücü", rand: "Rastgele",
@@ -28,7 +30,8 @@
       randNum: "Rastgele sayı", min: "Min", max: "Maks", generate: "Oluştur",
       coin: "Para", heads: "Yazı", tails: "Tura", flip: "At",
       dice: "Zar", roll: "At", err: "Hata", badRange: "Min, Maks'tan küçük olmalı",
-      pwd: "Parola oluşturucu", pwdLen: "Uzunluk", pwdGen: "Oluştur", pwdCopy: "Kopyala", pwdCopied: "Kopyalandı!"
+      pwd: "Parola oluşturucu", pwdLen: "Uzunluk", pwdGen: "Oluştur", pwdCopy: "Kopyala", pwdCopied: "Kopyalandı!",
+      pwdStrength: "Güç", pwdS1: "zayıf", pwdS2: "idaresiz", pwdS3: "iyi", pwdS4: "kale gibi"
     }
   };
   const S = () => (global.I18n ? global.I18n.langMap(TL) : TL.uk);
@@ -281,7 +284,7 @@
     const rng = document.createElement("input");
     rng.type = "range";
     rng.min = 6; rng.max = 32; rng.step = 1; rng.value = pwdLen;
-    rng.oninput = () => { pwdLen = parseInt(rng.value, 10); lab.textContent = s.pwdLen + ": " + pwdLen; };
+    rng.oninput = () => { pwdLen = parseInt(rng.value, 10); lab.textContent = s.pwdLen + ": " + pwdLen; updStrength(); };
     lenRow.append(lab, rng);
     box.appendChild(lenRow);
 
@@ -289,6 +292,22 @@
     out.className = "pwd-out";
     out.textContent = genPwd(pwdLen);
     box.appendChild(out);
+
+    /* Смужка надійності: довжина — головний чинник, нехай буде видно */
+    const meter = document.createElement("div");
+    meter.className = "pwd-meter";
+    const fill = document.createElement("i");
+    const strengthLab = document.createElement("span");
+    meter.append(fill, strengthLab);
+    box.appendChild(meter);
+    const updStrength = () => {
+      const lvl = pwdLen < 8 ? 1 : pwdLen < 12 ? 2 : pwdLen < 20 ? 3 : 4;
+      const s2 = S();
+      fill.className = "lvl" + lvl;
+      fill.style.width = (lvl * 25) + "%";
+      strengthLab.textContent = s2.pwdStrength + ": " + s2["pwdS" + lvl];
+    };
+    updStrength();
 
     const btns = document.createElement("div");
     btns.className = "pwd-btns";
@@ -333,6 +352,19 @@
     if (!$("#calcBox")) return;
     render();
     document.addEventListener("langchange", render);
+    /* Калькулятор розуміє й клавіатуру: цифри, + - * / ( ) % .,
+       Enter чи = — дорівнює, Backspace — ⌫, Esc — C */
+    document.addEventListener("keydown", (e) => {
+      if (location.hash !== "#tools") return;
+      const ae = document.activeElement;
+      if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
+      const map = { "*": "\u{00D7}", "/": "\u{00F7}", "-": "\u{2212}", "+": "+", ".": ".", "(": "(", ")": ")", "%": "%" };
+      if (/^[0-9]$/.test(e.key)) { calcPress(e.key); e.preventDefault(); }
+      else if (map[e.key]) { calcPress(map[e.key]); e.preventDefault(); }
+      else if (e.key === "Enter" || e.key === "=") { calcPress("="); e.preventDefault(); }
+      else if (e.key === "Backspace") { calcPress("\u{232B}"); e.preventDefault(); }
+      else if (e.key === "Escape") { calcPress("C"); e.preventDefault(); }
+    });
   }
 
   global.Tools = { init };

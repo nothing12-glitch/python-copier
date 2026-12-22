@@ -1,6 +1,6 @@
 /* sw.js — Service Worker для офлайн-доступу.
    При зміні версії сайту піднімай CACHE_VERSION, щоб очистити старий кеш. */
-const CACHE_VERSION = "pc-v153";
+const CACHE_VERSION = "pc-v154";
 
 const STATIC_ASSETS = [
   "/",

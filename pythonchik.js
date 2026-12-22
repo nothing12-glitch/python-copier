@@ -746,6 +746,42 @@
       related: [
         { uk: "Як працює lambda?", en: "How does lambda work?", tr: "lambda nasıl çalışır?" }
       ]
+    },
+    {
+      kw: "count index порахувати скільки разів шукати в списку say index ara",
+      a: {
+        uk: "a.count(x) — скільки разів x трапляється в списку, a.index(x) — на якій позиції він уперше. index кине ValueError, якщо елемента немає — тоді спершу перевір через in.",
+        en: "a.count(x) is how often x appears in the list, a.index(x) is where it first shows up. index throws ValueError when the item is missing — check with in first.",
+        tr: "a.count(x) listenin içinde x'in kaç kez geçtiği, a.index(x) ise ilk nerede göründüğü. index öğe yoksa ValueError atar — önce in ile kontrol et."
+      },
+      code: "a = [1, 2, 2, 3]\nprint(a.count(2))   # 2\nprint(a.index(3))   # 3\nprint(5 in a)       # False",
+      related: [
+        { uk: "Як працює in?", en: "How does in work?", tr: "in nasıl çalışır?" }
+      ]
+    },
+    {
+      kw: "форматування чисел крапка з комою округлення до сотих .2f sayı format",
+      a: {
+        uk: "f\"{x:.2f}\" лишає два знаки після коми — класика для цін і відсотків. :.0f — без дробів, :>8 — вирівнювання вправо вісімкою.",
+        en: "f\"{x:.2f}\" keeps two digits after the dot — the classic for prices and percents. :.0f drops decimals, :>8 right-aligns to width 8.",
+        tr: "f\"{x:.2f}\" noktadan sonra iki basamak bırakır — fiyat ve yüzdelerin klasiği. :.0f ondalığı siler, :>8 sağa sekiz genişlikte hizalar."
+      },
+      code: "price = 19.999\nprint(f\"До сплати: {price:.2f} грн\")   # 20.00",
+      related: [
+        { uk: "Що таке f-рядок?", en: "What is an f-string?", tr: "f-dize nedir?" }
+      ]
+    },
+    {
+      kw: "while True нескінченний цикл вийти з меню menu sonsuz döngü",
+      a: {
+        uk: "while True — цикл без умови виходу, тому всередині обовʼязково має бути break (або return). Класика: меню, що питає, доки не введеш «q».",
+        en: "while True loops forever by design, so a break (or return) inside is mandatory. The classic: a menu that keeps asking until you type q.",
+        tr: "while True sonsuz döngüdür, içinde break (ya da return) şarttır. Klasik örnek: sen q yazana kadar soran menü."
+      },
+      code: "while True:\n    cmd = input(\">> \")\n    if cmd == \"q\":\n        break\n    print(\"Команда:\", cmd)",
+      related: [
+        { uk: "Як працює break?", en: "How does break work?", tr: "break nasıl çalışır?" }
+      ]
     }
   ];
 

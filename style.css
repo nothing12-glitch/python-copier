@@ -494,6 +494,13 @@ body.glass-on .ob-card{box-shadow:0 12px 40px rgba(0,0,0,.25);border:1px solid v
 .pwd-len label{font-size:13px;color:var(--md-on-surface-var);white-space:nowrap}
 .pwd-len input[type=range]{flex:1;accent-color:var(--md-primary)}
 .pwd-out{font-family:var(--md-mono);font-size:16px;text-align:center;padding:12px;background:var(--md-surface-dim);border-radius:12px;margin-bottom:12px;word-break:break-all;min-height:46px;color:var(--md-on-surface);user-select:all}
+.pwd-meter{display:flex;align-items:center;gap:8px;margin:-4px 0 12px}
+.pwd-meter i{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.12);flex:0 0 auto;max-width:100%;transition:width .2s ease,background .2s ease}
+.pwd-meter i.lvl1{width:25%;background:#ff8a80}
+.pwd-meter i.lvl2{width:50%;background:#ffd479}
+.pwd-meter i.lvl3{width:75%;background:#9ce8a5}
+.pwd-meter i.lvl4{width:100%;background:#7ce0d3}
+.pwd-meter span{font-size:11px;color:var(--md-on-surface-var,#b8b2c4);white-space:nowrap}
 .pwd-btns{display:flex;gap:8px}
 .pwd-btns .btn{flex:1}
 
