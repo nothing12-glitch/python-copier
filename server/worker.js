@@ -392,6 +392,10 @@ const MIGRATIONS = [
   "ALTER TABLE tg_draft ADD COLUMN photo TEXT",
   `CREATE TABLE IF NOT EXISTS tg_quick (
      id INTEGER PRIMARY KEY AUTOINCREMENT, body TEXT NOT NULL, created INTEGER NOT NULL
+   )`,
+  /* Реліз «один бот»: роль при вході (лише чат власника бачить вибір) */
+  `CREATE TABLE IF NOT EXISTS tg_role (
+     chat_id INTEGER PRIMARY KEY, role TEXT NOT NULL, updated INTEGER NOT NULL
    )`
 ];
 let schema = null;
@@ -1033,6 +1037,20 @@ async function tgLangSet(env, chatId, lang) {
   ).bind(chatId, lang, now()).run();
 }
 
+/* Роль у чаті: "admin" — консоль власника, "user" — звичайне меню.
+   Питати й перемикати можна лише чату власника (TG_CHAT_ID). */
+async function tgRoleGet(env, chatId) {
+  const r = await env.DB.prepare("SELECT role FROM tg_role WHERE chat_id = ?").bind(chatId).first();
+  return r && (r.role === "admin" || r.role === "user") ? r.role : null;
+}
+
+async function tgRoleSet(env, chatId, role) {
+  await env.DB.prepare(
+    "INSERT INTO tg_role (chat_id, role, updated) VALUES (?, ?, ?)" +
+    " ON CONFLICT(chat_id) DO UPDATE SET role = excluded.role, updated = excluded.updated"
+  ).bind(chatId, role, now()).run();
+}
+
 function fbLangKeyboard() {
   return { inline_keyboard: [[
     { text: "🇺🇦 Українська", callback_data: "lg:uk" },
@@ -1156,9 +1174,37 @@ async function tgStartMenu(env, chatId) {
   if (!lang) { await tgAskLang(env, chatId); return; }
   const t = L(lang);
   const off = await tgSubOff(env, chatId);
+  const kb = tgMenuKeyboard(t, off);
+  if (env.TG_CHAT_ID && String(chatId) === String(env.TG_CHAT_ID)) {
+    const role = await tgRoleGet(env, chatId);
+    kb.inline_keyboard.push(role === "admin"
+      ? [{ text: "🛡 Адмін-режим увімкнено — /help", callback_data: "noop" },
+         { text: "👤 Стати користувачем", callback_data: "rl:user" }]
+      : [{ text: "🛡 Увійти як Адмін", callback_data: "rl:admin" }]);
+  }
   await tgCall(env, "sendMessage", {
-    chat_id: chatId, text: t.menuTitle, reply_markup: tgMenuKeyboard(t, off)
+    chat_id: chatId, text: t.menuTitle, reply_markup: kb
   });
+}
+
+/* Вибір ролі перед входом — тільки для чату власника */
+async function tgAskRole(env, chatId) {
+  await tgCall(env, "sendMessage", {
+    chat_id: chatId,
+    text: "🐍 Цей чат — чат власника. Перед входом обери роль:\n\n" +
+      "🛡 Адмін — консоль відгуків: листи, /todo, /stats, відповіді авторам, шаблони, розсилки\n" +
+      "👤 Користувач — звичайне меню: анкета, квіз, «Мої відгуки»",
+    reply_markup: { inline_keyboard: [[
+      { text: "👤 Простий користувач", callback_data: "rl:user" },
+      { text: "🛡 Адмін", callback_data: "rl:admin" }
+    ]] }
+  }, env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN);
+}
+
+async function tgOwnerStart(env, chatId) {
+  const role = await tgRoleGet(env, chatId);
+  if (role) await tgStartMenu(env, chatId);
+  else await tgAskRole(env, chatId);
 }
 
 /* ---------- Python-квіз ---------- */
@@ -1567,7 +1613,7 @@ async function tgUserPhoto(env, msg) {
 
 /* Ознака «це команда пульта», а не звичайне повідомлення. Викликається лише
    для чату власника (TG_CHAT_ID): для решти чатів ці слова — просто текст. */
-const OWNER_CMD_RE = /^\/(stats|list|unread|todo|done|quick|broadcast|poll|search|export|help|cancel)(\s|$)/i;
+const OWNER_CMD_RE = /^\/(stats|list|unread|todo|done|quick|broadcast|poll|search|export|help|admin|user|cancel)(\s|$)/i;
 
 /* Текстові команди пульта власника. Спільні для /tg (головний бот) і /tg2
    (старий особистий бот — поки живий, його листи ще можна обробляти). */
@@ -1594,10 +1640,23 @@ async function handleOwnerConsoleText(env, chatId, text) {
     await tgOwnerSearch(env, chatId, text.slice(8).trim());
   } else if (text === "/export") {
     await tgOwnerExport(env, chatId);
+  } else if (text === "/admin") {
+    await tgRoleSet(env, chatId, "admin");
+    await tgCall(env, "sendMessage", {
+      chat_id: chatId,
+      text: "🛡 Адмін-режим увімкнено — пульт власника працює. Назад у меню користувача: /user"
+    }, env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN);
+    await handleOwnerConsoleText(env, chatId, "/help");
+  } else if (text === "/user") {
+    await tgRoleSet(env, chatId, "user");
+    await tgCall(env, "sendMessage", {
+      chat_id: chatId,
+      text: "👤 Режим користувача: звичайне меню, консольні команди вимкнено. Повернутись: /admin"
+    }, env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN);
   } else if (text === "/help") {
     await tgCall(env, "sendMessage", {
       chat_id: chatId,
-      text: "🐍 Консоль власника — прямо в головному боті, окремого бота не треба\n\n/stats — зведена статистика\n/todo — робоча черга (нове + в роботі)\n/list — останні 5 відгуків\n/unread — непрочитані\n/done — вирішені\n/search слово — пошук\n/export — 200 відгуків CSV\n/broadcast текст — новина всім (з підтвердженням)\n/poll питання | варіант1 | варіант2 — опитування\n/quick текст — швидка відповідь; /quick — список\n\nПід кожним листом: ⭐ оцінка, ✅ прочитано, 🛠/✅ статус (автор отримує повіст), 💬 відповідь (можна шаблоном), 🔇 заглушити, 🗑 видалити. Листи з 📸 мають окремий скріншот.\n\nЩопонеділка о 9:00 UTC — автоматичний дайджест.\nУ режимі відповіді будь-який текст летить авторові; /cancel — вийти.\nЯкщо хочеш сам залишити відгук — /start."
+      text: "🐍 Консоль власника — прямо в головному боті, окремого бота не треба\n\n/stats — зведена статистика\n/todo — робоча черга (нове + в роботі)\n/list — останні 5 відгуків\n/unread — непрочитані\n/done — вирішені\n/search слово — пошук\n/export — 200 відгуків CSV\n/broadcast текст — новина всім (з підтвердженням)\n/poll питання | варіант1 | варіант2 — опитування\n/quick текст — швидка відповідь; /quick — список\n\nРоль: /admin — цей пульт, /user — звичайне меню, /start — меню з перемикачем\n\nПід кожним листом: ⭐ оцінка, ✅ прочитано, 🛠/✅ статус (автор отримує повіст), 💬 відповідь (можна шаблоном), 🔇 заглушити, 🗑 видалити. Листи з 📸 мають окремий скріншот.\n\nЩопонеділка о 9:00 UTC — автоматичний дайджест.\nУ режимі відповіді будь-який текст летить авторові; /cancel — вийти.\nЯкщо хочеш сам залишити відгук — /start."
     }, env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN);
   } else {
     await tgOwnerReply(env, chatId, text.trim());
@@ -2054,6 +2113,15 @@ async function handle2(request, env, ctx) {
       /* Листи головного бота в його ж чаті — правимо markup токеном бота1 */
       await ensureSchema(env);
       await handleOwnerMiscCallback(env, cq, env.TG_BOT_TOKEN);
+    } else if (ownerCq && /^rl:(user|admin)$/.test(data)) {
+      await ensureSchema(env);
+      await tgRoleSet(env, chatId, data.slice(3));
+      await tgCall(env, "answerCallbackQuery", {
+        callback_query_id: cq.id,
+        text: data === "rl:admin" ? "🛡 Адмін-режим увімкнено" : "👤 Режим користувача"
+      }, env.TG_BOT_TOKEN);
+      if (data === "rl:admin") await handleOwnerConsoleText(env, chatId, "/help");
+      else await tgStartMenu(env, chatId);
     } else if (cq && /^(fc:|fr:|fs$|lg:|my$|lang$|mn:|qz:|pv:|th:)/.test(data)) {
       await ensureSchema(env);
       await handleFbFormCallback(env, cq);
@@ -2063,17 +2131,23 @@ async function handle2(request, env, ctx) {
       await ensureSchema(env);
       const ownerChat = msg.chat && String(msg.chat.id) === String(env.TG_CHAT_ID);
       const txt = String(msg.text).trim();
-      /* Чат власника: команди пульта й текст у режимі відповіді — консоль;
-         решта (навіть /start) — звичайний користувацький шлях */
+      /* Чат власника: спершу роль (🛡 Адмін / 👤 Користувач). Консольні
+         команди — лише в адмін-режимі, /admin|/user — завжди, текст у
+         режимі відповіді (tg_reply) — теж. Решта — звичайний шлях. */
       let consoleRoute = false;
+      let ownerStart = false;
       if (ownerChat) {
-        consoleRoute = OWNER_CMD_RE.test(txt);
+        const role = await tgRoleGet(env, msg.chat.id);
+        consoleRoute = /^\/(admin|user)(\s|$)/i.test(txt) ||
+          (role === "admin" && OWNER_CMD_RE.test(txt));
         if (!consoleRoute && !txt.startsWith("/")) {
           const pending = await env.DB.prepare("SELECT fid FROM tg_reply WHERE chat_id = ?").bind(msg.chat.id).first();
           consoleRoute = !!pending;
         }
+        if (!consoleRoute && (txt === "/start" || txt === "/menu" || txt === "/role")) ownerStart = true;
       }
       if (consoleRoute) await handleOwnerConsoleText(env, msg.chat.id, txt);
+      else if (ownerStart) await tgOwnerStart(env, msg.chat.id);
       else await tgUserFlow(env, msg);
     } else if (msg && msg.photo) {
       await ensureSchema(env);

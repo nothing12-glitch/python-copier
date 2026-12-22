@@ -3,10 +3,22 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.68";
+  const VERSION = "26.12.69";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.69": {
+      uk: [
+        "Бот тепер питає роль перед входом: у чаті власника /start показує вибір «🛡 Адмін» чи «👤 Користувач» — адмін бачить консоль відгуків і всі команди, а в режимі користувача бот поводиться як звичайний. Перемикач живе й у меню, плюс команди /admin і /user",
+        "Листи-відгуки й кнопки під ними (статус, відповідь, видалення) тепер гарантовано в головному боті — жодного другого бота, жодних службових чатів"
+      ],
+      en: [
+        "The bot now asks for your role before entering: in the owner's chat /start offers \"🛡 Admin\" or \"👤 User\" — admin unlocks the feedback console and all commands, while user mode behaves exactly like a regular chat. A toggle also lives in the menu, plus /admin and /user commands"
+      ],
+      tr: [
+        "Bot artık girişten önce rol soruyor: sahip sohbetinde /start \"🛡 Yönetici\" ya da \"👤 Kullanıcı\" seçeneği sunuyor — yönetici geri bildirim konsolunu ve tüm komutları açar, kullanıcı modu sıradan sohbet gibi davranır. Geçiş menüde de var, ayrıca /admin ve /user komutları mevcut"
+      ]
+    },
     "26.12.68": {
       uk: [
         "Один бот замість двох: консоль власника переїхала прямо в головний бот @nothing_pc_feedback_bot — усі листи про відгуки й команди (/todo, /quick, /stats, відповіді) тепер в одному чаті, а /help показує шпаргалку. Другий бот більше не потрібен",
