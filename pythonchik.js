@@ -61,6 +61,7 @@
       errChip: "Поясни останню помилку",
       factChip: "Цікавий факт",
       newChatL: "Нова розмова",
+      toTopL: "До початку розмови",
       suggest: "Спробуй запитати:"
     },
     en: {
@@ -107,6 +108,7 @@
       errChip: "Explain my last error",
       factChip: "Fun fact",
       newChatL: "New chat",
+      toTopL: "Back to the start of the chat",
       suggest: "Try asking:"
     },
     tr: {
@@ -153,6 +155,7 @@
       errChip: "Son hatamı açıkla",
       factChip: "İlginç bilgi",
       newChatL: "Yeni sohbet",
+      toTopL: "Sohbetin başına dön",
       suggest: "Şunu sorabilirsin:"
     }
   };
@@ -961,6 +964,10 @@
       sayTextEl = null, sayCountEl = null,
       sayPrevBtn = null, sayAutoBtn = null, sayNextBtn = null, saySkipBtn = null,
       devStampEl = null, devTagEl = null, newChatBtn = null;
+  let toTopBtn = null;
+  /* Історія введених питань: стрілки вгору/вниз гортають її, як у терміналі */
+  const inputHist = [];
+  let histIdx = -1, histDraft = "";
   let ctx = { section: "home" };
   let thinkTimer = null;
 
@@ -1069,11 +1076,22 @@
     container.appendChild(wrap);
   }
 
+  /* `ось так` у відповідях перетворюємо на моноширинні вставки — так читаць
+     одразу бачить назви функцій і ключові слова, а не просто лапки. */
+  function setBubbleText(bubble, text) {
+    const parts = String(text).split(/`([^`\n]{1,80})`/);
+    if (parts.length === 1) { bubble.textContent = text; return; }
+    parts.forEach((p, i) => {
+      if (i % 2) bubble.appendChild(el("code", "pychik-inl", p));
+      else if (p) bubble.appendChild(document.createTextNode(p));
+    });
+  }
+
   function addMsg(who, text, code, suggestions, note) {
     if (!msgsEl) return null;
     const m = el("div", "pychik-msg pychik-msg-" + who);
     const bubble = el("div", who === "bot" ? "pychik-bubble pychik-bubble-bot" : "pychik-bubble pychik-bubble-user");
-    bubble.textContent = text;
+    setBubbleText(bubble, text);
     m.appendChild(bubble);
     if (code) addCodeBlock(bubble, code);
     if (note) {
@@ -2086,6 +2104,20 @@
     msgsEl = el("div", "pychik-msgs");
     panel.appendChild(msgsEl);
 
+    /* Гортаєш чат угору — з'являється ґудзик «назад до початку» */
+    toTopBtn = el("button", "pychik-totop");
+    toTopBtn.type = "button";
+    toTopBtn.innerHTML = '<span class="material-icons">expand_less</span>';
+    toTopBtn.setAttribute("aria-label", tx("toTopL"));
+    toTopBtn.addEventListener("click", () => {
+      sfx("click");
+      msgsEl.scrollTo({ top: 0, behavior: slowMotion() ? "auto" : "smooth" });
+    });
+    panel.appendChild(toTopBtn);
+    msgsEl.addEventListener("scroll", () => {
+      toTopBtn.classList.toggle("pychik-totop-on", msgsEl.scrollTop > 160);
+    }, { passive: true });
+
     chipsEl = el("div", "pychik-chips");
     panel.appendChild(chipsEl);
 
@@ -2095,7 +2127,19 @@
     inputEl.placeholder = tx("placeholder");
     inputEl.maxLength = 2000;
     inputEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") sendInput();
+      if (e.key === "Enter") { sendInput(); return; }
+      /* Стрілки вгору/вниз — як у терміналі: гортають власні попередні питання */
+      if (e.key === "ArrowUp" && inputHist.length) {
+        if (histIdx === -1) { histDraft = inputEl.value; histIdx = inputHist.length; }
+        if (histIdx > 0) histIdx--;
+        inputEl.value = inputHist[histIdx];
+        e.preventDefault();
+      } else if (e.key === "ArrowDown" && histIdx !== -1) {
+        histIdx++;
+        if (histIdx >= inputHist.length) { histIdx = -1; inputEl.value = histDraft; }
+        else inputEl.value = inputHist[histIdx];
+        e.preventDefault();
+      }
     });
     const sendBtn = el("button", "pychik-send", tx("send"));
     sendBtn.type = "button";
@@ -2208,6 +2252,11 @@
     const q = inputEl.value.trim();
     if (!q) return;
     inputEl.value = "";
+    if (inputHist[inputHist.length - 1] !== q) {
+      inputHist.push(q);
+      if (inputHist.length > 50) inputHist.shift();
+    }
+    histIdx = -1;
     ask(q);
   }
 

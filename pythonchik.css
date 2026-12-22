@@ -165,6 +165,45 @@ body.focus-mode .pychik-fab { opacity: 0; pointer-events: none; }
   cursor: grabbing;
   user-select: none;
 }
+
+/* ґудзик «до початку розмови» — спливає, коли загортаєш угору */
+.pychik-totop {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-6px);
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--nu-line, var(--md-outline-var, rgba(255, 255, 255, .14)));
+  border-radius: 50%;
+  background: var(--nu-surface-solid, var(--md-surface, #14101f));
+  color: var(--md-on-surface-var, #b8b2c4);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s ease, transform .15s ease;
+}
+.pychik-totop.pychik-totop-on {
+  opacity: .95;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+.pychik-totop:hover { color: var(--md-primary, #6750a4); }
+.pychik-totop .material-icons { font-size: 20px; }
+
+/* `моноширинна вставка` просто в тексті відповіді */
+.pychik-inl {
+  font-family: var(--md-mono, "Space Mono", ui-monospace, Consolas, monospace);
+  font-size: 12.5px;
+  background: rgba(0, 0, 0, .32);
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 6px;
+  padding: 1px 5px;
+  color: #d7f5d7;
+}
 .pychik-msg { display: flex; }
 .pychik-msg-bot { justify-content: flex-start; }
 .pychik-msg-user { justify-content: flex-end; }
