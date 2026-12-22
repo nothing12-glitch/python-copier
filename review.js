@@ -261,6 +261,25 @@
     if (!stageEl) return;
     ready = true;
     stageEl.addEventListener("click", onClick);
+    /* Клавіатура для швидких сесій: Enter — показати відповідь,
+       1/2/3 — знову / добре / легко, як в Anki */
+    document.addEventListener("keydown", (e) => {
+      if (!session) return;
+      const ae = document.activeElement;
+      if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
+      if (location.hash !== "#review") return;
+      if (!session.revealed) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          session.revealed = true;
+          sfx("pop");
+          render();
+        }
+        return;
+      }
+      const g = { "1": "again", "2": "good", "3": "easy" }[e.key];
+      if (g) { e.preventDefault(); grade(g); }
+    });
     const resetBtn = $("#reviewReset");
     if (resetBtn) resetBtn.addEventListener("click", () => {
       if (window.confirm(t("review.reset") + "?")) global.Review.reset();

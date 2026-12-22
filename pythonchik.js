@@ -659,6 +659,42 @@
       related: [
         { uk: "Як працює return?", en: "How does return work?", tr: "return nasıl çalışır?" }
       ]
+    },
+    {
+      kw: "comprehension генератор списку компріхенд список з циклу list comprehension liste anlama",
+      a: {
+        uk: "Генератор списку — це цикл, що народжує список в один рядок: [x*x for x in a if x > 0]. Читается як речення: «візьми x·x для кожного x, якщо x додатний».",
+        en: "A list comprehension is a loop that births a list in one line: [x*x for x in a if x > 0]. Read it as a sentence: take x·x for every x where x is positive.",
+        tr: "liste çıkarımı tek satırda liste üreten bir döngüdür: [x*x for x in a if x > 0]. Cümle gibi okunur: her x için x·x, yeter ki x pozitif olsun."
+      },
+      code: "nums = [1, 2, 3, 4, 5]\nsq = [x * x for x in nums]\neven = [x for x in nums if x % 2 == 0]\nprint(sq, even)",
+      related: [
+        { uk: "Як працює for?", en: "How does for work?", tr: "for nasıl çalışır?" }
+      ]
+    },
+    {
+      kw: "keys values items get словник метод метод字典 sözlük anahtarlar",
+      a: {
+        uk: "Словник відкривається трьома ключами: keys() — усі ключі, values() — усі значення, items() — пари для циклу. А get(k) повертає значення або заготовку замість помилки, коли ключа немає.",
+        en: "A dictionary opens with three keys: keys() lists all keys, values() all values, items() gives pairs for loops. And get(k) returns the value or a fallback instead of crashing on a missing key.",
+        tr: "sözlük üç anahtarla açılır: keys() tüm anahtarları, values() tüm değerleri, items() döngü için çiftleri verir. get(k) ise anahtar yoksa çökmek yerine yedek değer döndürür."
+      },
+      code: "g = {\"uk\": \"Привіт\", \"tr\": \"Merhaba\"}\nprint(g.get(\"de\", \"—\"))   # без помилки: —\nfor lang, word in g.items():\n    print(lang, word)",
+      related: [
+        { uk: "Що таке словник?", en: "What is a dict?", tr: "sözlük nedir?" }
+      ]
+    },
+    {
+      kw: "union intersection difference об'єднання перетин різниця множества күмел кesişim",
+      a: {
+        uk: "Множини рахують як на гуртожку: union (|) — усе разом без дублів, intersection (&) — спільне, difference (-) — що є в однієї, але не в іншої.",
+        en: "Sets do kitchen math: union (|) merges without duplicates, intersection (&) keeps what is shared, difference (-) leaves what only the first set has.",
+        tr: "kümeler mutfak matematiği yapar: birleşim (|) tekrarları siler, kesişim (&) ortakları bırakır, fark (-) yalnız ilk kümede olanları verir."
+      },
+      code: "a = {1, 2, 3}\nb = {3, 4}\nprint(a | b)   # {1, 2, 3, 4}\nprint(a & b)   # {3}\nprint(a - b)   # {1, 2}",
+      related: [
+        { uk: "Що таке множина?", en: "What is a set?", tr: "kümeler nedir?" }
+      ]
     }
   ];
 
@@ -2389,6 +2425,13 @@
     document.body.appendChild(root);
 
     document.addEventListener("keydown", (e) => {
+      /* Alt+P — миттєво відкрити/закрити Пайтончика (літера P і в українській
+         розкладці на тій самій клавіші: «а») */
+      if (e.altKey && !e.ctrlKey && !e.metaKey && /^[pPаА]$/.test(e.key)) {
+        e.preventDefault();
+        toggle();
+        return;
+      }
       if (e.key === "Escape") {
         if (tutor) { endTour(false); return; }
         /* Esc у незаповненому полі закриває панель; з текстом — спершу
