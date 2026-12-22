@@ -65,6 +65,7 @@
       rateUpL: "Допомогло",
       rateDownL: "Не допомогло",
       rateThanks: "Дякую! Записав собі на майбутнє",
+      clearAsk: "Тисни ще раз, щоб стерти все",
       suggest: "Спробуй запитати:"
     },
     en: {
@@ -115,6 +116,7 @@
       rateUpL: "This helped",
       rateDownL: "This did not help",
       rateThanks: "Thanks! Noted for the future",
+      clearAsk: "Click again to erase everything",
       suggest: "Try asking:"
     },
     tr: {
@@ -165,6 +167,7 @@
       rateUpL: "İşime yaradı",
       rateDownL: "Yaramadı",
       rateThanks: "Teşekkürler! İlerisi için not aldım",
+      clearAsk: "Her şeyi silmek için tekrar bas",
       suggest: "Şunu sorabilirsin:"
     }
   };
@@ -1046,6 +1049,15 @@
       sayPrevBtn = null, sayAutoBtn = null, sayNextBtn = null, saySkipBtn = null,
       devStampEl = null, devTagEl = null, newChatBtn = null;
   let toTopBtn = null, countEl = null;
+  let clearArmed = false, clearTimer = null;
+  function disarmClear() {
+    clearArmed = false;
+    clearTimeout(clearTimer);
+    if (!newChatBtn) return;
+    newChatBtn.classList.remove("pychik-armed");
+    newChatBtn.innerHTML = '<span class="material-icons">restart_alt</span>';
+    newChatBtn.setAttribute("aria-label", tx("newChatL"));
+  }
   /* Історія введених питань: стрілки вгору/вниз гортають її, як у терміналі */
   const inputHist = [];
   let histIdx = -1, histDraft = "";
@@ -2206,7 +2218,22 @@
     newChatBtn.type = "button";
     newChatBtn.innerHTML = '<span class="material-icons">restart_alt</span>';
     newChatBtn.setAttribute("aria-label", tx("newChatL"));
-    newChatBtn.addEventListener("click", () => { sfx("click"); clearChat(); });
+    newChatBtn.addEventListener("click", () => {
+      /* Випадковий клік не повинен спалювати розмову: перший друк —
+         «впевнений?», другий (або таймер у 3 с) — справді стирає */
+      if (!clearArmed && msgsEl && msgsEl.querySelectorAll(".pychik-msg").length > 1) {
+        clearArmed = true;
+        newChatBtn.classList.add("pychik-armed");
+        newChatBtn.innerHTML = '<span class="material-icons">delete_forever</span>';
+        newChatBtn.setAttribute("aria-label", tx("clearAsk"));
+        clearTimeout(clearTimer);
+        clearTimer = setTimeout(disarmClear, 3000);
+        return;
+      }
+      disarmClear();
+      sfx("click");
+      clearChat();
+    });
     head.appendChild(newChatBtn);
     const closeBtn = el("button", "pychik-close", "\u00D7");
     closeBtn.type = "button";

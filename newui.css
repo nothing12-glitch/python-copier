@@ -152,6 +152,7 @@ body[data-style="new"] .appbar-search input::-webkit-search-cancel-button{-webki
 .search-row-kind{margin-left:auto;font-size:11px;color:var(--nu-faint);text-transform:uppercase;letter-spacing:.06em}
 .search-row-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .search-empty{padding:14px 12px;font-size:13px;color:var(--nu-dim)}
+.search-recent-label{padding:10px 12px 4px;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--nu-dim, #9a93a8)}
 
 /* ===== Бічна панель (sidebar) ===== */
 body[data-style="new"] .navrail{

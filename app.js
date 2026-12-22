@@ -6,13 +6,31 @@
   const $ = (s) => document.querySelector(s);
   const t = (k, vars) => (global.I18n ? global.I18n.t(k, vars) : k);
 
+  /* Тости чекають у черзі: раніше другий перезаписував перший, і людина
+     не бачила нічого. Повтор того самого тексту лише подовжує показ. */
+  const toastQueue = [];
+  let toastBusy = false;
   function toast(msg) {
     const el = $("#toast");
     if (!el) return;
+    if (toastBusy) {
+      if (el.textContent === msg) { clearTimeout(el._t); el._t = setTimeout(() => hideToast(el), 2200); return; }
+      if (toastQueue.length < 4) toastQueue.push(msg);
+      return;
+    }
+    showToast(el, msg);
+  }
+  function showToast(el, msg) {
+    toastBusy = true;
     el.textContent = msg;
     el.classList.add("show");
     clearTimeout(el._t);
-    el._t = setTimeout(() => el.classList.remove("show"), 2200);
+    el._t = setTimeout(() => hideToast(el), 2200);
+  }
+  function hideToast(el) {
+    el.classList.remove("show");
+    toastBusy = false;
+    if (toastQueue.length) showToast(el, toastQueue.shift());
   }
 
   /* Код помилки входу → свій рядок. Один текст на всі випадки змушує людину
@@ -755,21 +773,69 @@
     function pick(it) {
       if (!it) return;
       try { it.run(); } catch (e) { console.warn("search pick", e); }
+      pushRecent(it.name);
       input.value = "";
       close();
       input.blur();
       document.body.classList.remove("search-open");
     }
 
+    /* Нещодавні вибори: порожній рядок пошуку тепер не порожнеча,
+       а підказка «куди ти щойно ходив». */
+    const RECENT_KEY = "app.searchRecent";
+    function loadRecent() {
+      try {
+        const a = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+        return Array.isArray(a) ? a.filter((n) => typeof n === "string").slice(0, 5) : [];
+      } catch (e) { return []; }
+    }
+    function pushRecent(name) {
+      const a = loadRecent().filter((n) => n !== name);
+      a.unshift(name);
+      try { localStorage.setItem(RECENT_KEY, JSON.stringify(a.slice(0, 5))); } catch (e) {}
+    }
+    function renderRecent() {
+      const names = loadRecent();
+      pop.innerHTML = "";
+      if (!names.length) return false;
+      const label = document.createElement("div");
+      label.className = "search-recent-label";
+      label.textContent = t("search.recent");
+      pop.appendChild(label);
+      names.forEach((name) => {
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "search-row";
+        const ico = document.createElement("span");
+        ico.className = "material-icons";
+        ico.textContent = "history";
+        const nm = document.createElement("span");
+        nm.className = "search-row-name";
+        nm.textContent = name;
+        row.append(ico, nm);
+        row.addEventListener("mousedown", (e) => { e.preventDefault(); });
+        row.addEventListener("click", () => {
+          input.value = name;
+          hot = 0;
+          render(fill(name));
+          pop.hidden = false;
+          input.focus();
+        });
+        pop.appendChild(row);
+      });
+      return true;
+    }
+
     input.addEventListener("input", () => {
       const q = input.value.trim();
-      if (!q) { close(); return; }
+      if (!q) { if (renderRecent()) pop.hidden = false; else close(); return; }
       hot = 0;
       render(fill(q));
       pop.hidden = false;
     });
     input.addEventListener("focus", () => {
       if (input.value.trim()) { render(fill(input.value)); pop.hidden = false; }
+      else if (renderRecent()) pop.hidden = false;
     });
     input.addEventListener("keydown", (e) => {
       const rows = pop.querySelectorAll(".search-row");

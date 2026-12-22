@@ -194,6 +194,12 @@ body.focus-mode .pychik-fab { opacity: 0; pointer-events: none; }
 .pychik-totop:hover { color: var(--md-primary, #6750a4); }
 .pychik-totop .material-icons { font-size: 20px; }
 
+/* «впевнений?» стан кнопки 🧹 — перший друк лише озброює */
+.pychik-head-btn.pychik-armed {
+  color: #ff8a80;
+  background: rgba(255, 138, 128, .14);
+}
+
 /* 👍/👎 під найсвіжішою відповідью */
 .pychik-rate { display: flex; gap: 2px; margin-top: 4px; }
 .pychik-rate-btn {
