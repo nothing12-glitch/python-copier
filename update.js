@@ -3,10 +3,21 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.62";
+  const VERSION = "26.12.63";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.63": {
+      uk: [
+        "Мовне плато: неповні переклади тепер чесно позначені BETA у виборі мови, а найпомітніші підписи (налаштування, довідка, пошук, ігри, новорічний лічильник) дотягнуті ще 21 мовою. Виправлено також змішане українсько-англійське визначення «zip» у словнику"
+      ],
+      en: [
+        "The language pass: partly translated languages now carry an honest BETA badge in the picker, and the most visible labels (settings, help, search, games, the New-year counter) were topped up across 21 languages. The mixed Ukrainian-English \"zip\" glossary entry was fixed too"
+      ],
+      tr: [
+        "Dil hamlesi: eksik çeviriler artık dil seçicide dürüstçe BETA rozeti taşıyor ve en görünür etiketler (ayarlar, yardım, arama, oyunlar, yılbaşı sayacı) 21 dilde tamamlandı. Ayrıca karışık dilli \"zip\" sözlük maddesi düzeltildi"
+      ]
+    },
     "26.12.62": {
       uk: [
         "Новий інструмент — «Різниця дат»: два дати, і ось тобі й дні різниці, і приблизно роками-місяцями. Міні-квіз Пайтончика тепер капає XP у сезон. А база знань поповнилася *args/**kwargs та else/finally у try"

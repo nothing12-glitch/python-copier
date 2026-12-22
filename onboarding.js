@@ -153,9 +153,9 @@
     const list = document.createElement("div");
     list.className = "ob-langs";
     const cur = global.I18n ? global.I18n.lang : "uk";
-    (global.I18n && global.I18n.langs ? global.I18n.langs : [["uk", "Українська"], ["en", "English"], ["tr", "Türkçe"]]).forEach(([code, name]) => {
+    (global.I18n && global.I18n.langs ? global.I18n.langs : [["uk", "Українська"], ["en", "English"], ["tr", "Türkçe"]]).forEach(([code, name, beta]) => {
       const b = document.createElement("button");
-      b.textContent = name;
+      b.textContent = name + (beta ? " · BETA" : "");
       // позначаємо мову, яку вже визначено з телефону, щоб людина бачила вибір
       if (code === cur) {
         b.classList.add("is-current");

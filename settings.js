@@ -277,9 +277,9 @@
     else if (item.type === "select") {
       const sel = document.createElement("select"); sel.className = "md-select"; sel.dataset.set = item.id;
       const opts = item.fromLangs ? langRows() : item.options;
-      opts.forEach(([v, lk]) => {
+      opts.forEach(([v, lk, beta]) => {
         const o = document.createElement("option"); o.value = v;
-        o.textContent = lk.startsWith("set.") || lk.startsWith("settings.") ? t(lk) : lk;
+        o.textContent = (lk.startsWith("set.") || lk.startsWith("settings.") ? t(lk) : lk) + (beta ? " · BETA" : "");
         sel.appendChild(o);
       });
       sel.value = String(item.id === "language" ? (state.language || global.I18n.lang) : (state[item.id] == null ? "" : state[item.id]));
