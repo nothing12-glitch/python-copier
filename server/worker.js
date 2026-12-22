@@ -1613,7 +1613,11 @@ async function tgUserPhoto(env, msg) {
 
 /* Ознака «це команда пульта», а не звичайне повідомлення. Викликається лише
    для чату власника (TG_CHAT_ID): для решти чатів ці слова — просто текст. */
-const OWNER_CMD_RE = /^\/(stats|list|unread|todo|done|quick|broadcast|poll|search|export|help|admin|user|cancel)(\s|$)/i;
+const OWNER_CMD_RE = /^\/(stats|list|unread|todo|done|quick|broadcast|poll|search|export|help|cancel)(\s|$)/i;
+/* Таємний вхід у консоль виглядає як безневинна пітон-шутка: /pep8 — 🛡 Адмін,
+   /pep8 off — 👤 Користувач. Працює лише в чаті власника (TG_CHAT_ID);
+   у всіх решту чатів «/pep8» — просто текст, на який бот відповідає меню. */
+const OWNER_SECRET_RE = /^\/pep8(\s|$)/i;
 
 /* Текстові команди пульта власника. Спільні для /tg (головний бот) і /tg2
    (старий особистий бот — поки живий, його листи ще можна обробляти). */
@@ -1640,23 +1644,25 @@ async function handleOwnerConsoleText(env, chatId, text) {
     await tgOwnerSearch(env, chatId, text.slice(8).trim());
   } else if (text === "/export") {
     await tgOwnerExport(env, chatId);
-  } else if (text === "/admin") {
-    await tgRoleSet(env, chatId, "admin");
-    await tgCall(env, "sendMessage", {
-      chat_id: chatId,
-      text: "🛡 Адмін-режим увімкнено — пульт власника працює. Назад у меню користувача: /user"
-    }, env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN);
-    await handleOwnerConsoleText(env, chatId, "/help");
-  } else if (text === "/user") {
-    await tgRoleSet(env, chatId, "user");
-    await tgCall(env, "sendMessage", {
-      chat_id: chatId,
-      text: "👤 Режим користувача: звичайне меню, консольні команди вимкнено. Повернутись: /admin"
-    }, env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN);
+  } else if (OWNER_SECRET_RE.test(text)) {
+    if (/^\/pep8\s+off\b/i.test(text)) {
+      await tgRoleSet(env, chatId, "user");
+      await tgCall(env, "sendMessage", {
+        chat_id: chatId,
+        text: "👤 Режим користувача: звичайне меню, консольні команди вимкнено. Таємний вхід назад: /pep8"
+      }, env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN);
+    } else {
+      await tgRoleSet(env, chatId, "admin");
+      await tgCall(env, "sendMessage", {
+        chat_id: chatId,
+        text: "🛡 Адмін-режим увімкнено — пульт власника працює. Назад у користувача: /pep8 off"
+      }, env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN);
+      await handleOwnerConsoleText(env, chatId, "/help");
+    }
   } else if (text === "/help") {
     await tgCall(env, "sendMessage", {
       chat_id: chatId,
-      text: "🐍 Консоль власника — прямо в головному боті, окремого бота не треба\n\n/stats — зведена статистика\n/todo — робоча черга (нове + в роботі)\n/list — останні 5 відгуків\n/unread — непрочитані\n/done — вирішені\n/search слово — пошук\n/export — 200 відгуків CSV\n/broadcast текст — новина всім (з підтвердженням)\n/poll питання | варіант1 | варіант2 — опитування\n/quick текст — швидка відповідь; /quick — список\n\nРоль: /admin — цей пульт, /user — звичайне меню, /start — меню з перемикачем\n\nПід кожним листом: ⭐ оцінка, ✅ прочитано, 🛠/✅ статус (автор отримує повіст), 💬 відповідь (можна шаблоном), 🔇 заглушити, 🗑 видалити. Листи з 📸 мають окремий скріншот.\n\nЩопонеділка о 9:00 UTC — автоматичний дайджест.\nУ режимі відповіді будь-який текст летить авторові; /cancel — вийти.\nЯкщо хочеш сам залишити відгук — /start."
+      text: "🐍 Консоль власника — прямо в головному боті, окремого бота не треба\n\n/stats — зведена статистика\n/todo — робоча черга (нове + в роботі)\n/list — останні 5 відгуків\n/unread — непрочитані\n/done — вирішені\n/search слово — пошук\n/export — 200 відгуків CSV\n/broadcast текст — новина всім (з підтвердженням)\n/poll питання | варіант1 | варіант2 — опитування\n/quick текст — швидка відповідь; /quick — список\n\nРоль: /pep8 — увійти в цей пульт, /pep8 off — назад у користувача, /start — меню з перемикачем\n\nПід кожним листом: ⭐ оцінка, ✅ прочитано, 🛠/✅ статус (автор отримує повіст), 💬 відповідь (можна шаблоном), 🔇 заглушити, 🗑 видалити. Листи з 📸 мають окремий скріншот.\n\nЩопонеділка о 9:00 UTC — автоматичний дайджест.\nУ режимі відповіді будь-який текст летить авторові; /cancel — вийти.\nЯкщо хочеш сам залишити відгук — /start."
     }, env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN);
   } else {
     await tgOwnerReply(env, chatId, text.trim());
@@ -2138,7 +2144,7 @@ async function handle2(request, env, ctx) {
       let ownerStart = false;
       if (ownerChat) {
         const role = await tgRoleGet(env, msg.chat.id);
-        consoleRoute = /^\/(admin|user)(\s|$)/i.test(txt) ||
+        consoleRoute = OWNER_SECRET_RE.test(txt) ||
           (role === "admin" && OWNER_CMD_RE.test(txt));
         if (!consoleRoute && !txt.startsWith("/")) {
           const pending = await env.DB.prepare("SELECT fid FROM tg_reply WHERE chat_id = ?").bind(msg.chat.id).first();

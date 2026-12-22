@@ -3,20 +3,31 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.69";
+  const VERSION = "26.12.70";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.70": {
+      uk: [
+        "Власний пульт телепортувався за таємною командою: жодних вгадуваних /admin чи /user — вхід і вихід із адмін-режиму тепер ховаються за невинною пітон-шуткою, а в чужих чатах вона лишається просто текстом"
+      ],
+      en: [
+        "The owner console moved behind a secret slash command: no guessable /admin or /user anymore — entering and leaving admin mode now hides behind an innocent Python joke, and in anyone else's chat that command stays just text"
+      ],
+      tr: [
+        "Sahip konsolu gizli bir komutun arkasına taşındı: artık tahmin edilebilir /admin ya da /user yok — yönetici moduna giriş ve çıkış masum bir Python şakasının ardına saklandı, başka sohbetlerde o komut yalnızca düz metin"
+      ]
+    },
     "26.12.69": {
       uk: [
-        "Бот тепер питає роль перед входом: у чаті власника /start показує вибір «🛡 Адмін» чи «👤 Користувач» — адмін бачить консоль відгуків і всі команди, а в режимі користувача бот поводиться як звичайний. Перемикач живе й у меню, плюс команди /admin і /user",
+        "Бот тепер питає роль перед входом: у чаті власника /start показує вибір «🛡 Адмін» чи «👤 Користувач» — адмін бачить консоль відгуків і всі команди, а в режимі користувача бот поводиться як звичайний. Перемикач живе й у меню",
         "Листи-відгуки й кнопки під ними (статус, відповідь, видалення) тепер гарантовано в головному боті — жодного другого бота, жодних службових чатів"
       ],
       en: [
-        "The bot now asks for your role before entering: in the owner's chat /start offers \"🛡 Admin\" or \"👤 User\" — admin unlocks the feedback console and all commands, while user mode behaves exactly like a regular chat. A toggle also lives in the menu, plus /admin and /user commands"
+        "The bot now asks for your role before entering: in the owner's chat /start offers \"🛡 Admin\" or \"👤 User\" — admin unlocks the feedback console and all commands, while user mode behaves exactly like a regular chat. A toggle also lives in the menu"
       ],
       tr: [
-        "Bot artık girişten önce rol soruyor: sahip sohbetinde /start \"🛡 Yönetici\" ya da \"👤 Kullanıcı\" seçeneği sunuyor — yönetici geri bildirim konsolunu ve tüm komutları açar, kullanıcı modu sıradan sohbet gibi davranır. Geçiş menüde de var, ayrıca /admin ve /user komutları mevcut"
+        "Bot artık girişten önce rol soruyor: sahip sohbetinde /start \"🛡 Yönetici\" ya da \"👤 Kullanıcı\" seçeneği sunuyor — yönetici geri bildirim konsolunu ve tüm komutları açar, kullanıcı modu sıradan sohbet gibi davranır. Geçiş menüde de mevcut"
       ]
     },
     "26.12.68": {
