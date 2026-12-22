@@ -1360,8 +1360,8 @@
     modulesEn: ["What is a module and import?", "What is a dict?", "What is a list?", "How do I sort a list?"],
     tasks: ["Що таке цикл for?", "Як працює while?", "Що дає оператор %?", "Що роблять break і continue?"],
     tasksEn: ["What is a for loop?", "How does while work?", "What does % do?", "What do break and continue do?"],
-    home: ["Як вивести текст?", "Що таке змінна?", "Як працює if?", "Що таке цикл for?"],
-    homeEn: ["How do I print text?", "What is a variable?", "How does if work?", "What is a for loop?"]
+    home: ["Міні-квіз 🎲", "Як вивести текст?", "Що таке змінна?", "Як працює if?", "Що таке цикл for?"],
+    homeEn: ["Mini quiz 🎲", "How do I print text?", "What is a variable?", "How does if work?", "What is a for loop?"]
   };
 
   function chipSet() {
@@ -1556,6 +1556,7 @@
   }
 
   function clearChat() {
+    quiz = null;
     try { localStorage.removeItem(CHAT_KEY); } catch (e) { /* */ }
     transcript = [];
     if (msgsEl) while (msgsEl.firstChild) msgsEl.removeChild(msgsEl.firstChild);

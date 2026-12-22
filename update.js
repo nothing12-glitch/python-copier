@@ -3,10 +3,21 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.60";
+  const VERSION = "26.12.61";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.61": {
+      uk: [
+        "У черепашці тепер працюють клавіатура-джерела: Ctrl+Enter запускає (а на задачах — перевіряє), Tab робить відступ. «🧹 Нова розмова» чесно скидає й незавершений квіз. А на головному екрані помічник пропонує «Міні-квіз 🎲» прямо серед підказок"
+      ],
+      en: [
+        "The turtle section now speaks keyboard: Ctrl+Enter runs (and checks, on tasks), Tab inserts an indent. The 🧹 new-chat button also honestly resets an unfinished quiz. And the home screen suggests the Mini quiz 🎲 right among the hint chips"
+      ],
+      tr: [
+        "Kaplumbağa bölümü artık klavyeyle konuşuyor: Ctrl+Enter çalıştırıyor (görevlerde denetliyor), Tab girinti basıyor. 🧹 Yeni sohbet düğmesi yarım kalan yarışmayı da dürüstçe sıfırlıyor. Ana ekran ise ipucu çiplerinin arasında Mini Yarışma 🎲 öneriyor"
+      ]
+    },
     "26.12.60": {
       uk: [
         "Дві нові досягнення: «Квізоман» за пройдений міні-квіз і «Довідковий» за «допомога» в чаті. Конвертер величин тепер копіює результат одним кліком по ньому"

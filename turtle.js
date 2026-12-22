@@ -846,6 +846,21 @@ for row in range(8):
       b.onclick = () => setTab(b.dataset.tab);
     });
     if (codeEl) {
+      codeEl.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          if (tab === "tasks") check(); else run();
+          return;
+        }
+        if (e.key === "Tab") {
+          e.preventDefault();
+          const from = codeEl.selectionStart;
+          const to = codeEl.selectionEnd;
+          const spaces = " ".repeat(Number(global.Settings && global.Settings.get("tabSize")) || 4);
+          codeEl.value = codeEl.value.slice(0, from) + spaces + codeEl.value.slice(to);
+          codeEl.selectionStart = codeEl.selectionEnd = from + spaces.length;
+        }
+      });
       codeEl.addEventListener("input", () => {
         const item = currentItem();
         if (item && tab === "tasks") writeCode(item.id, codeEl.value);
