@@ -4337,14 +4337,16 @@
   };
 
   const LANGS = [
-    ["uk", "Українська"], ["en", "English"], ["tr", "Türkçe"], ["de", "Deutsch", "BETA"],
-    ["pl", "Polski", "BETA"], ["es", "Español", "BETA"], ["fr", "Français", "BETA"], ["it", "Italiano", "BETA"],
-    ["pt", "Português", "BETA"], ["nl", "Nederlands", "BETA"], ["sv", "Svenska", "BETA"], ["cs", "Čeština", "BETA"],
-    ["hu", "Magyar", "BETA"], ["ro", "Română", "BETA"], ["el", "Ελληνικά", "BETA"], ["id", "Bahasa Indonesia", "BETA"],
-    ["hi", "हिन्दी", "BETA"], ["zh", "中文", "BETA"], ["ja", "日本語", "BETA"], ["ko", "한국어", "BETA"],
-    ["ar", "العربية", "BETA"], ["he", "עברית", "BETA"], ["vi", "Tiếng Việt", "BETA"], ["th", "ไทย", "BETA"]
+    ["uk", "Українська"], ["en", "English"], ["tr", "Türkçe"], ["de", "Deutsch"],
+    ["pl", "Polski"], ["es", "Español"], ["fr", "Français"], ["it", "Italiano"],
+    ["pt", "Português"], ["nl", "Nederlands"], ["sv", "Svenska"], ["cs", "Čeština"],
+    ["hu", "Magyar"], ["ro", "Română"], ["el", "Ελληνικά"], ["id", "Bahasa Indonesia"],
+    ["hi", "हिन्दी"], ["zh", "中文"], ["ja", "日本語"], ["ko", "한국어"],
+    ["ar", "العربية"], ["he", "עברית"], ["vi", "Tiếng Việt"], ["th", "ไทย"],
+    ["da", "Dansk", "BETA"], ["fi", "Suomi", "BETA"], ["no", "Norsk bokmål", "BETA"],
+    ["bg", "Български", "BETA"], ["fa", "فارسی", "BETA"], ["ms", "Bahasa Melayu", "BETA"]
   ];
-  const RTL = { ar: 1, he: 1 };
+  const RTL = { ar: 1, he: 1, fa: 1 };
 
   const isKnown = (l) => LANGS.some((e) => e[0] === l);
   let lang = localStorage.getItem("lang") || "uk";

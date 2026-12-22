@@ -1,6 +1,6 @@
 /* sw.js — Service Worker для офлайн-доступу.
    При зміні версії сайту піднімай CACHE_VERSION, щоб очистити старий кеш. */
-const CACHE_VERSION = "pc-v161";
+const CACHE_VERSION = "pc-v162";
 
 const STATIC_ASSETS = [
   "/",
@@ -43,6 +43,13 @@ const STATIC_ASSETS = [
   "/lang/vi.js",
   "/lang/th.js",
   "/lang/patch2.js",
+  "/lang/da.js",
+  "/lang/fi.js",
+  "/lang/no.js",
+  "/lang/bg.js",
+  "/lang/fa.js",
+  "/lang/ms.js",
+  "/lang/patch3.js",
   "/lang/content-en.json",
   "/lang/content-tr.json",
   "/splash.js",

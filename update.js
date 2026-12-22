@@ -3,10 +3,21 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.63";
+  const VERSION = "26.12.64";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.64": {
+      uk: [
+        "Переклад закінчено: усі 21 мова тепер покриті повністю й без позначки BETA. А ще сайт знайшов шість нових мов — dansk, suomi, norsk, български, فارسی та Bahasa Melayu (поки що BETA, але вже з перекладеним головним меню)"
+      ],
+      en: [
+        "Translation finished: all 21 languages are now fully covered and their BETA badges are gone. Plus the site gained six new languages — Dansk, Suomi, Norsk, Български, فارسی and Bahasa Melayu (BETA for now, but the main menu already speaks them)"
+      ],
+      tr: [
+        "Çeviri tamamlandı: 21 dil artık eksiksiz ve BETA rozetleri kaldırıldı. Üstelik site altı yeni dile kavuştu — Danca, Fince, Norveççe, Bulgarca, Farsça ve Malayca (şimdilik BETA, ama ana menü bunları da konuşuyor)"
+      ]
+    },
     "26.12.63": {
       uk: [
         "Мовне плато: неповні переклади тепер чесно позначені BETA у виборі мови, а найпомітніші підписи (налаштування, довідка, пошук, ігри, новорічний лічильник) дотягнуті ще 21 мовою. Виправлено також змішане українсько-англійське визначення «zip» у словнику"
