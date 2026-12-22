@@ -3,10 +3,24 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.66";
+  const VERSION = "26.12.67";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.67": {
+      uk: [
+        "Велике оновлення Telegram-бота зворотного зв'язку: з'явилося «❓ Питання розробнику» та 📸 скриншоти прямо в анкеті — баг тепер можна показати, а не описувати; у «Моїх відгуках» видно статус — 🛠 у роботі чи ✅ вирішено, і бот сам повідомить, коли розробник візьме твій відгук у роботу або закриє його",
+        "Консоль власника виросла: статусний конвеєр кнопками просто під листом, ⚡ швидкі відповіді (/quick), черга /todo, список вирішеного /done, 🔇 заглушити автора і 🗑 видалити відгук з підтвердженням — усе, що можна робити з відгуком, тепер робиться в один тап"
+      ],
+      en: [
+        "Big upgrade for the Telegram feedback bot: \"❓ Ask the developer\" and 📸 screenshots right inside the survey — a bug can now be shown, not described; \"My feedback\" shows the status — 🛠 in progress or ✅ resolved — and the bot notifies you the moment the developer picks your report up or closes it",
+        "The owner console grew up: a status pipeline as buttons under each letter, ⚡ quick replies (/quick), a /todo queue, /done list, 🔇 mute and 🗑 delete with confirmation — everything you can do with feedback is now one tap away"
+      ],
+      tr: [
+        "Telegram geri bildirim botunda büyük güncelleme: ankette artık \"❓ Geliştiriciye soru\" ve 📸 ekran görüntüsü var — hata artık tarif edilmiyor, gösteriliyor; \"Geri bildirimlerim\" durumu gösteriyor — 🛠 işlemde ya da ✅ çözüldü — geliştirici raporunu aldığında ya da kapattığında bot seni bilgilendiriyor",
+        "Sahip konsolu büyüdü: her mektubun altında durum düğmeleri, ⚡ hızlı yanıtlar (/quick), /todo kuyruğu, /done listesi, 🔇 susturma ve onaylı 🗑 silme — geri bildirimle yapılabilen her şey artık tek dokunuşta"
+      ]
+    },
     "26.12.66": {
       uk: [
         "Пайтончик випустився з дорозробки: водяний знак і табличку знято, а його вкладку в Налаштуваннях розблоковано — туди нарешті можна вписати власний API-ключ і модель, і хмарний мозок справді вмикнеться",

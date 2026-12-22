@@ -12,9 +12,9 @@ const CODE_RE = /^(?:PC1:)?[A-Za-z0-9+/_-]{8,4096}$/;
 const PREFIX = "PC1:";
 /* Цілий сейв прогресу: D1 бере одне значення до 2 МБ, тому чанкувати не треба. */
 const SAVE_MAX = 1500000;
-/* Відгуки: три категорії + оцінка сайту (як у Google Формі), текст до
-   2000 символів, email — необов'язковий. */
-const FB_CATS = { bug: "🐞", idea: "💡", thanks: "🙏", rating: "⭐" };
+/* Відгуки: чотири категорії + питання + оцінка сайту (як у Google Формі),
+   текст до 2000 символів, email — необов'язковий. */
+const FB_CATS = { bug: "🐞", idea: "💡", thanks: "🙏", question: "❓", rating: "⭐" };
 const FB_MAX = 2000;
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
 const LANG_RE = /^[a-z][a-z-]{1,4}$/;
@@ -30,6 +30,13 @@ const TG_L = {
     catIdea: "💡 Ідея",
     catThanks: "🙏 Подяка",
     catRating: "⭐ ОЦІНКА САЙТУ",
+    catQuestion: "❓ Питання розробнику",
+    photoWait: "📸 Фото бачу! Тепер допиши текст-опис до нього (або /cancel).",
+    photoNoDraft: "Щоб долучити фото до відгуку, спершу обери «📝 Відгук» і категорію 🙂",
+    stWork: "🛠 у роботі",
+    stDone: "✅ вирішено",
+    notfWork: "Твій відгук «{b}» розробник узяв у роботу 🛠",
+    notfDone: "Твій відгук «{b}» позначено як вирішений ✅ Дякую, що допомагаєш сайту ставати кращим!",
     myFb: "📮 Мої відгуки",
     langBtn: "🌐 Мова",
     rateTitle: "Оціни сайт загалом\n1 — дуже погано, 5 — супер",
@@ -38,7 +45,7 @@ const TG_L = {
     thanks: "Дякую!",
     rateLow: "Чому ти поставив таку оцінку і чого не вистачило?\nНапиши сюди — це найцінніше для розвитку сайту.\nСкасувати — /cancel",
     rateHigh: "Дякую! Напиши, чому наш сайт тобі так сподобався — що найкорисніше?\nСкасувати — /cancel",
-    writeBody: "Напиши текст відгуку (до 2000 символів).\nСкасувати — /cancel",
+    writeBody: "Напиши текст відгуку (до 2000 символів). Можеш спершу кинути 📸 скриншот — потім попросжу опис.\nСкасувати — /cancel",
     cancelled: "Скасовано 👍",
     tooShort: "Напиши, будь ласка, трохи більше — хоча б речення 🙂",
     fewWords: "Напиши хоча б пару слів 🙂 Або /cancel.",
@@ -78,6 +85,13 @@ const TG_L = {
     catIdea: "💡 Idea",
     catThanks: "🙏 Thanks",
     catRating: "⭐ RATE THE SITE",
+    catQuestion: "❓ Ask the developer",
+    photoWait: "📸 Got the photo! Now add a text description (or /cancel).",
+    photoNoDraft: "To attach a photo, first tap \"📝 Feedback\" and pick a category 🙂",
+    stWork: "🛠 in progress",
+    stDone: "✅ resolved",
+    notfWork: "The developer picked up your feedback \"{b}\" 🛠",
+    notfDone: "Your feedback \"{b}\" was marked as resolved ✅ Thanks for making the site better!",
     myFb: "📮 My feedback",
     langBtn: "🌐 Language",
     rateTitle: "Rate the site overall\n1 — very bad, 5 — great",
@@ -86,7 +100,7 @@ const TG_L = {
     thanks: "Thank you!",
     rateLow: "Why did you give this rating and what was missing?\nWrite it here — it's the most valuable input for the site.\nCancel — /cancel",
     rateHigh: "Thank you! Tell us why you liked the site — what was most useful?\nCancel — /cancel",
-    writeBody: "Write your feedback (up to 2000 characters).\nCancel — /cancel",
+    writeBody: "Write your feedback (up to 2000 characters). You can drop a 📸 screenshot first — I'll ask for a caption after.\nCancel — /cancel",
     cancelled: "Cancelled 👍",
     tooShort: "Please write a bit more — at least a sentence 🙂",
     fewWords: "Write at least a couple of words 🙂 Or /cancel.",
@@ -126,6 +140,13 @@ const TG_L = {
     catIdea: "💡 Fikir",
     catThanks: "🙏 Teşekkür",
     catRating: "⭐ SİTEYİ PUANLA",
+    catQuestion: "❓ Geliştiriciye soru",
+    photoWait: "📸 Fotoğrafı aldım! Şimdi bir açıklama yaz (ya da /cancel).",
+    photoNoDraft: "Fotoğraf eklemek için önce \"📝 Geri bildirim\"i seç ve bir kategori belirle 🙂",
+    stWork: "🛠 işlemde",
+    stDone: "✅ çözüldü",
+    notfWork: "Geri bildirimin \"{b}\" geliştirici tarafından alındı 🛠",
+    notfDone: "Geri bildirimin \"{b}\" çözüldü olarak işaretlendi ✅ Siteyi geliştirdiğin için teşekkürler!",
     myFb: "📮 Geri bildirimlerim",
     langBtn: "🌐 Dil",
     rateTitle: "Siteyi genel olarak puanla\n1 — çok kötü, 5 — harika",
@@ -134,7 +155,7 @@ const TG_L = {
     thanks: "Teşekkürler!",
     rateLow: "Bu puanı neden verdin, ne eksikti?\nBuraya yaz — site için en değerlisi bu.\nİptal — /cancel",
     rateHigh: "Teşekkürler! Siteyi neden beğendin — en faydalı neydi?\nİptal — /cancel",
-    writeBody: "Geri bildirimini yaz (en fazla 2000 karakter).\nİptal — /cancel",
+    writeBody: "Geri bildiriminin metnini yaz (en fazla 2000 karakter). Önce bir 📸 ekran görüntüsü atabilirsin — sonra açıklama isterim.\nİptal — /cancel",
     cancelled: "İptal edildi 👍",
     tooShort: "Lütfen biraz daha yaz — en az bir cümle 🙂",
     fewWords: "En az birkaç kelime yaz 🙂 Ya da /cancel.",
@@ -364,6 +385,13 @@ const MIGRATIONS = [
   `CREATE TABLE IF NOT EXISTS tree_designs (
      id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
      data TEXT NOT NULL, created INTEGER NOT NULL
+   )`,
+  /* Реліз «бот-платформа 2»: статуси відгуків, фото, швидкі відповіді */
+  "ALTER TABLE feedback ADD COLUMN status TEXT NOT NULL DEFAULT ''",
+  "ALTER TABLE feedback ADD COLUMN photo TEXT",
+  "ALTER TABLE tg_draft ADD COLUMN photo TEXT",
+  `CREATE TABLE IF NOT EXISTS tg_quick (
+     id INTEGER PRIMARY KEY AUTOINCREMENT, body TEXT NOT NULL, created INTEGER NOT NULL
    )`
 ];
 let schema = null;
@@ -418,10 +446,47 @@ async function tgCall(env, method, payload, token) {
   }
 }
 
-/* Кнопки під листом: п'ять зірочок оцінки + «прочитано» + «відповісти
-   автору» (лише якщо автор писав із Telegram — є tgchat). Після вибору
-   рядок зірочок замінюється на підсумок — повторна оцінка неможлива. */
-function fbKeyboard(id, rating, read, tgchat) {
+/* file_id живе лише в межах того бота, що отримав фото, і непередбачуваний
+   за розміром. Тому для листа власнику (бот2) розгортаємо file_id основного
+   бота в прямий URL: Telegram сам завантажує картинку при відправці.
+   URL дійсна година — якраз на момент надсилання. */
+async function tgPhotoUrl(env, fileId) {
+  if (!fileId || !env.TG_BOT_TOKEN) return null;
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/getFile?file_id=${encodeURIComponent(fileId)}`);
+    const j = await res.json();
+    if (j && j.ok && j.result && j.result.file_path) {
+      return `https://api.telegram.org/file/bot${env.TG_BOT_TOKEN}/${j.result.file_path}`;
+    }
+  } catch (e) {
+    console.error("getFile failed:", e && e.message);
+  }
+  return null;
+}
+
+/* Фото-лист власнику: спочатку sendPhoto з підписом-кнопками; якщо Telegram
+   не віддав картинку (урвався URL, занадто велике) — звичайний текстовий лист. */
+async function tgOwnerPhotoLetter(env, chatId, photoFileId, caption, markup, token2) {
+  const url = await tgPhotoUrl(env, photoFileId);
+  if (url) {
+    const r = await tgCall(env, "sendPhoto", {
+      chat_id: chatId, photo: url, caption: caption.slice(0, 1024),
+      parse_mode: "HTML", reply_markup: markup
+    }, token2);
+    if (r && r.ok) return r;
+  }
+  return tgCall(env, "sendMessage", {
+    chat_id: chatId, text: caption.slice(0, 4000), parse_mode: "HTML",
+    disable_web_page_preview: true, reply_markup: markup
+  }, token2);
+}
+
+/* Кнопки під листом: п'ять зірочок оцінки + «прочитано» + статусний конвеєр
+   (🆕 → 🛠 у роботі → ✅ вирішено, з автоповістом авторові) + «відповісти
+   автору» і «🔇 заглушити» (лише якщо автор писав із Telegram — є tgchat)
+   + «🗑 видалити» з підтвердженням. Після вибору рядок зірочок замінюється
+   на підсумок — повторна оцінка неможлива. */
+function fbKeyboard(id, rating, read, tgchat, status) {
   const rows = [];
   if (!rating) {
     rows.push([1, 2, 3, 4, 5].map((n) => ({ text: "⭐" + n, callback_data: `r:${id}:${n}` })));
@@ -429,8 +494,42 @@ function fbKeyboard(id, rating, read, tgchat) {
     rows.push([{ text: "Оцінка: " + "⭐".repeat(rating), callback_data: "noop" }]);
   }
   rows.push([{ text: "✅ Прочитано", callback_data: read ? "noop" : `rd:${id}` }]);
-  if (tgchat) rows.push([{ text: "💬 Відповісти людині", callback_data: `rp:${id}` }]);
+  const st = status || "";
+  rows.push(["", "work", "done"].map((s) => (s === st
+    ? { text: s === "work" ? "🛠 У роботі" : s === "done" ? "✅ Вирішено" : "🆕 Новий", callback_data: "noop" }
+    : { text: s === "work" ? "🛠 У роботу" : s === "done" ? "✅ Вирішено" : "🆕 Новий", callback_data: `st:${id}:${s || "new"}` })));
+  const tools = [];
+  if (tgchat) tools.push({ text: "💬 Відповісти людині", callback_data: `rp:${id}` });
+  if (tgchat) tools.push({ text: "🔇 Заглушити", callback_data: `mu:${id}` });
+  tools.push({ text: "🗑 Видалити", callback_data: `dl:${id}` });
+  rows.push(tools);
   return { inline_keyboard: rows };
+}
+
+/* Надіслати готовий текст відповіді автору від імені основного бота,
+   позначити відгук отвеченим і підтвердити власнику. Спільно для вільного
+   друкованого тексту та кнопки швидкої відповіді. */
+async function tgDeliverReply(env, chatId, fid, text) {
+  const row = await env.DB.prepare("SELECT tgchat FROM feedback WHERE id = ?").bind(fid).first();
+  if (!row || !row.tgchat) {
+    await tgCall(env, "sendMessage",
+      { chat_id: chatId, text: "Цей автор писав не з Telegram — відповісти неможливо 🤔" },
+      env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN);
+    return;
+  }
+  const rlang = (await tgLangGet(env, row.tgchat)) || "uk";
+  const res = await tgCall(env, "sendMessage", {
+    chat_id: row.tgchat,
+    text: L(rlang).devReply.replace("{text}", text.slice(0, 3900))
+  });
+  if (res && res.ok) {
+    await env.DB.prepare("UPDATE feedback SET replied = 1 WHERE id = ?").bind(fid).run();
+  }
+  await tgCall(env, "sendMessage", {
+    chat_id: chatId,
+    text: res && res.ok ? "Відповідь надіслано автору ✅"
+      : "Не вдалося надіслати: людина, мабуть, заблокувала бота."
+  }, env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN);
 }
 
 /* Власник пише текст у відповідь — надіслати його людині через основний
@@ -453,26 +552,46 @@ async function tgOwnerReply(env, chatId, text) {
     }, ownerToken);
     return;
   }
-  const row = await env.DB.prepare("SELECT tgchat FROM feedback WHERE id = ?").bind(t.fid).first();
   await env.DB.prepare("DELETE FROM tg_reply WHERE chat_id = ?").bind(chatId).run();
-  if (!row || !row.tgchat) {
-    await tgCall(env, "sendMessage",
-      { chat_id: chatId, text: "Цей автор писав не з Telegram — відповісти неможливо 🤔" }, ownerToken);
+  await tgDeliverReply(env, chatId, t.fid, text);
+}
+
+/* Швидкі відповіді: збережені власником шаблони. У режимі відповіді
+   показуємо їх кнопками, щоб не друкувати одне й те саме щоразу. */
+async function tgQuickAll(env) {
+  const r = await env.DB.prepare("SELECT id, body FROM tg_quick ORDER BY id DESC LIMIT 12").all();
+  return r.results || [];
+}
+
+async function tgOwnerQuick(env, chatId, arg) {
+  const token2 = env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN;
+  if (!arg) {
+    const items = await tgQuickAll(env);
+    if (!items.length) {
+      await tgCall(env, "sendMessage", {
+        chat_id: chatId,
+        text: "Шаблонів ще немає. Додай: /quick Дякую! Фікс уже в дорозі 🙂"
+      }, token2);
+      return;
+    }
+    await tgCall(env, "sendMessage", {
+      chat_id: chatId,
+      text: "⚡ Твої шаблони (натискання видаляє):\n\n" +
+        items.map((q) => `${q.id}. ${escHtml(q.body)}`).join("\n\n").slice(0, 3800),
+      parse_mode: "HTML",
+      reply_markup: { inline_keyboard: items.map((q) => [{ text: `🗑 ${q.id}`, callback_data: `qk:del:${q.id}` }]) }
+    }, token2);
     return;
   }
-  const rlang = (await tgLangGet(env, row.tgchat)) || "uk";
-  const res = await tgCall(env, "sendMessage", {
-    chat_id: row.tgchat,
-    text: L(rlang).devReply.replace("{text}", text.slice(0, 3900))
-  });
-  if (res && res.ok) {
-    await env.DB.prepare("UPDATE feedback SET replied = 1 WHERE id = ?").bind(t.fid).run();
+  const body = arg.slice(0, 3000).trim();
+  if (body.length < 2) return;
+  const cnt = await env.DB.prepare("SELECT COUNT(*) AS n FROM tg_quick").first();
+  if (cnt && cnt.n >= 12) {
+    await tgCall(env, "sendMessage", { chat_id: chatId, text: "Максимум 12 шаблонів — видали старий кнопкою (/quick)." }, token2);
+    return;
   }
-  await tgCall(env, "sendMessage", {
-    chat_id: chatId,
-    text: res && res.ok ? "Відповідь надіслано автору ✅"
-      : "Не вдалося надіслати: людина, мабуть, заблокувала бота."
-  }, ownerToken);
+  await env.DB.prepare("INSERT INTO tg_quick (body, created) VALUES (?, ?)").bind(body, now()).run();
+  await tgCall(env, "sendMessage", { chat_id: chatId, text: `⚡ Шаблон додано: «${body.slice(0, 80)}»` }, token2);
 }
 
 /* Зведені цифри відгуків — для /stats і щотижневого дайджесту */
@@ -488,8 +607,14 @@ async function fbStats(env) {
     if (m) { sum += Number(m[1]); cnt++; }
   }
   const avg = cnt ? (sum / cnt).toFixed(1) : "—";
+  const st = await env.DB.prepare("SELECT status, COUNT(*) AS n FROM feedback GROUP BY status").all();
+  let work = 0, done = 0;
+  for (const s of (st.results || [])) {
+    if (s.status === "work") work = s.n;
+    if (s.status === "done") done = s.n;
+  }
   const lines = (byCat.results || []).map((c) => `${FB_CATS[c.cat]} ${c.cat} — ${c.n}`).join("\n");
-  return { total: total.n, unread: unread.n, week: week.n, cnt, avg, lines };
+  return { total: total.n, unread: unread.n, week: week.n, cnt, avg, lines, work, done };
 }
 
 async function tgOwnerStats(env, chatId) {
@@ -499,6 +624,7 @@ async function tgOwnerStats(env, chatId) {
     `Всього: ${s.total}\n` +
     `Непрочитано: ${s.unread}\n` +
     `За тиждень: ${s.week}\n` +
+    `🛠 У роботі: ${s.work} · ✅ Вирішено: ${s.done}\n` +
     `Оцінка сайту: ${s.cnt} разів, середня ${s.avg}/5\n\n` +
     s.lines;
   await tgCall(env, "sendMessage", {
@@ -518,6 +644,7 @@ async function weeklyDigest(env) {
       `За тиждень: ${s.week}\n` +
       `Всього: ${s.total}\n` +
       `Непрочитано: ${s.unread}\n` +
+      `🛠 У роботі: ${s.work} · ✅ Вирішено: ${s.done}\n` +
       `Оцінка сайту: ${s.cnt} разів, середня ${s.avg}/5\n\n` +
       s.lines,
     parse_mode: "HTML", disable_web_page_preview: true
@@ -525,7 +652,7 @@ async function weeklyDigest(env) {
 }
 
 /* Листи власнику з кнопками: спільний рендер для /list, /unread і /search */
-const OWNER_LETTER_COLS = "SELECT id, cat, body, handle, lang, created, tgchat, rating, is_read, replied FROM feedback";
+const OWNER_LETTER_COLS = "SELECT id, cat, body, handle, lang, created, tgchat, rating, is_read, replied, status, photo FROM feedback";
 
 async function tgOwnerLetters(env, chatId, sql, binds, emptyText) {
   const rows = await env.DB.prepare(sql).bind(...binds).all();
@@ -534,17 +661,25 @@ async function tgOwnerLetters(env, chatId, sql, binds, emptyText) {
     await tgCall(env, "sendMessage", { chat_id: chatId, text: emptyText }, env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN);
     return;
   }
+  const token2 = env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN;
   for (const r of items) {
     const who = r.handle ? "@" + escHtml(r.handle) : escHtml("анонімно");
     const when = new Date((r.created || 0) * 1000).toISOString().slice(0, 16).replace("T", " ");
     const readMark = r.is_read ? " ✅" : "";
     const repliedMark = r.replied ? " 💬" : "";
+    const stMark = r.status === "work" ? " · 🛠" : r.status === "done" ? " · ✅" : "";
+    const photoMark = r.photo ? " · 📸" : "";
     const lang = TG_LANGS.includes(r.lang) ? r.lang : "uk";
-    const text = `🐍 <b>Відгук python-copier</b>\n${FB_CATS[r.cat]} ${escHtml(r.cat)} · ${who} · 🌐 ${lang} · 🕒 ${when} UTC${readMark}${repliedMark}\n${escHtml(r.body)}`.slice(0, 4000);
-    await tgCall(env, "sendMessage", {
-      chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true,
-      reply_markup: fbKeyboard(r.id, r.rating || 0, r.is_read ? 1 : 0, r.tgchat)
-    }, env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN);
+    const text = `🐍 <b>Відгук python-copier #${r.id}</b>\n${FB_CATS[r.cat] || "•"} ${escHtml(r.cat)} · ${who} · 🌐 ${lang} · 🕒 ${when} UTC${readMark}${repliedMark}${stMark}${photoMark}\n${escHtml(r.body)}`;
+    const markup = fbKeyboard(r.id, r.rating || 0, r.is_read ? 1 : 0, r.tgchat, r.status);
+    if (r.photo) {
+      await tgOwnerPhotoLetter(env, chatId, r.photo, text, markup, token2);
+    } else {
+      await tgCall(env, "sendMessage", {
+        chat_id: chatId, text: text.slice(0, 4000), parse_mode: "HTML",
+        disable_web_page_preview: true, reply_markup: markup
+      }, token2);
+    }
   }
 }
 
@@ -564,6 +699,20 @@ async function tgOwnerSearch(env, chatId, q) {
   await tgOwnerLetters(env, chatId,
     OWNER_LETTER_COLS + " WHERE body LIKE ? OR handle LIKE ? ORDER BY id DESC LIMIT ?",
     [like, like, 5], `Нічого не знайдено на «${q.slice(0, 60)}» 🤷`);
+}
+
+/* /todo — робоча черга: усе непрочитане або в роботі, найстаріше перше */
+async function tgOwnerTodo(env, chatId) {
+  await tgOwnerLetters(env, chatId,
+    OWNER_LETTER_COLS + " WHERE is_read = 0 OR status = 'work' ORDER BY id ASC LIMIT ?",
+    [10], "Черга чиста — можна пити каву ☕");
+}
+
+/* /done — щойно вирішені (для звітів і скріншотів) */
+async function tgOwnerDone(env, chatId) {
+  await tgOwnerLetters(env, chatId,
+    OWNER_LETTER_COLS + " WHERE status = 'done' ORDER BY id DESC LIMIT ?",
+    [5], "Ще нічого не позначено вирішеним 🌱");
 }
 
 /* ---------- розсилка новин (власник) ---------- */
@@ -637,10 +786,12 @@ async function tgOwnerPoll(env, chatId, arg) {
   }, token2);
 }
 
-/* Кнопки власника поза листами: підтвердження розсилки та результати опитувань */
-async function handleOwnerMiscCallback(env, cq) {
+/* Кнопки власника поза листами: підтвердження розсилки, опитування,
+   статусний конвеєр, видалення, глушіння, шаблони. token — бот, яким
+   надіслано лист (редагувати markup вміє лише він). */
+async function handleOwnerMiscCallback(env, cq, token) {
   const chatId = cq.message && cq.message.chat && cq.message.chat.id;
-  const token2 = env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN;
+  const token2 = token || env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN;
   const data = String(cq.data || "");
   const bc = data.match(/^bc:(yes|no):(\d+)$/);
   if (bc) {
@@ -682,6 +833,91 @@ async function handleOwnerMiscCallback(env, cq) {
       await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id });
     }
     await tgCall(env, "sendMessage", { chat_id: chatId, text: await tgPollText(env, poll) }, token2);
+    return;
+  }
+  /* Статусний конвеєр: 🆕/🛠/✅ — автору летить автоповіст його мовою */
+  const st = data.match(/^st:(\d+):(new|work|done)$/);
+  if (st) {
+    const id = Number(st[1]);
+    const next = st[2] === "new" ? "" : st[2];
+    const row = await env.DB.prepare("SELECT tgchat, body, status, rating FROM feedback WHERE id = ?").bind(id).first();
+    if (!row) { await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Не знайдено" }); return; }
+    await env.DB.prepare("UPDATE feedback SET status = ?, is_read = 1 WHERE id = ?").bind(next, id).run();
+    await tgCall(env, "editMessageReplyMarkup", {
+      chat_id: chatId, message_id: cq.message.message_id,
+      reply_markup: fbKeyboard(id, (row && row.rating) || 0, 1, row && row.tgchat, next)
+    }, token2);
+    await tgCall(env, "answerCallbackQuery", {
+      callback_query_id: cq.id,
+      text: next === "work" ? "Узято в роботу 🛠" : next === "done" ? "Позначено вирішеним ✅" : "Повернуто у «нові» 🆕"
+    }, token2);
+    if (row.tgchat && row.status !== next) {
+      const ulang = (await tgLangGet(env, row.tgchat)) || "uk";
+      const ut = L(ulang);
+      const brief = String(row.body || "").replace(/\s+/g, " ").slice(0, 60);
+      const msg = next === "work" ? ut.notfWork : next === "done" ? ut.notfDone : "";
+      if (msg) await tgCall(env, "sendMessage", { chat_id: row.tgchat, text: msg.replace("{b}", brief) });
+    }
+    return;
+  }
+  /* Швидка відповідь із шаблону */
+  const qs = data.match(/^qs:(\d+):(\d+)$/);
+  if (qs) {
+    const q = await env.DB.prepare("SELECT body FROM tg_quick WHERE id = ?").bind(Number(qs[2])).first();
+    if (!q) { await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Шаблон видалено" }); return; }
+    await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "⚡" });
+    await env.DB.prepare("DELETE FROM tg_reply WHERE chat_id = ?").bind(chatId).run();
+    await tgDeliverReply(env, chatId, Number(qs[1]), q.body);
+    return;
+  }
+  /* Видалення — з підтвердженням, бо відгуки не відновити */
+  const dl = data.match(/^dl:(\d+)$/);
+  if (dl) {
+    const id = Number(dl[1]);
+    await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id });
+    await tgCall(env, "sendMessage", {
+      chat_id: chatId,
+      text: `Точно видалити відгук #${id} без сліду?`,
+      reply_markup: { inline_keyboard: [[
+        { text: "🗑 Так, видалити", callback_data: `dly:${id}` },
+        { text: "↩️ Ні", callback_data: "noop" }
+      ]] }
+    }, token2);
+    return;
+  }
+  const dly = data.match(/^dly:(\d+)$/);
+  if (dly) {
+    const id = Number(dly[1]);
+    await env.DB.prepare("DELETE FROM feedback WHERE id = ?").bind(id).run();
+    await env.DB.prepare("DELETE FROM tg_thread WHERE fid = ?").bind(id).run();
+    await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Видалено 🗑" });
+    await tgCall(env, "editMessageReplyMarkup", {
+      chat_id: chatId, message_id: cq.message.message_id,
+      reply_markup: { inline_keyboard: [[{ text: `🗑 Відгук #${id} видалено`, callback_data: "noop" }]] }
+    }, token2);
+    return;
+  }
+  /* 🔇 — вимкнути людині розсилки (вона й далі може писати відгуки) */
+  const mu = data.match(/^mu:(\d+)$/);
+  if (mu) {
+    const row = await env.DB.prepare("SELECT tgchat FROM feedback WHERE id = ?").bind(Number(mu[1])).first();
+    if (!row || !row.tgchat) {
+      await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Автор не з Telegram", show_alert: true });
+      return;
+    }
+    await env.DB.prepare(
+      "INSERT INTO tg_sub (chat_id, off) VALUES (?, 1) ON CONFLICT(chat_id) DO UPDATE SET off = 1"
+    ).bind(row.tgchat).run();
+    await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Заглушено 🔇" }, token2);
+    return;
+  }
+  /* видалення шаблону зі списку /quick */
+  const qk = data.match(/^qk:del:(\d+)$/);
+  if (qk) {
+    await env.DB.prepare("DELETE FROM tg_quick WHERE id = ?").bind(Number(qk[1])).run();
+    await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Шаблон видалено 🗑" });
+    await tgCall(env, "editMessageReplyMarkup",
+      { chat_id: chatId, message_id: cq.message.message_id, reply_markup: undefined }, token2);
   }
 }
 
@@ -737,10 +973,10 @@ async function handleFbCallback(env, cq, token) {
     const res = await env.DB.prepare(
       "UPDATE feedback SET rating = ? WHERE id = ? AND rating IS NULL"
     ).bind(n, id).run();
-    const row = await env.DB.prepare("SELECT is_read, tgchat FROM feedback WHERE id = ?").bind(id).first();
+    const row = await env.DB.prepare("SELECT is_read, tgchat, status FROM feedback WHERE id = ?").bind(id).first();
     if (res && res.meta && res.meta.changes > 0) {
       await tgCall(env, "editMessageReplyMarkup",
-        { chat_id: chatId, message_id: mid, reply_markup: fbKeyboard(id, n, row ? row.is_read : 0, row && row.tgchat) }, token);
+        { chat_id: chatId, message_id: mid, reply_markup: fbKeyboard(id, n, row ? row.is_read : 0, row && row.tgchat, row && row.status) }, token);
       await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Дякую за оцінку!" }, token);
     } else {
       await tgCall(env, "answerCallbackQuery",
@@ -749,9 +985,9 @@ async function handleFbCallback(env, cq, token) {
   } else if (read) {
     const id = Number(read[1]);
     await env.DB.prepare("UPDATE feedback SET is_read = 1 WHERE id = ?").bind(id).run();
-    const row = await env.DB.prepare("SELECT rating, tgchat FROM feedback WHERE id = ?").bind(id).first();
+    const row = await env.DB.prepare("SELECT rating, tgchat, status FROM feedback WHERE id = ?").bind(id).first();
     await tgCall(env, "editMessageReplyMarkup",
-      { chat_id: chatId, message_id: mid, reply_markup: fbKeyboard(id, (row && row.rating) || 0, 1, row && row.tgchat) }, token);
+      { chat_id: chatId, message_id: mid, reply_markup: fbKeyboard(id, (row && row.rating) || 0, 1, row && row.tgchat, row && row.status) }, token);
     await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Позначено прочитаним" }, token);
   } else if (reply) {
     const id = Number(reply[1]);
@@ -766,9 +1002,16 @@ async function handleFbCallback(env, cq, token) {
       " ON CONFLICT(chat_id) DO UPDATE SET fid = excluded.fid, updated = excluded.updated"
     ).bind(chatId, id, now()).run();
     await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Режим відповіді" }, token);
+    /* Швидкі шаблони — кнопкою, власний текст — звичайним повідомленням */
+    const quicks = await tgQuickAll(env);
+    const kb = quicks.map((q) => [{ text: q.body.slice(0, 40), callback_data: `qs:${id}:${q.id}` }]);
+    kb.push([{ text: "✍️ Написати свій текст", callback_data: "noop" }]);
     await tgCall(env, "sendMessage", {
       chat_id: chatId,
-      text: "Напиши текст відповіді — я надішлю його автору в основний бот.\nСкасувати — /cancel"
+      text: quicks.length
+        ? "Обери швидку відповідь 👇 або просто напиши свій текст.\nСкасувати — /cancel"
+        : "Напиши текст відповіді — я надішлю його автору в основний бот.\nСкасувати — /cancel",
+      reply_markup: quicks.length ? { inline_keyboard: kb } : undefined
     }, token);
   }
 }
@@ -813,8 +1056,12 @@ function fbCatKeyboard(t) {
       { text: t.catIdea, callback_data: "fc:idea" },
       { text: t.catThanks, callback_data: "fc:thanks" }
     ],
-    /* Оцінка сайту — як питання «Оціни сайт загалом» у Google Формі. */
-    [{ text: t.catRating, callback_data: "fc:rating" }],
+    /* Питання розробнику — намагається відповісти на наступному ж листуванні;
+       оцінка сайту — як питання «Оціни сайт загалом» у Google Формі. */
+    [
+      { text: t.catQuestion, callback_data: "fc:question" },
+      { text: t.catRating, callback_data: "fc:rating" }
+    ],
     [
       { text: t.myFb, callback_data: "my" },
       { text: t.langBtn, callback_data: "lang" }
@@ -845,7 +1092,7 @@ async function tgMyFeedback(env, chatId) {
   const lang = (await tgLangGet(env, chatId)) || "uk";
   const t = L(lang);
   const rows = await env.DB.prepare(
-    "SELECT id, cat, body, is_read, replied, created FROM feedback WHERE tgchat = ? ORDER BY id DESC LIMIT 5"
+    "SELECT id, cat, body, is_read, replied, created, status FROM feedback WHERE tgchat = ? ORDER BY id DESC LIMIT 5"
   ).bind(chatId).all();
   const items = rows.results || [];
   if (!items.length) {
@@ -863,7 +1110,9 @@ async function tgMyFeedback(env, chatId) {
   if (qz && qz.streak >= 3) badges.push("🔥");
   const lines = items.map((r) => {
     const when = new Date((r.created || 0) * 1000).toISOString().slice(0, 10);
-    const st = r.replied ? t.stReplied : (r.is_read ? t.stRead : t.stSent);
+    const st = r.status === "done" ? t.stDone
+      : r.status === "work" ? t.stWork
+      : (r.replied ? t.stReplied : (r.is_read ? t.stRead : t.stSent));
     return `${FB_CATS[r.cat] || "•"} ${when} — ${st}\n${escHtml(String(r.body).slice(0, 120))}`;
   });
   const replyRows = items.filter((r) => r.replied).map((r) => [{
@@ -1063,23 +1312,25 @@ async function tgDraftGet(env, chatId) {
   return d;
 }
 
-async function tgDraftPut(env, chatId, cat, body, stage) {
+async function tgDraftPut(env, chatId, cat, body, stage, photo) {
+  const ph = photo === undefined ? null : photo;
   await env.DB.prepare(
-    "INSERT INTO tg_draft (chat_id, cat, body, stage, updated) VALUES (?, ?, ?, ?, ?)" +
+    "INSERT INTO tg_draft (chat_id, cat, body, stage, updated, photo) VALUES (?, ?, ?, ?, ?, ?)" +
     " ON CONFLICT(chat_id) DO UPDATE SET cat = excluded.cat, body = excluded.body," +
-    " stage = excluded.stage, updated = excluded.updated"
-  ).bind(chatId, cat, body, stage, now()).run();
+    " stage = excluded.stage, updated = excluded.updated," +
+    " photo = COALESCE(excluded.photo, tg_draft.photo)"
+  ).bind(chatId, cat, body, stage, now(), ph).run();
 }
 
 /* Готовий відгук: зберегти як із застосунку, подякувати людині й
    показати власнику його особистим ботом з кнопками оцінки. ownerExtra —
    підказка власнику (наприклад, «відповіси автору?»). */
-async function tgFinalize(env, from, chatId, cat, body, email, ownerExtra, lang = "uk") {
+async function tgFinalize(env, from, chatId, cat, body, email, ownerExtra, lang = "uk", photo = null) {
   await env.DB.prepare("DELETE FROM tg_draft WHERE chat_id = ?").bind(chatId).run();
   const langTag = TG_LANGS.includes(lang) ? lang : "uk";
   const ins = await env.DB.prepare(
-    "INSERT INTO feedback (cat, body, email, handle, lang, created, tgchat) VALUES (?, ?, ?, ?, ?, ?, ?)"
-  ).bind(cat, body, email, from.username || null, langTag, now(), chatId).run();
+    "INSERT INTO feedback (cat, body, email, handle, lang, created, tgchat, photo) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+  ).bind(cat, body, email, from.username || null, langTag, now(), chatId, photo).run();
   const fid = (ins && ins.meta && ins.meta.last_row_id) || 0;
   await tgCall(env, "sendMessage",
     { chat_id: chatId, text: L(langTag).sent });
@@ -1088,13 +1339,19 @@ async function tgFinalize(env, from, chatId, cat, body, email, ownerExtra, lang 
   const when = new Date().toISOString().slice(0, 16).replace("T", " ");
   const mailLine = email ? `✉️ ${escHtml(email)}\n` : "";
   const extra = ownerExtra ? `\n${ownerExtra}` : "";
+  const token2 = env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN;
+  const html = `🐍 <b>Відгук python-copier #${fid}</b>\n${FB_CATS[cat] || "•"} ${escHtml(cat)} · ${who} · 🌐 ${langTag} · 🕒 ${when} UTC${photo ? " · 📸" : ""}\n${mailLine}${escHtml(body)}${extra}`;
+  const markup = fbKeyboard(fid, 0, 0, chatId, "");
+  /* Фото — окремим листом-картинкою: caption Telegram обмежує 1024 символами,
+     тому повний текст відгуку лишається під картинкою звичайним повідомленням. */
+  if (photo) await tgOwnerPhotoLetter(env, env.TG_CHAT_ID, photo, `📸 <b>Скріншот до відгуку #${fid}</b>\n${escHtml(body)}`, undefined, token2);
   const res = await tgCall(env, "sendMessage", {
     chat_id: env.TG_CHAT_ID,
-    text: `🐍 <b>Відгук python-copier</b>\n${FB_CATS[cat]} ${escHtml(cat)} · ${who} · 🌐 ${langTag} · 🕒 ${when} UTC\n${mailLine}${escHtml(body)}${extra}`.slice(0, 4000),
+    text: html.slice(0, 4000),
     parse_mode: "HTML",
     disable_web_page_preview: true,
-    reply_markup: fbKeyboard(fid, 0, 0, chatId)
-  }, env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN);
+    reply_markup: markup
+  }, token2);
   /* Якщо власник ще не натискав /start у особистого бота — лист не дійде. */
   if (!res || !res.ok) console.error("owner delivery failed for feedback", fid);
 }
@@ -1192,7 +1449,7 @@ async function handleFbFormCallback(env, cq) {
     await tgRateSite(env, chatId, cq.message.message_id, Number(fr[1]), cq.id);
     return;
   }
-  const fc = data.match(/^fc:(bug|idea|thanks)$/);
+  const fc = data.match(/^fc:(bug|idea|thanks|question)$/);
   if (fc) {
     await tgDraftPut(env, chatId, fc[1], "", 1);
     await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: t.chosen });
@@ -1202,7 +1459,7 @@ async function handleFbFormCallback(env, cq) {
   if (data === "fs") {
     const d = await tgDraftGet(env, chatId);
     if (d && d.stage === 2) {
-      await tgFinalize(env, cq.from || {}, chatId, d.cat, d.body, "", "", lang);
+      await tgFinalize(env, cq.from || {}, chatId, d.cat, d.body, "", "", lang, d.photo);
     }
   }
 }
@@ -1247,7 +1504,7 @@ async function tgUserFlow(env, msg) {
       ? "✍️ Натисни «Відповісти людині», щоб уточнити причину й пообіцяти фікс."
       : "✍️ Можеш подякувати людині кнопкою «Відповісти людині».";
     await tgFinalize(env, from, chatId, "rating",
-      `Оцінка сайту: ${stars} ${n}/5\n${text.slice(0, FB_MAX)}`, "", extra, lang);
+      `Оцінка сайту: ${stars} ${n}/5\n${text.slice(0, FB_MAX)}`, "", extra, lang, d.photo);
     return;
   }
   if (d.stage === 1) {
@@ -1255,7 +1512,7 @@ async function tgUserFlow(env, msg) {
       await tgCall(env, "sendMessage", { chat_id: chatId, text: t.tooShort });
       return;
     }
-    await tgDraftPut(env, chatId, d.cat, text.slice(0, FB_MAX), 2);
+    await tgDraftPut(env, chatId, d.cat, text.slice(0, FB_MAX), 2, null);
     await tgCall(env, "sendMessage", {
       chat_id: chatId,
       text: t.emailAsk,
@@ -1264,7 +1521,7 @@ async function tgUserFlow(env, msg) {
     return;
   }
   if (EMAIL_RE.test(text)) {
-    await tgFinalize(env, from, chatId, d.cat, d.body, text, "", lang);
+    await tgFinalize(env, from, chatId, d.cat, d.body, text, "", lang, d.photo);
   } else {
     await tgCall(env, "sendMessage", {
       chat_id: chatId,
@@ -1272,6 +1529,38 @@ async function tgUserFlow(env, msg) {
       reply_markup: { inline_keyboard: [[{ text: t.noEmail, callback_data: "fs" }]] }
     });
   }
+}
+
+/* Фото в основному боті: всередині анкети — записуємо file_id у чернетку й
+   далі просимо текст; у відкритому діалозі — пересилаємо власнику як скріншот
+   до відповіді; поза всім — м'яко повертаємо до анкети. */
+async function tgUserPhoto(env, msg) {
+  const chatId = msg.chat && msg.chat.id;
+  if (chatId === undefined || chatId === null) return;
+  if (tooMany("tgfb:" + chatId, 10, 60)) return;
+  const photos = Array.isArray(msg.photo) ? msg.photo : [];
+  const fileId = photos.length ? photos[photos.length - 1].file_id : "";
+  if (!fileId) return;
+  const lang = (await tgLangGet(env, chatId)) || "uk";
+  const t = L(lang);
+  const d = await tgDraftGet(env, chatId);
+  if (d) {
+    await tgDraftPut(env, chatId, d.cat, d.body, d.stage, fileId);
+    await tgCall(env, "sendMessage", { chat_id: chatId, text: t.photoWait });
+    return;
+  }
+  const th = await tgThreadGet(env, chatId);
+  if (th && env.TG_CHAT_ID) {
+    await env.DB.prepare("DELETE FROM tg_thread WHERE chat_id = ?").bind(chatId).run();
+    const from = msg.from || {};
+    const who = from.username ? "@" + escHtml(from.username) : escHtml(from.first_name || "анонімно");
+    await tgOwnerPhotoLetter(env, env.TG_CHAT_ID, fileId,
+      `↩️ <b>Фото у відповіді (відгук #${th.fid})</b>\n${who}`, undefined,
+      env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN);
+    await tgCall(env, "sendMessage", { chat_id: chatId, text: t.thSent });
+    return;
+  }
+  await tgCall(env, "sendMessage", { chat_id: chatId, text: t.photoNoDraft });
 }
 
 /* ---------- вхід через GitHub ---------- */
@@ -1719,6 +2008,10 @@ async function handle2(request, env, ctx) {
     if (cq && String(chatId) === String(env.TG_CHAT_ID) && /^(r:|rd:|rp:)/.test(data)) {
       await ensureSchema(env);
       await handleFbCallback(env, cq);
+    } else if (cq && String(chatId) === String(env.TG_CHAT_ID) && /^(st:|dl:|dly:|mu:|qs:|qk:)/.test(data)) {
+      /* Листи застосунку живуть у чаті бота1 — його ж токеном і правимо markup */
+      await ensureSchema(env);
+      await handleOwnerMiscCallback(env, cq, env.TG_BOT_TOKEN);
     } else if (cq && /^(fc:|fr:|fs$|lg:|my$|lang$|mn:|qz:|pv:|th:)/.test(data)) {
       await ensureSchema(env);
       await handleFbFormCallback(env, cq);
@@ -1727,6 +2020,9 @@ async function handle2(request, env, ctx) {
     if (msg && typeof msg.text === "string") {
       await ensureSchema(env);
       await tgUserFlow(env, msg);
+    } else if (msg && msg.photo) {
+      await ensureSchema(env);
+      await tgUserPhoto(env, msg);
     }
     return new Response("{}", { status: 200, headers: { "content-type": "application/json" } });
   }
@@ -1746,7 +2042,7 @@ async function handle2(request, env, ctx) {
       await ensureSchema(env);
       const cqd = String((cq && cq.data) || "");
       /* Кнопки розсилки й опитувань — окремо від кнопок під листами */
-      if (/^(bc:|pl:)/.test(cqd)) await handleOwnerMiscCallback(env, cq);
+      if (/^(bc:|pl:|st:|dl:|dly:|mu:|qs:|qk:)/.test(cqd)) await handleOwnerMiscCallback(env, cq);
       else await handleFbCallback(env, cq, env.TG2_BOT_TOKEN);
     }
     const msg2 = upd && upd.message;
@@ -1760,6 +2056,14 @@ async function handle2(request, env, ctx) {
         await tgOwnerList(env, m2Chat);
       } else if (msg2.text === "/unread") {
         await tgOwnerUnread(env, m2Chat);
+      } else if (msg2.text === "/todo") {
+        await tgOwnerTodo(env, m2Chat);
+      } else if (msg2.text === "/done") {
+        await tgOwnerDone(env, m2Chat);
+      } else if (msg2.text === "/quick") {
+        await tgOwnerQuick(env, m2Chat, "");
+      } else if (msg2.text.startsWith("/quick ")) {
+        await tgOwnerQuick(env, m2Chat, msg2.text.slice(7).trim());
       } else if (msg2.text.startsWith("/broadcast ")) {
         await tgOwnerBroadcast(env, m2Chat, msg2.text.slice(11).trim());
       } else if (msg2.text.startsWith("/poll ")) {
@@ -1771,7 +2075,7 @@ async function handle2(request, env, ctx) {
       } else if (msg2.text === "/help" || msg2.text === "/start") {
         await tgCall(env, "sendMessage", {
           chat_id: m2Chat,
-          text: "Особистий бот відгуків 🐍\n\n/stats — зведена статистика\n/list — останні 5 відгуків із кнопками\n/unread — усі непрочитані відгуки\n/search слово — пошук у відгуках\n/export — останні 200 відгуків у CSV\n/broadcast текст — новина всім користувачам бота (з підтвердженням)\n/poll питання | варіант1 | варіант2 — опитування всіх\n\nЩопонеділка о 9:00 UTC бот сам надсилає дайджест за тиждень.\n\nЩоб відповісти людині — натисни «💬 Відповісти людині» під її листом і напиши текст. Її відповіді приходитимуть позначені ↩️. Скасувати — /cancel."
+          text: "Особистий бот відгуків 🐍 — повний пульт керування\n\n/stats — зведена статистика\n/list — останні 5 відгуків із кнопками\n/unread — усі непрочитані відгуки\n/todo — робоча черга (нове + в роботі)\n/done — вирішені останні\n/search слово — пошук у відгуках\n/export — останні 200 відгуків у CSV\n/broadcast текст — новина всім користувачам бота (з підтвердженням)\n/poll питання | варіант1 | варіант2 — опитування всіх\n/quick текст — додати швидку відповідь; /quick — список і видалення\n\nПід кожним листом: ⭐ оцінка, ✅ прочитано, 🛠/✅ статус (автор отримує повіст), 💬 відповідь (можна шаблоном), 🔇 заглушити розсилки авторові, 🗑 видалити з підтвердженням. Листи з 📸 мають окремий скріншот.\n\nЩопонеділка о 9:00 UTC бот сам надсилає дайджест за тиждень.\n\nСкасувати будь-що — /cancel."
         }, env.TG2_BOT_TOKEN || env.TG_BOT_TOKEN);
       } else {
         await tgOwnerReply(env, m2Chat, msg2.text.trim());
