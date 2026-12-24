@@ -10,7 +10,7 @@
   const LEVEL_KEYS = { 1: "tasks.level1", 2: "tasks.level2", 3: "tasks.level3" };
   const WEEK_DAYS = 7;
 
-  let dateEl, streakEl, bestEl, totalEl, weekEl;
+  let dateEl, streakEl, bestEl, totalEl, medalEl, weekEl;
   let doneEl, countdownEl, taskEl, titleEl, textEl, metaEl, exampleEl;
   let codeEl, statusEl, hintBoxEl, checkBtn, hintBtn, resetBtn;
   let boardListEl, boardNoteEl;
@@ -561,7 +561,7 @@
     if (!boardListEl) return;
     boardFetch("/api/streaks").then((d) => {
       if (!d || !d.ok) { setBoardNote(t("daily.boardOffline")); return; }
-      setBoardNote("");
+      setBoardNote(d.count ? t("daily.boardCount", { n: d.count }) : "");
       const items = (d.items || []).slice(0, 10);
       boardListEl.innerHTML = "";
       if (!items.length) { boardListEl.appendChild(el("li", "board-empty", t("daily.boardEmpty"))); return; }
@@ -608,6 +608,9 @@
     if (streakEl) streakEl.textContent = String(streak);
     if (bestEl) bestEl.textContent = t("daily.best", { n: s.best || 0 });
     if (totalEl) totalEl.textContent = t("daily.total", { n: s.total || 0 });
+    if (medalEl) {
+      medalEl.textContent = (streak >= 1 && streak < 7) ? "🏅 " + t("daily.medalLeft", { n: 7 - streak }) : (streak >= 7 ? "🏅" : "");
+    }
 
     if (weekEl) {
       weekEl.innerHTML = "";
@@ -824,6 +827,7 @@
     streakEl = $("#dailyStreak");
     bestEl = $("#dailyBest");
     totalEl = $("#dailyTotal");
+    medalEl = $("#dailyMedal");
     weekEl = $("#dailyWeek");
     doneEl = $("#dailyDone");
     countdownEl = $("#dailyCountdown");

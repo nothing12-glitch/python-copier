@@ -75,6 +75,10 @@ const TG_L = {
     rankTotal: "У гонці вже",
     rankTodayDone: "сьогодні закрито ✅",
     rankTodayOpen: "сьогодні ще відкрито — /daily",
+    rankRecord: "твій рекорд",
+    dailyMedalLeft: "🏅 до тижневої нагороди ще",
+    dailyStreakLost: "Серія під загрозою — встигни закрити день:",
+    dailyWeek7: "🏅 Цілий тиждень поспіль! Ти в топ-формі — не зупиняйся",
     dailyReminder: "🔥 Щоденний виклик дня чекає! Розв'яжи до півночі й подовж серію:",
     menuNewsOn: "🔕 Новини: увімк",
     menuNewsOff: "🔔 Новини: вимк",
@@ -144,6 +148,10 @@ const TG_L = {
     rankTotal: "In the race: ",
     rankTodayDone: "today is closed ✅",
     rankTodayOpen: "today is still open — /daily",
+    rankRecord: "your best",
+    dailyMedalLeft: "🏅 days to the weekly medal:",
+    dailyStreakLost: "Streak at risk — close the day before midnight:",
+    dailyWeek7: "🏅 A full week in a row! You are on fire — keep going",
     dailyReminder: "🔥 Today's daily challenge is waiting! Solve it before midnight and extend your streak:",
     menuNewsOn: "🔕 News: on",
     menuNewsOff: "🔔 News: off",
@@ -213,6 +221,10 @@ const TG_L = {
     rankTotal: "Yarışta: ",
     rankTodayDone: "bugün kapandı ✅",
     rankTodayOpen: "bugün hâlâ açık — /daily",
+    rankRecord: "rekorun",
+    dailyMedalLeft: "🏅 haftalık madalyaya kalan gün:",
+    dailyStreakLost: "Seri tehlikede — günü gece yarısına kadar kapat:",
+    dailyWeek7: "🏅 Tam bir hafta üst üste! Harikasın — devam et",
     dailyReminder: "🔥 Günün meydan okuması bekliyor! Gece yarısına kadar çöz, serini uzat:",
     menuNewsOn: "🔕 Haberler: aç",
     menuNewsOff: "🔔 Haberler: kapat",
@@ -305,9 +317,13 @@ async function tgDailyQuestion(env, chatId) {
     return;
   }
   const q = QUIZ[dailyIdx(day)];
+  let medalHint = "";
+  if (row && String(row.last) === dayShift(-1) && Number(row.streak) >= 1 && Number(row.streak) < 7) {
+    medalHint = "\n" + t.dailyMedalLeft + " " + (7 - Number(row.streak));
+  }
   await tgCall(env, "sendMessage", {
     chat_id: chatId,
-    text: t.dailyToday + "\n<code>" + escHtml(q.code) + "</code>",
+    text: t.dailyToday + medalHint + "\n<code>" + escHtml(q.code) + "</code>",
     parse_mode: "HTML",
     reply_markup: { inline_keyboard: [q.opts.map((o, i) => ({ text: o.slice(0, 40), callback_data: `dd:${dailyIdx(day)}:${i}` }))] }
   });
@@ -349,12 +365,17 @@ async function tgDailyAnswer(env, cq, qid, idx) {
       text: t.dailyRight + " 🔥 " + streak + (streak >= 7 ? " 🏅" : streak >= 3 ? " 🚀" : ""),
       reply_markup: { inline_keyboard: [[{ text: t.rankBtn, callback_data: "rk" }]] }
     });
+    if (streak === 7) {
+      await tgCall(env, "sendMessage", { chat_id: chatId, text: t.dailyWeek7 });
+    }
   } else {
     await tgDailyPut(env, chatId, day, 0, prevLast, prevStreak, prevBest, prevTotal);
     await streakUpsert(env, who, name, "tg", prevStreak, prevBest, prevTotal);
+    const lostLine = (prevLast === dayShift(-1) && prevStreak > 0)
+      ? "\n⚠️ " + t.dailyStreakLost + " 🔥" + prevStreak : "";
     await tgCall(env, "sendMessage", {
       chat_id: chatId,
-      text: t.dailyWrong + " <code>" + escHtml(q.opts[q.a]) + "</code>\n" + t.dailyRetry,
+      text: t.dailyWrong + " <code>" + escHtml(q.opts[q.a]) + "</code>\n" + t.dailyRetry + lostLine,
       parse_mode: "HTML"
     });
   }
@@ -375,9 +396,9 @@ async function tgRank(env, chatId) {
   const me = "tg:" + chatId;
   let body = t.rankTitle + "\n";
   items.forEach((r, i) => {
-    body += (medal[i] || String(i + 1) + ".") + " " + escHtml(r.name || "???") +
-      (r.src === "tg" ? " 🤖" : " 💻") +
-      (r.who === me ? " ⬅️" : "") + " — 🔥" + Number(r.streak) + "\n";
+    const line = (medal[i] || String(i + 1) + ".") + " " + escHtml(r.name || "???") +
+      (r.src === "tg" ? " 🤖" : " 💻") + " — 🔥" + Number(r.streak);
+    body += (r.who === me ? "<b>" + line + " ⬅️</b>" : line) + "\n";
   });
   const cnt = await env.DB.prepare("SELECT COUNT(*) AS n FROM streaks WHERE streak > 0").first();
   const own = items.findIndex((r) => r.who === me);
@@ -386,9 +407,12 @@ async function tgRank(env, chatId) {
     body += "\n" + t.rankTotal + " " + Number((cnt && cnt.n) || items.length) +
       " · " + (mine && mine.streak > 0 ? "🔥" + mine.streak : "/daily");
   }
-  /* Чи закрита сьогоднішня дата — рядок прямо під топом */
-  const today = await env.DB.prepare("SELECT won FROM tg_daily WHERE chat_id = ? AND day = ?").bind(chatId, dayKey()).first();
-  body += "\n📆 " + (today && today.won ? t.rankTodayDone : t.rankTodayOpen);
+  /* Чи закрита сьогоднішня дата — рядок прямо під топом + особистий рекорд */
+  const drow = await env.DB.prepare("SELECT won, day, best, total FROM tg_daily WHERE chat_id = ?").bind(chatId).first();
+  body += "\n📆 " + (drow && drow.day === dayKey() && drow.won ? t.rankTodayDone : t.rankTodayOpen);
+  if (drow && Number(drow.total) > 0) {
+    body += "\n📊 " + t.rankRecord + " 🔥" + Number(drow.best) + " · ✅ " + Number(drow.total);
+  }
   await tgCall(env, "sendMessage", { chat_id: chatId, text: body, parse_mode: "HTML" });
 }
 
@@ -2161,7 +2185,12 @@ async function handle2(request, env, ctx) {
       "SELECT who, name, streak, best, total FROM streaks WHERE streak > 0" +
       " ORDER BY streak DESC, updated ASC LIMIT 20"
     ).all();
-    return withCors(json({ ok: true, items: (rows && rows.results) || [] }));
+    const cnt = await env.DB.prepare("SELECT COUNT(*) AS n FROM streaks WHERE streak > 0").first();
+    return withCors(json({
+      ok: true,
+      count: Number((cnt && cnt.n) || 0) || ((rows && rows.results) || []).length,
+      items: (rows && rows.results) || []
+    }));
   }
 
   if (path === "/api/streaks" && request.method === "POST") {

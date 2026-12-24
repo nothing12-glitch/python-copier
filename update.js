@@ -3,10 +3,87 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.79";
+  const VERSION = "26.12.86";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.86": {
+      uk: [
+        "Поруч із твоїм стриком на сайті тепер маячок нагороди: скільки днів лишилося до тижневого 🏅"
+      ],
+      en: [
+        "Next to your streak on the site there is now a medal beacon: how many days are left until the weekly 🏅"
+      ],
+      tr: [
+        "Sitede serinin yanında artık madalya işaretçisi: haftalık 🏅 için kaç gün kaldı"
+      ]
+    },
+    "26.12.85": {
+      uk: [
+        "Під заголовком дошки стриків тепер видно, скільки всіх учасників у гонці"
+      ],
+      en: [
+        "Under the streak board title you can now see how many racers are in the race in total"
+      ],
+      tr: [
+        "Seri panosunun başlığının altında artık yarıştaki toplam yarışçı sayısı görünüyor"
+      ]
+    },
+    "26.12.84": {
+      uk: [
+        "/rank показує твою особисту статистику: рекордний стрик і скільки всього днів закрито"
+      ],
+      en: [
+        "/rank now shows your personal stats: best streak and how many days closed in total"
+      ],
+      tr: [
+        "/rank artık kişisel istatistiklerini gösteriyor: en uzun serin ve toplam kapattığın gün sayısı"
+      ]
+    },
+    "26.12.83": {
+      uk: [
+        "Твій рядок у рейтингу бота тепер виділений жирним — не знайдеш помилково не себе"
+      ],
+      en: [
+        "Your row in the bot ranking is now bold — you won't accidentally find someone else"
+      ],
+      tr: [
+        "Bot sıralamasındaki satırın artık kalın — yanlışlıkla kendini aramıyorsun"
+      ]
+    },
+    "26.12.82": {
+      uk: [
+        "За перший тиждень стриків без перерви бот тепер вітає окремим повідомленням 🏅"
+      ],
+      en: [
+        "For your first streak week without a break the bot now sends a separate congratulation 🏅"
+      ],
+      tr: [
+        "Ara vermeden ilk seri haftan için bot artık ayrı bir tebrik mesajı gönderiyor 🏅"
+      ]
+    },
+    "26.12.81": {
+      uk: [
+        "Помилися у відповіді — бот попереджає, що серія під загрозою і день ще можна врятувати до півночі ⚠️"
+      ],
+      en: [
+        "Answer wrong and the bot now warns your streak is at risk — the day can still be saved before midnight ⚠️"
+      ],
+      tr: [
+        "Yanlış cevaplarsan bot serinin tehlikede olduğunu hatırlatıyor — günü gece yarısına kadar kurtarabilirsin ⚠️"
+      ]
+    },
+    "26.12.80": {
+      uk: [
+        "У щоденному виклику бот показує, скільки днів лишилося до тижневої нагороди 🏅"
+      ],
+      en: [
+        "The daily challenge now shows how many days are left until the weekly medal 🏅"
+      ],
+      tr: [
+        "Günlük meydan okuma artık haftalık madalyaya 🏅 kaç gün kaldığını gösteriyor"
+      ]
+    },
     "26.12.79": {
       uk: [
         "Кнопка «Поділитися» на телефоні тепер відкриває системний діалог шарингу — можна кинути стрик прямо в чат; на комп'ютері, як і раніше, копіює в буфер"
