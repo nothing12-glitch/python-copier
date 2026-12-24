@@ -73,6 +73,8 @@ const TG_L = {
     rankBtn: "🏆 Рейтинг",
     rankEmpty: "Поки ніхто не тримає стрик. Стань першим: /daily",
     rankTotal: "У гонці вже",
+    rankTodayDone: "сьогодні закрито ✅",
+    rankTodayOpen: "сьогодні ще відкрито — /daily",
     dailyReminder: "🔥 Щоденний виклик дня чекає! Розв'яжи до півночі й подовж серію:",
     menuNewsOn: "🔕 Новини: увімк",
     menuNewsOff: "🔔 Новини: вимк",
@@ -140,6 +142,8 @@ const TG_L = {
     rankBtn: "🏆 Ranking",
     rankEmpty: "Nobody holds a streak yet. Be the first: /daily",
     rankTotal: "In the race: ",
+    rankTodayDone: "today is closed ✅",
+    rankTodayOpen: "today is still open — /daily",
     dailyReminder: "🔥 Today's daily challenge is waiting! Solve it before midnight and extend your streak:",
     menuNewsOn: "🔕 News: on",
     menuNewsOff: "🔔 News: off",
@@ -207,6 +211,8 @@ const TG_L = {
     rankBtn: "🏆 Sıralama",
     rankEmpty: "Henüz seri tutan yok. İlk sen ol: /daily",
     rankTotal: "Yarışta: ",
+    rankTodayDone: "bugün kapandı ✅",
+    rankTodayOpen: "bugün hâlâ açık — /daily",
     dailyReminder: "🔥 Günün meydan okuması bekliyor! Gece yarısına kadar çöz, serini uzat:",
     menuNewsOn: "🔕 Haberler: aç",
     menuNewsOff: "🔔 Haberler: kapat",
@@ -340,7 +346,7 @@ async function tgDailyAnswer(env, cq, qid, idx) {
     await streakUpsert(env, who, name, "tg", streak, best, prevTotal + 1);
     await tgCall(env, "sendMessage", {
       chat_id: chatId,
-      text: t.dailyRight + " 🔥 " + streak + (streak >= 3 ? " 🚀" : ""),
+      text: t.dailyRight + " 🔥 " + streak + (streak >= 7 ? " 🏅" : streak >= 3 ? " 🚀" : ""),
       reply_markup: { inline_keyboard: [[{ text: t.rankBtn, callback_data: "rk" }]] }
     });
   } else {
@@ -380,6 +386,9 @@ async function tgRank(env, chatId) {
     body += "\n" + t.rankTotal + " " + Number((cnt && cnt.n) || items.length) +
       " · " + (mine && mine.streak > 0 ? "🔥" + mine.streak : "/daily");
   }
+  /* Чи закрита сьогоднішня дата — рядок прямо під топом */
+  const today = await env.DB.prepare("SELECT won FROM tg_daily WHERE chat_id = ? AND day = ?").bind(chatId, dayKey()).first();
+  body += "\n📆 " + (today && today.won ? t.rankTodayDone : t.rankTodayOpen);
   await tgCall(env, "sendMessage", { chat_id: chatId, text: body, parse_mode: "HTML" });
 }
 

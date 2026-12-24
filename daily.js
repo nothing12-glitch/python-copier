@@ -577,6 +577,25 @@
         li.appendChild(el("span", "board-streak", "🔥 " + it.streak));
         boardListEl.appendChild(li);
       });
+      /* Якщо юзер у топ-20, але поза показовою десяткою — дописуємо справжній рядок;
+         якщо хмара про нього ще не знає — локальний рядок з «•». */
+      if (user() !== "guest" && !items.some((it) => it.who === mine)) {
+        const all = d.items || [];
+        const idx = all.findIndex((it) => it.who === mine);
+        const s = getState();
+        const n = currentStreak(s, new Date());
+        if (idx >= 0 || n > 0) {
+          const src = idx >= 0 ? all[idx].src : "web";
+          const li = el("li", "board-row mine");
+          li.appendChild(el("span", "board-pos", idx >= 0 ? String(idx + 1) + "+" : "•"));
+          const name = el("span", "board-name", idx >= 0 ? (all[idx].name || mine) : ((global.Profile && global.Profile.getNickname()) || user()));
+          name.appendChild(el("span", "board-you", " (" + t("daily.boardYou") + ")"));
+          li.appendChild(name);
+          li.appendChild(el("span", "board-src", src === "tg" ? "🤖" : "💻"));
+          li.appendChild(el("span", "board-streak", "🔥 " + (idx >= 0 ? all[idx].streak : n)));
+          boardListEl.appendChild(li);
+        }
+      }
     });
   }
 
@@ -766,6 +785,11 @@
     const n = currentStreak(s, new Date());
     const link = location.origin + location.pathname.replace(/[^/]*$/, "");
     const text = t("daily.shareText", { n: n, link: link });
+    /* На телефоні першим — системний діалог «Поділитися»; на десктопі — буфер */
+    if (navigator.share) {
+      navigator.share({ title: t("daily.share"), text: text }).catch(() => {});
+      return;
+    }
     const done = () => {
       toast(t("daily.shareDone"));
       sfx("pop");

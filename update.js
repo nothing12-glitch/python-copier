@@ -3,10 +3,65 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.74";
+  const VERSION = "26.12.79";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.79": {
+      uk: [
+        "Кнопка «Поділитися» на телефоні тепер відкриває системний діалог шарингу — можна кинути стрик прямо в чат; на комп'ютері, як і раніше, копіює в буфер"
+      ],
+      en: [
+        "The \"Share\" button on phones now opens the native share sheet — toss your streak straight into a chat; on desktop it still copies to the clipboard"
+      ],
+      tr: [
+        "\"Paylaş\" düğmesi artık telefonda sistem paylaşım menüsünü açıyor — serini doğrudan sohbete atabilirsin; bilgisayarda eskisi gibi panoya kopyalıyor"
+      ]
+    },
+    "26.12.78": {
+      uk: [
+        "Стрик-дошка сайту показує і тебе, якщо рядок випав із топ-10: ону дописується внизу з позначкою «(ти)»"
+      ],
+      en: [
+        "The site's streak board now shows you even when your row falls out of the top 10: it is appended at the bottom marked \"(you)\""
+      ],
+      tr: [
+        "Sitenin seri panosu, satırın ilk 10'dan düşse bile seni gösteriyor: alta \"(sen)\" işaretıyla ekleniyor"
+      ]
+    },
+    "26.12.77": {
+      uk: [
+        "Над стрик-дошкою з'явилася легенда: 🤖 — серія з бота, 💻 — з сайту"
+      ],
+      en: [
+        "A legend appeared above the streak board: 🤖 — streak from the bot, 💻 — from the site"
+      ],
+      tr: [
+        "Seri panosunun üstünde artık açıklama var: 🤖 — bottan seri, 💻 — siteden"
+      ]
+    },
+    "26.12.76": {
+      uk: [
+        "Тиждень поспіль у щоденному виклику тепер нагороджується 🏅 — після 3–6 днів досі летить 🚀"
+      ],
+      en: [
+        "A full week of daily challenges is now rewarded with 🏅 — days 3–6 still earn the 🚀"
+      ],
+      tr: [
+        "Günlük mücadelenin bir haftası artık 🏅 ile ödüllendiriliyor — 3–6 gün için hâlâ 🚀 var"
+      ]
+    },
+    "26.12.75": {
+      uk: [
+        "У рейтингу /rank під топом — статус твого сьогоднішнього дня: 📆 закрито ✅ або «ще відкрито — /daily»"
+      ],
+      en: [
+        "Under the /rank top there is now your status for today: 📆 closed ✅ or \"still open — /daily\""
+      ],
+      tr: [
+        "/rank listesinin altında artık bugünkü durumun var: 📆 kapandı ✅ ya da \"hâlâ açık — /daily\""
+      ]
+    },
     "26.12.74": {
       uk: [
         "На картці щоденного виклику з'явилася кнопка «Поділитися»: одним дотиком копіює в буфер рядок із твоєю серією 🔥 і посиланням на сайт"
