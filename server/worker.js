@@ -84,6 +84,7 @@ const TG_L = {
     dailyWeek7: "🏅 Цілий тиждень поспіль! Ти в топ-формі — не зупиняйся",
     dailyBadge14: "🚀 Два тижні без перерви! Це вже справжня дисципліна",
     dailyBadge30: "👑 Місяць стриків! Ти легенда Пайтончика",
+    nyeMsg: "🎄 31.12.2026 — це буде наше фінальне оновлення перед новим роком! Дякую, що ви були з нами! :)",
     dailyReminder: "🔥 Щоденний виклик дня чекає! Розв'яжи до півночі й подовж серію:",
     menuNewsOn: "🔕 Новини: увімк",
     menuNewsOff: "🔔 Новини: вимк",
@@ -162,6 +163,7 @@ const TG_L = {
     dailyWeek7: "🏅 A full week in a row! You are on fire — keep going",
     dailyBadge14: "🚀 Two weeks without a break! That is real discipline",
     dailyBadge30: "👑 A whole month of streaks! You are a Pythonchik legend",
+    nyeMsg: "🎄 31.12.2026 — this will be our final update before the New Year! Thank you for being with us! :)",
     dailyReminder: "🔥 Today's daily challenge is waiting! Solve it before midnight and extend your streak:",
     menuNewsOn: "🔕 News: on",
     menuNewsOff: "🔔 News: off",
@@ -240,6 +242,7 @@ const TG_L = {
     dailyWeek7: "🏅 Tam bir hafta üst üste! Harikasın — devam et",
     dailyBadge14: "🚀 Ara vermeden iki hafta! Bu gerçek disiplin",
     dailyBadge30: "👑 Bir aylık seri! Sen Pythonchik efsanesisin",
+    nyeMsg: "🎄 31.12.2026 — Yılbaşından önceki son güncellememiz olacak! Bizimle olduğunuz için teşekkürler! :)",
     dailyReminder: "🔥 Günün meydan okuması bekliyor! Gece yarısına kadar çöz, serini uzat:",
     menuNewsOn: "🔕 Haberler: aç",
     menuNewsOff: "🔔 Haberler: kapat",
@@ -411,7 +414,12 @@ async function tgRank(env, chatId) {
   ).all();
   const items = rows.results || [];
   if (!items.length) {
-    await tgCall(env, "sendMessage", { chat_id: chatId, text: t.rankEmpty });
+    const drow0 = await env.DB.prepare("SELECT won, day, best, total FROM tg_daily WHERE chat_id = ?").bind(chatId).first();
+    await tgCall(env, "sendMessage", {
+      chat_id: chatId,
+      text: t.rankEmpty + "\n📆 " + (drow0 && drow0.day === dayKey() && drow0.won ? t.rankTodayDone : t.rankTodayOpen),
+      parse_mode: "HTML"
+    });
     return;
   }
   const medal = ["🥇", "🥈", "🥉"];
@@ -937,6 +945,24 @@ async function dailyReminder(env) {
   return sent;
 }
 
+/* 31.12.2026 — під тим самим щоденним кроном: подяка всій спільноті. */
+async function nyeAnnounce(env) {
+  await ensureSchema(env);
+  if (!env.TG_BOT_TOKEN || dayKey() !== "2026-12-31") return 0;
+  const rows = await env.DB.prepare(
+    "SELECT chat_id FROM tg_sub WHERE off = 0" +
+    " UNION SELECT chat_id FROM tg_daily UNION SELECT chat_id FROM tg_quiz LIMIT 300"
+  ).all();
+  let sent = 0;
+  for (const s of (rows.results || [])) {
+    const lang = (await tgLangGet(env, s.chat_id)) || "uk";
+    const t = L(lang);
+    await tgCall(env, "sendMessage", { chat_id: s.chat_id, text: t.nyeMsg });
+    sent++;
+    if (sent >= 250) break;
+  }
+  return sent;
+}
 /* Листи власнику з кнопками: спільний рендер для /list, /unread і /search */
 const OWNER_LETTER_COLS = "SELECT id, cat, body, handle, lang, created, tgchat, rating, is_read, replied, status, photo FROM feedback";
 
@@ -1811,22 +1837,23 @@ async function tgUserFlow(env, msg) {
   const chatId = msg.chat && msg.chat.id;
   if (chatId === undefined || chatId === null) return;
   const text = String(msg.text || "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim();
+  const cmd = text.toLowerCase();
   if (tooMany("tgfb:" + chatId, 10, 60)) return;
   const d = await tgDraftGet(env, chatId);
   const lang = (await tgLangGet(env, chatId)) || "uk";
   const t = L(lang);
-  if (text === "/cancel") {
+  if (cmd === "/cancel") {
     if (d) await env.DB.prepare("DELETE FROM tg_draft WHERE chat_id = ?").bind(chatId).run();
     await env.DB.prepare("DELETE FROM tg_thread WHERE chat_id = ?").bind(chatId).run();
     await tgCall(env, "sendMessage", { chat_id: chatId, text: t.cancelled });
     return;
   }
-  if (text === "/my") { await tgMyFeedback(env, chatId); return; }
-  if (text === "/lang") { await tgAskLang(env, chatId); return; }
-  if (text === "/quiz") { await tgQuizAsk(env, chatId); return; }
-  if (text === "/daily") { await tgDailyQuestion(env, chatId); return; }
-  if (text === "/rank" || text === "/стрик" || text === "/streak") { await tgRank(env, chatId); return; }
-  if (!d && (text === "/start" || text === "/menu")) { await tgStartMenu(env, chatId); return; }
+  if (cmd === "/my") { await tgMyFeedback(env, chatId); return; }
+  if (cmd === "/lang") { await tgAskLang(env, chatId); return; }
+  if (cmd === "/quiz") { await tgQuizAsk(env, chatId); return; }
+  if (cmd === "/daily") { await tgDailyQuestion(env, chatId); return; }
+  if (cmd === "/rank" || cmd === "/стрик" || cmd === "/streak") { await tgRank(env, chatId); return; }
+  if (!d && (cmd === "/start" || cmd === "/menu")) { await tgStartMenu(env, chatId); return; }
   if (!d && !text.startsWith("/")) {
     /* Відкрите «віконце відповіді» розробнику має пріоритет над анкетою */
     if (await tgThreadSend(env, msg.from || {}, chatId, text)) return;
@@ -2547,6 +2574,7 @@ export default {
   async scheduled(event, env, ctx) {
     if (event && event.cron === "30 10 * * *") {
       ctx.waitUntil(dailyReminder(env).catch((e) => console.error("daily reminder failed:", e && e.message)));
+      ctx.waitUntil(nyeAnnounce(env).catch((e) => console.error("nye announce failed:", e && e.message)));
     } else {
       ctx.waitUntil(weeklyDigest(env).catch((e) => console.error("digest failed:", e && e.message)));
     }

@@ -3,10 +3,27 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.97";
+  const VERSION = "26.12.98";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.98": {
+      uk: [
+        "Фікси: команди бота більше не залежать від регістру (/Стрик тепер теж працює), а на порожній дошці /rank усе одно показує твій статус дня 📆",
+        "Підказка кнопки ↻ на дошці тепер перекладається разом з мовою сайту",
+        "🎄 Анонс: 31.12.2026 — фінальне оновлення перед новим роком! Банер на сайті й окреме подячне повідомлення в боті того дня"
+      ],
+      en: [
+        "Fixes: bot commands are case-insensitive now (/Стрик works too), and on an empty board /rank still shows your status for today 📆",
+        "The tooltip of the board's ↻ button now translates with the site language",
+        "🎄 Announcement: 31.12.2026 is our final update before the New Year — a banner on the site and a separate thank-you message in the bot that day"
+      ],
+      tr: [
+        "Düzeltmeler: bot komutları artık büyük/küçük harfe duyarsız, boş panoda bile /rank gün durumunu gösteriyor 📆",
+        "Panodaki ↻ düğmesinin ipucu artık site diliyle birlikte çevriliyor",
+        "🎄 Duyuru: 31.12.2026 yılbaşından önceki son güncelleme — sitede banner ve o gün botta ayrı bir teşekkür mesajı"
+      ]
+    },
     "26.12.97": {
       uk: [
         "МАЙЖЕ ВЕЛИКЕ: сезон нагород — лесниця 🥉 3 → 🏅 7 → 🚀 14 → 👑 30 днів поспіль, спільна для сайту й бота",

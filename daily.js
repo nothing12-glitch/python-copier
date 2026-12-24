@@ -876,7 +876,9 @@
     const shareBtnEl = $("#dailyShare");
     if (shareBtnEl) shareBtnEl.onclick = share;
     const boardRefreshEl = $("#boardRefresh");
-    if (boardRefreshEl) { boardRefreshEl.onclick = loadBoard; boardRefreshEl.title = t("daily.refresh"); }
+    if (boardRefreshEl) boardRefreshEl.onclick = loadBoard;
+    const nyeEl = $("#nyeBanner");
+    if (nyeEl && Date.now() >= Date.parse("2027-01-01T00:00:00")) nyeEl.remove();
     if (!taskEl || !codeEl) return;
 
     checkBtn.onclick = check;

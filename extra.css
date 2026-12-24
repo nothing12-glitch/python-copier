@@ -3152,6 +3152,9 @@ body:not([data-style="new"]) .py-ask { background: rgba(148, 226, 213, .05); }
 .board-legend{font-size:12px;margin:-2px 0 8px}
 .board-best{font-size:12px;opacity:.7}
 .board-badge{font-size:13px;cursor:help}
+.nye-banner{display:flex;align-items:center;gap:12px;border:1px solid rgba(220,180,80,.55)}
+.nye-banner .nye-ico{font-size:30px;color:#d9a53f}
+.nye-banner .nye-text{margin:0;font-weight:600}
 .board-refresh{padding:0 4px;min-height:0;opacity:.7}
 .board-refresh .material-icons{font-size:18px}
 .daily-medal{font-size:12px;opacity:.85}
