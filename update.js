@@ -3,10 +3,120 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.86";
+  const VERSION = "26.12.96";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.96": {
+      uk: [
+        "Дошка стриків тепер кешується на пів хвилини — сторінка б'є в мережу рідше й не гойдається"
+      ],
+      en: [
+        "The streak board is now cached for half a minute — the page hits the network less often"
+      ],
+      tr: [
+        "Seri panosu artık yarım dakika önbelleğe alınıyor — sayfa ağa daha az dokunuyor"
+      ]
+    },
+    "26.12.95": {
+      uk: [
+        "Поділився тижневим стриком — у тексті шарингу тепер є 🏅"
+      ],
+      en: [
+        "Sharing a week-long streak now includes a 🏅 in the text"
+      ],
+      tr: [
+        "Haftalık serini paylaşınca metinde artık 🏅 var"
+      ]
+    },
+    "26.12.94": {
+      uk: [
+        "Після синхронізації стрика сайт підказує твоє місце на спільній дошці: «Ти №N!»"
+      ],
+      en: [
+        "After your streak syncs, the site tells you your spot on the shared board: \"You are #N!\""
+      ],
+      tr: [
+        "Serin eşitlendikten sonra site ortak panodaki sıranı söylüyor: \"#{n}. sırasın!\""
+      ]
+    },
+    "26.12.93": {
+      uk: [
+        "У заголовку дошки з'явилась кнопка ↻ — оновити рейтинг, не чекаючи хвилини"
+      ],
+      en: [
+        "The board header now has a ↻ button — refresh the ranking without waiting a minute"
+      ],
+      tr: [
+        "Pano başlığında artık ↻ düğmesi var — sıralamayı bir dakika beklemeden yenile"
+      ]
+    },
+    "26.12.92": {
+      uk: [
+        "На дошці стриків у рядках видно й особистий рекорд 🏆 — коли він вищий за поточний стрик"
+      ],
+      en: [
+        "The streak board rows now also show your personal best 🏆 — when it beats the current streak"
+      ],
+      tr: [
+        "Seri panosu satırları artık kişisel rekorunu da gösteriyor 🏆 — mevcut seriden yüksekse"
+      ]
+    },
+    "26.12.91": {
+      uk: [
+        "У боті рейтинг тепер викликається і командою /стрик (і /streak)"
+      ],
+      en: [
+        "The bot ranking now also opens with /streak (/стрик)"
+      ],
+      tr: [
+        "Bot sıralaması artık /streak komutuyla da açılıyor"
+      ]
+    },
+    "26.12.90": {
+      uk: [
+        "Питання дня в боті показує дату 📅 — зручно звіряти, який саме день закриваєш"
+      ],
+      en: [
+        "The bot's daily question now shows the date 📅 — handy to check which day you are closing"
+      ],
+      tr: [
+        "Botun günlük sorusu artık tarihi gösteriyor 📅 — hangi günü kapattığını kontrol etmek kolay"
+      ]
+    },
+    "26.12.89": {
+      uk: [
+        "Внизу рейтингу бота — легенда 🤖 — бот, 💻 — сайт, як на сайті"
+      ],
+      en: [
+        "The bot ranking footer now has the legend 🤖 — bot, 💻 — site, same as on the website"
+      ],
+      tr: [
+        "Bot sıralamasının altında artık açıklama var: 🤖 — bot, 💻 — site"
+      ]
+    },
+    "26.12.88": {
+      uk: [
+        "Якщо тебе немає в топ-10 — /rank каже, скільки стриків до лідера 📈"
+      ],
+      en: [
+        "If you are outside the top 10, /rank now shows how many streaks behind the leader you are 📈"
+      ],
+      tr: [
+        "İlk 10'da değilsen /rank artık lidere kaç seri kaldığını gösteriyor 📈"
+      ]
+    },
+    "26.12.87": {
+      uk: [
+        "І там же /rank показує «твоє місце N з M» — навіть поза десяткою"
+      ],
+      en: [
+        "And in the same /rank you now see \"your place N of M\" — even outside the top ten"
+      ],
+      tr: [
+        "Aynı /rank artık \"sıralaman: N / M\" gösteriyor — ilk on dışında bile"
+      ]
+    },
     "26.12.86": {
       uk: [
         "Поруч із твоїм стриком на сайті тепер маячок нагороди: скільки днів лишилося до тижневого 🏅"

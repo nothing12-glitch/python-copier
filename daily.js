@@ -552,8 +552,10 @@
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ streak: currentStreak(s, new Date()), best: s.best || 0, total: s.total || 0 })
     }).then((d) => {
-      if (d && d.ok) loadBoard();
-      else setBoardNote(t("daily.boardOffline"));
+      if (d && d.ok) {
+        loadBoard();
+        if (d.rank) toast(t("daily.boardRank", { n: d.rank }));
+      } else setBoardNote(t("daily.boardOffline"));
     });
   }
 
@@ -575,6 +577,7 @@
         li.appendChild(name);
         li.appendChild(el("span", "board-src", it.src === "tg" ? "🤖" : "💻"));
         li.appendChild(el("span", "board-streak", "🔥 " + it.streak));
+        if (Number(it.best) > Number(it.streak)) li.appendChild(el("span", "board-best", "🏆 " + it.best));
         boardListEl.appendChild(li);
       });
       /* Якщо юзер у топ-20, але поза показовою десяткою — дописуємо справжній рядок;
@@ -593,6 +596,7 @@
           li.appendChild(name);
           li.appendChild(el("span", "board-src", src === "tg" ? "🤖" : "💻"));
           li.appendChild(el("span", "board-streak", "🔥 " + (idx >= 0 ? all[idx].streak : n)));
+          if (idx >= 0 && Number(all[idx].best) > Number(all[idx].streak)) li.appendChild(el("span", "board-best", "🏆 " + all[idx].best));
           boardListEl.appendChild(li);
         }
       }
@@ -787,7 +791,7 @@
     const s = getState();
     const n = currentStreak(s, new Date());
     const link = location.origin + location.pathname.replace(/[^/]*$/, "");
-    const text = t("daily.shareText", { n: n, link: link });
+    const text = t("daily.shareText", { n: n, link: link }) + (n >= 7 ? " 🏅" : "");
     /* На телефоні першим — системний діалог «Поділитися»; на десктопі — буфер */
     if (navigator.share) {
       navigator.share({ title: t("daily.share"), text: text }).catch(() => {});
@@ -846,6 +850,8 @@
     boardNoteEl = $("#boardNote");
     const shareBtnEl = $("#dailyShare");
     if (shareBtnEl) shareBtnEl.onclick = share;
+    const boardRefreshEl = $("#boardRefresh");
+    if (boardRefreshEl) { boardRefreshEl.onclick = loadBoard; boardRefreshEl.title = t("daily.refresh"); }
     if (!taskEl || !codeEl) return;
 
     checkBtn.onclick = check;
