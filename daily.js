@@ -760,6 +760,38 @@
     syncStreak();
   }
 
+  /* ---------- Поділитися стриком ---------- */
+  function share() {
+    const s = getState();
+    const n = currentStreak(s, new Date());
+    const link = location.origin + location.pathname.replace(/[^/]*$/, "");
+    const text = t("daily.shareText", { n: n, link: link });
+    const done = () => {
+      toast(t("daily.shareDone"));
+      sfx("pop");
+    };
+    const legacy = () => {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        done();
+      } catch (e) {
+        toast(text);
+      }
+      ta.remove();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(legacy);
+    } else {
+      legacy();
+    }
+  }
+
   /* ---------- Ініціалізація ---------- */
   function init() {
     if (ready) { render(); return; }
@@ -784,6 +816,8 @@
     resetBtn = $("#dailyReset");
     boardListEl = $("#boardList");
     boardNoteEl = $("#boardNote");
+    const shareBtnEl = $("#dailyShare");
+    if (shareBtnEl) shareBtnEl.onclick = share;
     if (!taskEl || !codeEl) return;
 
     checkBtn.onclick = check;
@@ -825,11 +859,18 @@
     render();
     loadBoard();
     if (user() !== "guest" && currentStreak(getState(), new Date()) > 0) syncStreak();
+    /* Дошка жива: раз на хвилину, коли вкладку видно, + одразу після повернення */
+    setInterval(() => {
+      if (document.visibilityState === "visible") loadBoard();
+    }, 60000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") loadBoard();
+    });
     console.info("[daily.js] ready, template of the day:", current && current.tplId);
   }
 
   global.Daily = {
-    init, render, check,
+    init, render, check, share, loadBoard,
     task: () => current,
     taskForDate,
     templates: () => TEMPLATES.length,

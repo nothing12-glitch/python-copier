@@ -358,7 +358,7 @@ async function tgRank(env, chatId) {
   const lang = (await tgLangGet(env, chatId)) || "uk";
   const t = L(lang);
   const rows = await env.DB.prepare(
-    "SELECT who, name, streak FROM streaks WHERE streak > 0 ORDER BY streak DESC, updated ASC LIMIT 10"
+    "SELECT who, name, streak, src FROM streaks WHERE streak > 0 ORDER BY streak DESC, updated ASC LIMIT 10"
   ).all();
   const items = rows.results || [];
   if (!items.length) {
@@ -370,6 +370,7 @@ async function tgRank(env, chatId) {
   let body = t.rankTitle + "\n";
   items.forEach((r, i) => {
     body += (medal[i] || String(i + 1) + ".") + " " + escHtml(r.name || "???") +
+      (r.src === "tg" ? " 🤖" : " 💻") +
       (r.who === me ? " ⬅️" : "") + " — 🔥" + Number(r.streak) + "\n";
   });
   const cnt = await env.DB.prepare("SELECT COUNT(*) AS n FROM streaks WHERE streak > 0").first();

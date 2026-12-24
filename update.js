@@ -3,10 +3,43 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.71";
+  const VERSION = "26.12.74";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.74": {
+      uk: [
+        "На картці щоденного виклику з'явилася кнопка «Поділитися»: одним дотиком копіює в буфер рядок із твоєю серією 🔥 і посиланням на сайт"
+      ],
+      en: [
+        "The daily challenge card gained a \"Share\" button: one tap copies a line with your 🔥 streak and a link to the site into the clipboard"
+      ],
+      tr: [
+        "Günlük meydan okuma kartına \"Paylaş\" düğmesi geldi: tek dokunuşla 🔥 serini ve site bağlantısını panoya kopyalar"
+      ]
+    },
+    "26.12.73": {
+      uk: [
+        "Стрик-дошка на сайті тепер жива: оновлюється раз на хвилину, поки вкладка відкрита, і одразу, коли ти повертаєшся на неї"
+      ],
+      en: [
+        "The site's streak board is now live: it refreshes once a minute while the tab is open, and immediately when you come back to it"
+      ],
+      tr: [
+        "Sitedeki seri panosu artık canlı: sekme açıkken dakikada bir, sekmeye döndüğünde ise hemen yenileniyor"
+      ]
+    },
+    "26.12.72": {
+      uk: [
+        "У рейтингу бота /rank кожен рядок тепер показує, звідки людина тримає серію: 🤖 — з бота, 💻 — із сайту"
+      ],
+      en: [
+        "In the bot's /rank list every row now shows where the streak is held: 🤖 from the bot, 💻 from the site"
+      ],
+      tr: [
+        "Botun /rank listesinde artık her satır serinin nerede tutulduğunu gösteriyor: 🤖 bottan, 💻 siteden"
+      ]
+    },
     "26.12.71": {
       uk: [
         "Стартує сезон стриків: у боті з'явився «🔥 Щоденний виклик» — питання дня з кнопками-варіантами. Команда /daily або кнопка в меню; розв'язав до півночі — день зараховано, серія росте",
