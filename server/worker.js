@@ -82,6 +82,8 @@ const TG_L = {
     dailyMedalLeft: "🏅 до тижневої нагороди ще",
     dailyStreakLost: "Серія під загрозою — встигни закрити день:",
     dailyWeek7: "🏅 Цілий тиждень поспіль! Ти в топ-формі — не зупиняйся",
+    dailyBadge14: "🚀 Два тижні без перерви! Це вже справжня дисципліна",
+    dailyBadge30: "👑 Місяць стриків! Ти легенда Пайтончика",
     dailyReminder: "🔥 Щоденний виклик дня чекає! Розв'яжи до півночі й подовж серію:",
     menuNewsOn: "🔕 Новини: увімк",
     menuNewsOff: "🔔 Новини: вимк",
@@ -158,6 +160,8 @@ const TG_L = {
     dailyMedalLeft: "🏅 days to the weekly medal:",
     dailyStreakLost: "Streak at risk — close the day before midnight:",
     dailyWeek7: "🏅 A full week in a row! You are on fire — keep going",
+    dailyBadge14: "🚀 Two weeks without a break! That is real discipline",
+    dailyBadge30: "👑 A whole month of streaks! You are a Pythonchik legend",
     dailyReminder: "🔥 Today's daily challenge is waiting! Solve it before midnight and extend your streak:",
     menuNewsOn: "🔕 News: on",
     menuNewsOff: "🔔 News: off",
@@ -234,6 +238,8 @@ const TG_L = {
     dailyMedalLeft: "🏅 haftalık madalyaya kalan gün:",
     dailyStreakLost: "Seri tehlikede — günü gece yarısına kadar kapat:",
     dailyWeek7: "🏅 Tam bir hafta üst üste! Harikasın — devam et",
+    dailyBadge14: "🚀 Ara vermeden iki hafta! Bu gerçek disiplin",
+    dailyBadge30: "👑 Bir aylık seri! Sen Pythonchik efsanesisin",
     dailyReminder: "🔥 Günün meydan okuması bekliyor! Gece yarısına kadar çöz, serini uzat:",
     menuNewsOn: "🔕 Haberler: aç",
     menuNewsOff: "🔔 Haberler: kapat",
@@ -312,6 +318,12 @@ async function streakUpsert(env, who, name, src, streak, best, total) {
   ).bind(who, name, src, streak, best, total, now()).run();
 }
 
+/* Сезону нагород спільний для сайту й бота: 3 → 7 → 14 → 30 днів. */
+function badgeFor(n) {
+  const d = Number(n) || 0;
+  return d >= 30 ? "👑" : d >= 14 ? "🚀" : d >= 7 ? "🏅" : d >= 3 ? "🥉" : "";
+}
+
 async function tgDailyQuestion(env, chatId) {
   const lang = (await tgLangGet(env, chatId)) || "uk";
   const t = L(lang);
@@ -371,11 +383,12 @@ async function tgDailyAnswer(env, cq, qid, idx) {
     await streakUpsert(env, who, name, "tg", streak, best, prevTotal + 1);
     await tgCall(env, "sendMessage", {
       chat_id: chatId,
-      text: t.dailyRight + " 🔥 " + streak + (streak >= 7 ? " 🏅" : streak >= 3 ? " 🚀" : ""),
+      text: t.dailyRight + " 🔥 " + streak + (badgeFor(streak) ? " " + badgeFor(streak) : ""),
       reply_markup: { inline_keyboard: [[{ text: t.rankBtn, callback_data: "rk" }]] }
     });
-    if (streak === 7) {
-      await tgCall(env, "sendMessage", { chat_id: chatId, text: t.dailyWeek7 });
+    if (streak === 7 || streak === 14 || streak === 30) {
+      const congrats = streak === 7 ? t.dailyWeek7 : streak === 14 ? t.dailyBadge14 : t.dailyBadge30;
+      await tgCall(env, "sendMessage", { chat_id: chatId, text: congrats });
     }
   } else {
     await tgDailyPut(env, chatId, day, 0, prevLast, prevStreak, prevBest, prevTotal);
@@ -394,7 +407,7 @@ async function tgRank(env, chatId) {
   const lang = (await tgLangGet(env, chatId)) || "uk";
   const t = L(lang);
   const rows = await env.DB.prepare(
-    "SELECT who, name, streak, src FROM streaks WHERE streak > 0 ORDER BY streak DESC, updated ASC LIMIT 10"
+    "SELECT who, name, streak, best, src FROM streaks WHERE streak > 0 ORDER BY streak DESC, updated ASC LIMIT 10"
   ).all();
   const items = rows.results || [];
   if (!items.length) {
@@ -406,7 +419,8 @@ async function tgRank(env, chatId) {
   let body = t.rankTitle + "\n";
   items.forEach((r, i) => {
     const line = (medal[i] || String(i + 1) + ".") + " " + escHtml(r.name || "???") +
-      (r.src === "tg" ? " 🤖" : " 💻") + " — 🔥" + Number(r.streak);
+      (r.src === "tg" ? " 🤖" : " 💻") + " — 🔥" + Number(r.streak) +
+      (badgeFor(r.best) ? " " + badgeFor(r.best) : "");
     body += (r.who === me ? "<b>" + line + " ⬅️</b>" : line) + "\n";
   });
   const cnt = await env.DB.prepare("SELECT COUNT(*) AS n FROM streaks WHERE streak > 0").first();

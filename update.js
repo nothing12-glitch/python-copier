@@ -3,10 +3,27 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.96";
+  const VERSION = "26.12.97";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.97": {
+      uk: [
+        "МАЙЖЕ ВЕЛИКЕ: сезон нагород — лесниця 🥉 3 → 🏅 7 → 🚀 14 → 👑 30 днів поспіль, спільна для сайту й бота",
+        "На сайті: бейджі у рядках дошки стриків, а під вогнем — маячок «наступна нагорода: … — ще N дн.»",
+        "У боті: бейдж найкращого стрика в /rank, а на 14-й і 30-й день — окреме привітання 🚀👑"
+      ],
+      en: [
+        "ALMOST BIG: badge season — the ladder 🥉 3 → 🏅 7 → 🚀 14 → 👑 30 days in a row, shared by the site and the bot",
+        "On the site: badges in the streak board rows, and under the flame a beacon \"next badge: … — N more days\"",
+        "In the bot: your best-streak badge in /rank, and on day 14 and 30 a separate congratulation 🚀👑"
+      ],
+      tr: [
+        "NEREDEYSE BÜYÜK: madalya sezonu — 🥉 3 → 🏅 7 → 🚀 14 → 👑 30 gün arka arkaya merdiveni, site ve bot için ortak",
+        "Sitede: seri panosu satırlarında madalyalar, alevin altında \"sonraki madalya: … — N gün\" işaretçisi",
+        "Botta: /rank içinde en iyi seri rozetin, 14. ve 30. günde ayrı tebrik 🚀👑"
+      ]
+    },
     "26.12.96": {
       uk: [
         "Дошка стриків тепер кешується на пів хвилини — сторінка б'є в мережу рідше й не гойдається"

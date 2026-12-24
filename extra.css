@@ -3151,6 +3151,7 @@ body:not([data-style="new"]) .py-ask { background: rgba(148, 226, 213, .05); }
 .board-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .board-legend{font-size:12px;margin:-2px 0 8px}
 .board-best{font-size:12px;opacity:.7}
+.board-badge{font-size:13px;cursor:help}
 .board-refresh{padding:0 4px;min-height:0;opacity:.7}
 .board-refresh .material-icons{font-size:18px}
 .daily-medal{font-size:12px;opacity:.85}

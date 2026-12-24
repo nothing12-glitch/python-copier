@@ -24,6 +24,17 @@
   function t(k, v) { return global.I18n ? global.I18n.t(k, v) : k; }
   function pick(o) { return global.I18n ? global.I18n.localize(o) : (o && o.uk) || ""; }
   function toast(msg) { if (global.App && global.App.toast) global.App.toast(msg); }
+
+  /* Лесниця нагород сезону — та сама, що в боті (badgeFor у worker.js) */
+  const BADGES = [[30, "👑", "daily.badge30"], [14, "🚀", "daily.badge14"], [7, "🏅", "daily.badge7"], [3, "🥉", "daily.badge3"]];
+  function badgeFor(n) {
+    const d = Number(n) || 0;
+    return d >= 30 ? "👑" : d >= 14 ? "🚀" : d >= 7 ? "🏅" : d >= 3 ? "🥉" : "";
+  }
+  function badgeName(n) {
+    const d = Number(n) || 0;
+    return t(d >= 30 ? "daily.badge30" : d >= 14 ? "daily.badge14" : d >= 7 ? "daily.badge7" : "daily.badge3");
+  }
   function sfx(name) { global.Audio2 && global.Audio2.SFX && global.Audio2.SFX[name] && global.Audio2.SFX[name](); }
 
   function el(tag, cls, text) {
@@ -578,6 +589,11 @@
         li.appendChild(el("span", "board-src", it.src === "tg" ? "🤖" : "💻"));
         li.appendChild(el("span", "board-streak", "🔥 " + it.streak));
         if (Number(it.best) > Number(it.streak)) li.appendChild(el("span", "board-best", "🏆 " + it.best));
+        if (badgeFor(it.best)) {
+          const bb = el("span", "board-badge", badgeFor(it.best));
+          bb.title = badgeName(it.best);
+          li.appendChild(bb);
+        }
         boardListEl.appendChild(li);
       });
       /* Якщо юзер у топ-20, але поза показовою десяткою — дописуємо справжній рядок;
@@ -597,6 +613,12 @@
           li.appendChild(el("span", "board-src", src === "tg" ? "🤖" : "💻"));
           li.appendChild(el("span", "board-streak", "🔥 " + (idx >= 0 ? all[idx].streak : n)));
           if (idx >= 0 && Number(all[idx].best) > Number(all[idx].streak)) li.appendChild(el("span", "board-best", "🏆 " + all[idx].best));
+          const ownBest = idx >= 0 ? Number(all[idx].best) : Math.max(s.best || 0, n);
+          if (badgeFor(ownBest)) {
+            const bb = el("span", "board-badge", badgeFor(ownBest));
+            bb.title = badgeName(ownBest);
+            li.appendChild(bb);
+          }
           boardListEl.appendChild(li);
         }
       }
@@ -613,7 +635,10 @@
     if (bestEl) bestEl.textContent = t("daily.best", { n: s.best || 0 });
     if (totalEl) totalEl.textContent = t("daily.total", { n: s.total || 0 });
     if (medalEl) {
-      medalEl.textContent = (streak >= 1 && streak < 7) ? "🏅 " + t("daily.medalLeft", { n: 7 - streak }) : (streak >= 7 ? "🏅" : "");
+      const next = BADGES.filter((b) => streak < b[0]).pop();
+      medalEl.textContent = next
+        ? t("daily.nextBadge", { b: next[1], name: t(next[2]), n: next[0] - streak })
+        : (streak > 0 ? t("daily.badgesMax") : "");
     }
 
     if (weekEl) {
