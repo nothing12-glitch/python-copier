@@ -3,10 +3,43 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.109";
+  const VERSION = "26.12.112";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.112": {
+      uk: [
+        "🔇 «Що нового» більше не спливає при кожному вході — один раз на версію; список змін завжди доступний у налаштуваннях"
+      ],
+      en: [
+        "🔇 The \"What's new\" popup no longer appears on every visit — once per version; the changelog stays available in Settings"
+      ],
+      tr: [
+        "🔇 \"Yenilikler\" penceresi artık her girişte açılmıyor — sürüm başına bir kez; değişiklik listesi Ayar'larda erişilebilir"
+      ]
+    },
+    "26.12.111": {
+      uk: [
+        "⌨️ У редакторі щоденки клавіша Esc закриває розгорнутий блок підказки"
+      ],
+      en: [
+        "⌨️ In the daily editor the Esc key now closes an open hint box"
+      ],
+      tr: [
+        "⌨️ Günlük editöründe Esc tuşu açık ipucu kutusunu kapatıyor"
+      ]
+    },
+    "26.12.110": {
+      uk: [
+        "👥 Команда /rank у боті показує, скільки людей уже сьогодні в грі"
+      ],
+      en: [
+        "👥 The bot's /rank command now shows how many people are already in the game today"
+      ],
+      tr: [
+        "👥 Bottaki /rank komutu artık bugün kaç kişinin oyunda olduğunu gösteriyor"
+      ]
+    },
     "26.12.109": {
       uk: [
         "📈 У новорічному банері — смужка прогресу сезону стриків: скільки від 22 до 31 грудня вже позаду"
@@ -3594,12 +3627,13 @@
   }
 
   function init() {
-    localStorage.setItem(KEY_SEEN, VERSION);    addVersionToSettings();
+    const unseen = localStorage.getItem(KEY_SEEN) !== VERSION;
+    addVersionToSettings();
     document.addEventListener("langchange", addVersionToSettings);
     renderHelp();
     document.addEventListener("langchange", renderHelp);
-    // «Що нового» показуємо при КОЖНОМУ вході, але вже після того,
-    // як людина відповіла на питання про пристрій (а обидва — після сплешу)
+    // «Що нового» показуємо ОДИН раз на версію (після відповіді про пристрій
+    // і сплешу); далі список змін доступний у налаштуваннях
     const tourOpen = () => {
       const e = document.querySelector(".ob-backdrop");
       return !!e && getComputedStyle(e).display !== "none";
@@ -3607,8 +3641,10 @@
     const show = () => setTimeout(() => {
       if (tourOpen()) { show(); return; }   // не стриємо поверх онбордингу
       showWhatsNew(VERSION);
+      localStorage.setItem(KEY_SEEN, VERSION);
     }, 260);
     const afterDevice = () => {
+      if (!unseen) return;
       if (global.Device && global.Device.answered) global.Device.answered.then(show);
       else show();
     };

@@ -86,6 +86,7 @@ const TG_L = {
     dailyBadge30: "👑 Місяць стриків! Ти легенда Пайтончика",
     dailyNextBadge: "Ще {n} дн. до нагороди {b}",
     rankHistory: "мій тиждень",
+    rankToday: "сьогодні в грі: {n}",
     dailyShareBtn: "📤 Похвалитись у Telegram",
     dailyShareTxt: "Я виборов {b} у щоденному сезоні Pythonchik — 🔥 {n} днів поспіль! Спробуй і ти:",
     nyeMsg: "🎄 31.12.2026 — це буде наше фінальне оновлення перед новим роком! Дякую, що ви були з нами! :)",
@@ -169,6 +170,7 @@ const TG_L = {
     dailyBadge30: "👑 A whole month of streaks! You are a Pythonchik legend",
     dailyNextBadge: "{n} more days to the {b} badge",
     rankHistory: "my week",
+    rankToday: "playing today: {n}",
     dailyShareBtn: "📤 Brag on Telegram",
     dailyShareTxt: "I earned {b} in the Pythonchik daily streak season — 🔥 {n} days in a row! Try it too:",
     nyeMsg: "🎄 31.12.2026 — this will be our final update before the New Year! Thank you for being with us! :)",
@@ -252,6 +254,7 @@ const TG_L = {
     dailyBadge30: "👑 Bir aylık seri! Sen Pythonchik efsanesisin",
     dailyNextBadge: "{b} rozetine {n} gün kaldı",
     rankHistory: "benim hafta",
+    rankToday: "bugün oyunda: {n}",
     dailyShareBtn: "📤 Telegram'da paylaş",
     dailyShareTxt: "Pythonchik günlük seri sezonunda {b} kazandım — üst üste 🔥 {n} gün! Sen de dene:",
     nyeMsg: "🎄 31.12.2026 — Yılbaşından önceki son güncellememiz olacak! Bizimle olduğunuz için teşekkürler! :)",
@@ -484,9 +487,12 @@ async function tgRank(env, chatId, offset = 0) {
   const items = rows.results || [];
   if (!items.length) {
     const drow0 = await env.DB.prepare("SELECT won, day, best, total FROM tg_daily WHERE chat_id = ?").bind(chatId).first();
+    const pl0 = await env.DB.prepare("SELECT COUNT(*) AS n FROM tg_daily WHERE day = ?").bind(dayKey()).first();
+    const plN0 = Number((pl0 && pl0.n) || 0);
     await tgCall(env, "sendMessage", {
       chat_id: chatId,
-      text: t.rankEmpty + "\n📆 " + (drow0 && drow0.day === dayKey() && drow0.won ? t.rankTodayDone : t.rankTodayOpen),
+      text: t.rankEmpty + "\n📆 " + (drow0 && drow0.day === dayKey() && drow0.won ? t.rankTodayDone : t.rankTodayOpen) +
+        (plN0 > 0 ? "\n👥 " + t.rankToday.replace("{n}", plN0) : ""),
       parse_mode: "HTML"
     });
     return;
@@ -517,6 +523,9 @@ async function tgRank(env, chatId, offset = 0) {
   /* Чи закрита сьогоднішня дата — рядок прямо під топом + особистий рекорд + стріч тижня */
   const drow = await env.DB.prepare("SELECT won, day, best, total FROM tg_daily WHERE chat_id = ?").bind(chatId).first();
   body += "\n📆 " + (drow && drow.day === dayKey() && drow.won ? t.rankTodayDone : t.rankTodayOpen);
+  const todayPl = await env.DB.prepare("SELECT COUNT(*) AS n FROM tg_daily WHERE day = ?").bind(dayKey()).first();
+  const plN = Number((todayPl && todayPl.n) || 0);
+  if (plN > 0) body += "\n👥 " + t.rankToday.replace("{n}", plN);
   if (drow && Number(drow.total) > 0) {
     body += "\n📊 " + t.rankRecord + " 🔥" + Number(drow.best) + " · ✅ " + Number(drow.total);
     body += "\n🗓 " + t.rankHistory + " " + (await tgWeekStrip(env, chatId));

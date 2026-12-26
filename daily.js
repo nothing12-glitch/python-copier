@@ -987,6 +987,10 @@
     codeEl.addEventListener("input", () => saveDraft(new Date(), codeEl.value));
     codeEl.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); check(); return; }
+      if (e.key === "Escape" && hintBoxEl && !hintBoxEl.classList.contains("hidden")) {
+        hintBoxEl.classList.add("hidden");
+        return;
+      }
       if (e.key === "Tab") {
         e.preventDefault();
         const from = codeEl.selectionStart;
