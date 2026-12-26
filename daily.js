@@ -14,6 +14,8 @@
   let doneEl, countdownEl, taskEl, titleEl, textEl, metaEl, exampleEl;
   let codeEl, statusEl, hintBoxEl, checkBtn, hintBtn, resetBtn;
   let boardListEl, boardNoteEl;
+  let boardData = null;
+  let boardSort = "streak";
   let current = null;
   let busy = false;
   let ready = false;
@@ -574,9 +576,23 @@
     if (!boardListEl) return;
     boardFetch("/api/streaks").then((d) => {
       if (!d || !d.ok) { setBoardNote(t("daily.boardOffline")); return; }
-      setBoardNote(d.count ? t("daily.boardCount", { n: d.count }) : "");
-      const items = (d.items || []).slice(0, 10);
-      boardListEl.innerHTML = "";
+      boardData = d;
+      renderBoard();
+    });
+  }
+
+  function boardCmp(a, b) {
+    return boardSort === "best"
+      ? (Number(b.best) - Number(a.best)) || (Number(b.streak) - Number(a.streak)) || (Number(a.updated || 0) - Number(b.updated || 0))
+      : (Number(b.streak) - Number(a.streak)) || (Number(a.updated || 0) - Number(b.updated || 0));
+  }
+
+  function renderBoard() {
+    const d = boardData;
+    setBoardNote(d.count ? t("daily.boardCount", { n: d.count }) : "");
+    const all = (d.items || []).slice().sort(boardCmp);
+    const items = all.slice(0, 10);
+    boardListEl.innerHTML = "";
       if (!items.length) { boardListEl.appendChild(el("li", "board-empty", t("daily.boardEmpty"))); return; }
       const mine = "web:" + user();
       const medals = ["🥇", "🥈", "🥉"];
@@ -604,7 +620,6 @@
       /* Якщо юзер у топ-20, але поза показовою десяткою — дописуємо справжній рядок;
          якщо хмара про нього ще не знає — локальний рядок з «•». */
       if (user() !== "guest" && !items.some((it) => it.who === mine)) {
-        const all = d.items || [];
         const idx = all.findIndex((it) => it.who === mine);
         const s = getState();
         const n = currentStreak(s, new Date());
@@ -633,7 +648,35 @@
           boardListEl.appendChild(li);
         }
       }
-    });
+  }
+
+  /* ---------- Календар місяця ---------- */
+  function renderCal() {
+    const calEl = $("#dailyCal");
+    if (!calEl) return;
+    const s = getState();
+    const now = new Date();
+    const monthEl = $("#dailyCalMonth");
+    if (monthEl) monthEl.textContent = now.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    calEl.innerHTML = "";
+    const first = new Date(now.getFullYear(), now.getMonth(), 1);
+    const lead = (first.getDay() + 6) % 7;
+    for (let i = 0; i < 7; i++) {
+      const wdDate = new Date(now.getFullYear(), now.getMonth(), 1 - lead + i);
+      calEl.appendChild(el("span", "cal-wd", wdDate.toLocaleDateString(undefined, { weekday: "short" })));
+    }
+    const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    for (let g = 0; g < lead; g++) calEl.appendChild(el("span", "cal-gap", ""));
+    for (let dayNum = 1; dayNum <= dim; dayNum++) {
+      const dt = new Date(now.getFullYear(), now.getMonth(), dayNum);
+      let cls = "cal-day";
+      if (s.days[key(dt)]) cls += " cal-done";
+      if (dayNum === now.getDate()) cls += " cal-today";
+      if (dayNum > now.getDate()) cls += " cal-future";
+      const cell = el("span", cls, String(dayNum));
+      if (s.days[key(dt)]) cell.title = pretty(dt);
+      calEl.appendChild(cell);
+    }
   }
 
   /* ---------- Рендер шапки ---------- */
@@ -666,6 +709,7 @@
         weekEl.appendChild(cell);
       }
     }
+    renderCal();
   }
 
   function renderDone() {
@@ -888,6 +932,28 @@
     if (shareBtnEl) shareBtnEl.onclick = share;
     const boardRefreshEl = $("#boardRefresh");
     if (boardRefreshEl) boardRefreshEl.onclick = loadBoard;
+    const boardSortEl = $("#boardSort");
+    const applySortUI = () => {
+      if (!boardSortEl) return;
+      const ic = boardSortEl.querySelector(".material-icons");
+      if (ic) ic.textContent = boardSort === "streak" ? "emoji_events" : "local_fire_department";
+      boardSortEl.title = t(boardSort === "streak" ? "daily.sortBest" : "daily.sortStreak");
+    };
+    if (boardSortEl) boardSortEl.onclick = () => {
+      boardSort = boardSort === "streak" ? "best" : "streak";
+      applySortUI();
+      if (boardData) renderBoard(); else loadBoard();
+    };
+    applySortUI();
+    const nyeFill = $("#nyeFill");
+    if (nyeFill) {
+      const s0 = Date.parse("2026-12-22T00:00:00");
+      const s1 = Date.parse("2026-12-31T23:59:59");
+      const pct = Math.max(0, Math.min(100, Math.round(((Date.now() - s0) / (s1 - s0)) * 100)));
+      nyeFill.style.width = pct + "%";
+      const nyeTxt = $("#nyeSeason");
+      if (nyeTxt) nyeTxt.textContent = t("nye.season", { p: pct });
+    }
     const nyeEl = $("#nyeBanner");
     if (nyeEl && Date.now() >= Date.parse("2027-01-01T00:00:00")) nyeEl.remove();
     const nyeCountEl = $("#nyeCount");

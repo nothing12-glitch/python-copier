@@ -3,10 +3,87 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.102";
+  const VERSION = "26.12.109";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.109": {
+      uk: [
+        "📈 У новорічному банері — смужка прогресу сезону стриків: скільки від 22 до 31 грудня вже позаду"
+      ],
+      en: [
+        "📈 The New Year banner now has a streak-season progress bar: how much of Dec 22–31 is already behind"
+      ],
+      tr: [
+        "📈 Yılbaşı bandosunda seri sezonu ilerleme çubuğu var: 22–31 Aralık'ın ne kadarı geride kaldı"
+      ]
+    },
+    "26.12.108": {
+      uk: [
+        "📊 Дайджест і статистика власника тепер бачать лише живих стриків, показують топ-3 дошки та кількість 👑"
+      ],
+      en: [
+        "📊 The weekly digest and owner stats now count only live streaks, showing the board's top-3 and the number of 👑"
+      ],
+      tr: [
+        "📊 Haftalık özet ve sahip istatistikleri artık yalnızca canlı serileri sayıyor; panonun ilk 3'ünü ve 👑 sayısını gösteriyor"
+      ]
+    },
+    "26.12.107": {
+      uk: [
+        "🔀 На дошці зʼявилась кнопка сортування: за поточним стриком 🔥 або за рекордом 🏆"
+      ],
+      en: [
+        "🔀 The board gained a sort toggle: by current streak 🔥 or by record 🏆"
+      ],
+      tr: [
+        "🔀 Panoda sıralama düğmesi belirdi: güncel seri 🔥 veya rekor 🏆"
+      ]
+    },
+    "26.12.106": {
+      uk: [
+        "📤 На 7-, 14- та 30-денній нагороді бот пропонує кнопку «Похвалитись у Telegram» із готовим текстом"
+      ],
+      en: [
+        "📤 At the 7-, 14- and 30-day badges the bot offers a \"Brag on Telegram\" button with a ready-made caption"
+      ],
+      tr: [
+        "📤 7, 14 ve 30 günlük madalyalarda bot hazır metinli \"Telegram'da paylaş\" düğmesi sunuyor"
+      ]
+    },
+    "26.12.105": {
+      uk: [
+        "⬅️➡️ /rank тепер гортається: наступні десятки дошки — одна кнопка, справжні номери рядків"
+      ],
+      en: [
+        "⬅️➡️ /rank is paginated now: the next tens of the board in one button, with true row numbers"
+      ],
+      tr: [
+        "⬅️➡️ /rank artık sayfalanıyor: panonun sonraki onları tek düğmeyle, gerçek sıra numaralarıyla"
+      ]
+    },
+    "26.12.104": {
+      uk: [
+        "🗓 У /rank зʼявився стріч тижня: 🟩 виграш, 🟥 мимо, ⬜ пропуск — бот тепер памʼятає останні 7 днів"
+      ],
+      en: [
+        "🗓 /rank now shows a week strip: 🟩 win, 🟥 miss, ⬜ skipped — the bot remembers the last 7 days"
+      ],
+      tr: [
+        "🗓 /rank artık hafta şeridi gösteriyor: 🟩 doğru, 🟥 yanlış, ⬜ boş — son 7 günü hatırlıyor"
+      ]
+    },
+    "26.12.103": {
+      uk: [
+        "📆 Під стріком — календар місяця: усі виграні дні видно одним поглядом"
+      ],
+      en: [
+        "📆 Under the streak number there is now a month calendar: every won day visible at a glance"
+      ],
+      tr: [
+        "📆 Serinin altında artık ay takvimi var: kazanılan tüm günler tek bakışta"
+      ]
+    },
     "26.12.102": {
       uk: [
         "⚖️ Чесніша дошка стриків: «привиди» — ті, хто не відповідав понад добу, — більше не тримають місця в топі й не рахуються в загальній кількості та твоєму місці",

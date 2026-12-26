@@ -85,6 +85,9 @@ const TG_L = {
     dailyBadge14: "🚀 Два тижні без перерви! Це вже справжня дисципліна",
     dailyBadge30: "👑 Місяць стриків! Ти легенда Пайтончика",
     dailyNextBadge: "Ще {n} дн. до нагороди {b}",
+    rankHistory: "мій тиждень",
+    dailyShareBtn: "📤 Похвалитись у Telegram",
+    dailyShareTxt: "Я виборов {b} у щоденному сезоні Pythonchik — 🔥 {n} днів поспіль! Спробуй і ти:",
     nyeMsg: "🎄 31.12.2026 — це буде наше фінальне оновлення перед новим роком! Дякую, що ви були з нами! :)",
     dailyReminder: "🔥 Щоденний виклик дня чекає! Розв'яжи до півночі й подовж серію:",
     menuNewsOn: "🔕 Новини: увімк",
@@ -165,6 +168,9 @@ const TG_L = {
     dailyBadge14: "🚀 Two weeks without a break! That is real discipline",
     dailyBadge30: "👑 A whole month of streaks! You are a Pythonchik legend",
     dailyNextBadge: "{n} more days to the {b} badge",
+    rankHistory: "my week",
+    dailyShareBtn: "📤 Brag on Telegram",
+    dailyShareTxt: "I earned {b} in the Pythonchik daily streak season — 🔥 {n} days in a row! Try it too:",
     nyeMsg: "🎄 31.12.2026 — this will be our final update before the New Year! Thank you for being with us! :)",
     dailyReminder: "🔥 Today's daily challenge is waiting! Solve it before midnight and extend your streak:",
     menuNewsOn: "🔕 News: on",
@@ -245,6 +251,9 @@ const TG_L = {
     dailyBadge14: "🚀 Ara vermeden iki hafta! Bu gerçek disiplin",
     dailyBadge30: "👑 Bir aylık seri! Sen Pythonchik efsanesisin",
     dailyNextBadge: "{b} rozetine {n} gün kaldı",
+    rankHistory: "benim hafta",
+    dailyShareBtn: "📤 Telegram'da paylaş",
+    dailyShareTxt: "Pythonchik günlük seri sezonunda {b} kazandım — üst üste 🔥 {n} gün! Sen de dene:",
     nyeMsg: "🎄 31.12.2026 — Yılbaşından önceki son güncellememiz olacak! Bizimle olduğunuz için teşekkürler! :)",
     dailyReminder: "🔥 Günün meydan okuması bekliyor! Gece yarısına kadar çöz, serini uzat:",
     menuNewsOn: "🔕 Haberler: aç",
@@ -349,6 +358,29 @@ function nextBadgeInfo(n) {
   return { need: next[0] - d, badge: next[1] };
 }
 
+const SITE_URL = "https://python-copier.pages.dev";
+
+/* Денний лог відповідей — рядок на день; повторний запис не бреше: 🟩 сильніший за 🟥. */
+async function tgLogPut(env, chatId, day, won) {
+  await env.DB.prepare(
+    "INSERT INTO tg_daily_log (chat_id, day, won, updated) VALUES (?, ?, ?, ?)" +
+    " ON CONFLICT(chat_id, day) DO UPDATE SET won = MAX(won, excluded.won), updated = excluded.updated"
+  ).bind(chatId, day, won ? 1 : 0, now()).run();
+}
+
+async function tgWeekStrip(env, chatId) {
+  const rows = await env.DB.prepare(
+    "SELECT day, won FROM tg_daily_log WHERE chat_id = ? AND day >= ?"
+  ).bind(chatId, dayShift(-6)).all();
+  const m = new Map((rows.results || []).map((r) => [String(r.day), Number(r.won)]));
+  let s = "";
+  for (let i = 6; i >= 0; i--) {
+    const w = m.get(dayShift(-i));
+    s += w === 1 ? "🟩" : w === 0 ? "🟥" : "⬜";
+  }
+  return s;
+}
+
 async function tgDailyQuestion(env, chatId) {
   const lang = (await tgLangGet(env, chatId)) || "uk";
   const t = L(lang);
@@ -406,6 +438,7 @@ async function tgDailyAnswer(env, cq, qid, idx) {
     const best = Math.max(prevBest, streak);
     await tgDailyPut(env, chatId, day, 1, day, streak, best, prevTotal + 1);
     await streakUpsert(env, who, name, "tg", streak, best, prevTotal + 1);
+    await tgLogPut(env, chatId, day, 1);
     const nb = nextBadgeInfo(streak);
     await tgCall(env, "sendMessage", {
       chat_id: chatId,
@@ -415,11 +448,21 @@ async function tgDailyAnswer(env, cq, qid, idx) {
     });
     if (streak === 7 || streak === 14 || streak === 30) {
       const congrats = streak === 7 ? t.dailyWeek7 : streak === 14 ? t.dailyBadge14 : t.dailyBadge30;
-      await tgCall(env, "sendMessage", { chat_id: chatId, text: congrats });
+      const shareTxt = t.dailyShareTxt.replace("{b}", badgeFor(streak)).replace("{n}", streak);
+      await tgCall(env, "sendMessage", {
+        chat_id: chatId,
+        text: congrats,
+        reply_markup: { inline_keyboard: [[{
+          text: t.dailyShareBtn,
+          url: "https://t.me/share/url?url=" + encodeURIComponent(SITE_URL + "/#daily") +
+            "&text=" + encodeURIComponent(shareTxt)
+        }]] }
+      });
     }
   } else {
     await tgDailyPut(env, chatId, day, 0, prevLast, prevStreak, prevBest, prevTotal);
     await streakUpsert(env, who, name, "tg", prevStreak, prevBest, prevTotal);
+    await tgLogPut(env, chatId, day, 0);
     const lostLine = (prevLast === dayShift(-1) && prevStreak > 0)
       ? "\n⚠️ " + t.dailyStreakLost + " 🔥" + prevStreak : "";
     await tgCall(env, "sendMessage", {
@@ -430,14 +473,14 @@ async function tgDailyAnswer(env, cq, qid, idx) {
   }
 }
 
-async function tgRank(env, chatId) {
+async function tgRank(env, chatId, offset = 0) {
   const lang = (await tgLangGet(env, chatId)) || "uk";
   const t = L(lang);
   const cutoff = aliveSince();
   const rows = await env.DB.prepare(
     "SELECT who, name, streak, best, src, updated FROM streaks WHERE streak > 0 AND updated >= ?" +
-    " ORDER BY streak DESC, updated ASC LIMIT 10"
-  ).bind(cutoff).all();
+    " ORDER BY streak DESC, updated ASC LIMIT 10 OFFSET ?"
+  ).bind(cutoff, offset).all();
   const items = rows.results || [];
   if (!items.length) {
     const drow0 = await env.DB.prepare("SELECT won, day, best, total FROM tg_daily WHERE chat_id = ?").bind(chatId).first();
@@ -448,36 +491,44 @@ async function tgRank(env, chatId) {
     });
     return;
   }
-  const medal = ["🥇", "🥈", "🥉"];
+  const medal = offset === 0 ? ["🥇", "🥈", "🥉"] : [];
   const me = "tg:" + chatId;
-  let body = t.rankTitle + "\n";
+  let body = t.rankTitle + (offset ? " · " + (offset + 1) + "–" + (offset + items.length) : "") + "\n";
   items.forEach((r, i) => {
-    const line = (medal[i] || String(i + 1) + ".") + " " + escHtml(r.name || "???") +
+    const line = (medal[i] || String(offset + i + 1) + ".") + " " + escHtml(r.name || "???") +
       (r.src === "tg" ? " 🤖" : " 💻") + " — 🔥" + Number(r.streak) +
       (badgeFor(r.best) ? " " + badgeFor(r.best) : "");
     body += (r.who === me ? "<b>" + line + " ⬅️</b>" : line) + "\n";
   });
   const cnt = await env.DB.prepare("SELECT COUNT(*) AS n FROM streaks WHERE streak > 0 AND updated >= ?").bind(cutoff).first();
+  const total = Number((cnt && cnt.n) || items.length);
   const own = items.findIndex((r) => r.who === me);
   if (own < 0) {
     const mine = await env.DB.prepare("SELECT streak FROM streaks WHERE who = ? AND streak > 0 AND updated >= ?").bind(me, cutoff).first();
-    body += "\n" + t.rankTotal + " " + Number((cnt && cnt.n) || items.length) +
+    body += "\n" + t.rankTotal + " " + total +
       " · " + (mine && mine.streak > 0 ? "🔥" + mine.streak : "/daily");
     if (mine && Number(mine.streak) > 0) {
       const gap = Number(items[0].streak) - Number(mine.streak);
-      if (gap > 0) body += "\n📈 " + t.rankGap + " 🔥" + gap;
+      if (offset === 0 && gap > 0) body += "\n📈 " + t.rankGap + " 🔥" + gap;
       const ahead = await env.DB.prepare("SELECT COUNT(*) AS n FROM streaks WHERE streak > ? AND updated >= ?").bind(Number(mine.streak), cutoff).first();
-      body += "\n🎯 " + t.rankPlace + " " + (Number((ahead && ahead.n) || 0) + 1) + " / " + Number((cnt && cnt.n) || items.length);
+      body += "\n🎯 " + t.rankPlace + " " + (Number((ahead && ahead.n) || 0) + 1) + " / " + total;
     }
   }
-  /* Чи закрита сьогоднішня дата — рядок прямо під топом + особистий рекорд */
+  /* Чи закрита сьогоднішня дата — рядок прямо під топом + особистий рекорд + стріч тижня */
   const drow = await env.DB.prepare("SELECT won, day, best, total FROM tg_daily WHERE chat_id = ?").bind(chatId).first();
   body += "\n📆 " + (drow && drow.day === dayKey() && drow.won ? t.rankTodayDone : t.rankTodayOpen);
   if (drow && Number(drow.total) > 0) {
     body += "\n📊 " + t.rankRecord + " 🔥" + Number(drow.best) + " · ✅ " + Number(drow.total);
+    body += "\n🗓 " + t.rankHistory + " " + (await tgWeekStrip(env, chatId));
   }
   body += "\n" + t.rankLegend;
-  await tgCall(env, "sendMessage", { chat_id: chatId, text: body, parse_mode: "HTML" });
+  const nav = [];
+  if (offset > 0) nav.push({ text: "⬅️", callback_data: "rk:" + Math.max(0, offset - 10) });
+  if (offset + 10 < total) nav.push({ text: "➡️", callback_data: "rk:" + (offset + 10) });
+  await tgCall(env, "sendMessage", {
+    chat_id: chatId, text: body, parse_mode: "HTML",
+    reply_markup: nav.length ? { inline_keyboard: [nav] } : undefined
+  });
 }
 
 /* ---------- допоміжне ---------- */
@@ -671,6 +722,11 @@ const MIGRATIONS = [
      who TEXT PRIMARY KEY, name TEXT NOT NULL, src TEXT NOT NULL,
      streak INTEGER NOT NULL DEFAULT 0, best INTEGER NOT NULL DEFAULT 0,
      total INTEGER NOT NULL DEFAULT 0, updated INTEGER NOT NULL
+   )`,
+  /* Історія відповідей по днях — для тижневого стріча в /daily */
+  `CREATE TABLE IF NOT EXISTS tg_daily_log (
+     chat_id INTEGER NOT NULL, day TEXT NOT NULL, won INTEGER NOT NULL, updated INTEGER NOT NULL,
+     PRIMARY KEY (chat_id, day)
    )`
 ];
 let schema = null;
@@ -906,7 +962,9 @@ async function tgOwnerStats(env, chatId) {
     `За тиждень: ${s.week}\n` +
     `🛠 У роботі: ${s.work} · ✅ Вирішено: ${s.done}\n` +
     `Оцінка сайту: ${s.cnt} разів, середня ${s.avg}/5\n` +
-    `🔥 Стрик-сезон: ${st.racers} у гонці, лідер — ${st.lead}\n\n` +
+    `🔥 Стрик-сезон: ${st.racers} у гонці, 👑 ${st.crowns}, лідер — ${st.lead}\n` +
+    (st.top3.length > 1 ? `🥇 Топ-3: ${st.top3.join(" · ")}\n` : "") +
+    "\n" +
     s.lines;
   await tgCall(env, "sendMessage", {
     chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true
@@ -915,11 +973,18 @@ async function tgOwnerStats(env, chatId) {
 
 /* Cron-дайджест: щопонеділка о 9:00 UTC власник отримує зведення за тиждень */
 async function streakStats(env) {
-  const c = await env.DB.prepare("SELECT COUNT(*) AS n FROM streaks WHERE streak > 0").first();
-  const b = await env.DB.prepare("SELECT name, streak FROM streaks ORDER BY streak DESC LIMIT 1").first();
+  const cutoff = aliveSince();
+  const c = await env.DB.prepare("SELECT COUNT(*) AS n FROM streaks WHERE streak > 0 AND updated >= ?").bind(cutoff).first();
+  const top = await env.DB.prepare(
+    "SELECT name, streak FROM streaks WHERE streak > 0 AND updated >= ? ORDER BY streak DESC, updated ASC LIMIT 3"
+  ).bind(cutoff).all();
+  const crowns = await env.DB.prepare("SELECT COUNT(*) AS n FROM streaks WHERE best >= 30").first();
+  const rows = (top && top.results) || [];
   return {
     racers: Number((c && c.n) || 0),
-    lead: b && Number(b.streak) > 0 ? escHtml(String(b.name || "—")) + " 🔥" + Number(b.streak) : "—"
+    crowns: Number((crowns && crowns.n) || 0),
+    lead: rows.length ? escHtml(String(rows[0].name || "—")) + " 🔥" + Number(rows[0].streak) : "—",
+    top3: rows.map((r) => escHtml(String(r.name || "—")) + " 🔥" + Number(r.streak))
   };
 }
 
@@ -937,7 +1002,9 @@ async function weeklyDigest(env) {
       `Непрочитано: ${s.unread}\n` +
       `🛠 У роботі: ${s.work} · ✅ Вирішено: ${s.done}\n` +
       `Оцінка сайту: ${s.cnt} разів, середня ${s.avg}/5\n` +
-      `🔥 Стрик-сезон: ${st.racers} у гонці, лідер — ${st.lead}\n\n` +
+      `🔥 Стрик-сезон: ${st.racers} у гонці, 👑 ${st.crowns}, лідер — ${st.lead}\n` +
+    (st.top3.length > 1 ? `🥇 Топ-3: ${st.top3.join(" · ")}\n` : "") +
+    "\n" +
       s.lines,
     parse_mode: "HTML", disable_web_page_preview: true
   }, env.TG_BOT_TOKEN || env.TG2_BOT_TOKEN);
@@ -1800,9 +1867,10 @@ async function handleFbFormCallback(env, cq) {
   }
   if (data === "qz:score") { await tgQuizScore(env, chatId, cq.id); return; }
   /* Щоденний виклик: рейтинг і відповідь на задачу дня */
-  if (data === "rk") {
+  if (data === "rk" || /^rk:\d+$/.test(data)) {
     await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id });
-    await tgRank(env, chatId);
+    const off = Math.max(0, Math.min(40, Math.floor((Number(data.split(":")[1]) || 0) / 10) * 10));
+    await tgRank(env, chatId, off);
     return;
   }
   const dd = data.match(/^dd:(\d+):(\d)$/);
@@ -2535,7 +2603,7 @@ async function handle2(request, env, ctx) {
       }, env.TG_BOT_TOKEN);
       if (data === "rl:admin") await handleOwnerConsoleText(env, chatId, "/help");
       else await tgStartMenu(env, chatId);
-    } else if (cq && /^(fc:|fr:|fs$|lg:|my$|lang$|mn:|qz:|dd:|rk$|pv:|th:)/.test(data)) {
+    } else if (cq && /^(fc:|fr:|fs$|lg:|my$|lang$|mn:|qz:|dd:|rk(:\d+)?$|pv:|th:)/.test(data)) {
       await ensureSchema(env);
       await handleFbFormCallback(env, cq);
     }

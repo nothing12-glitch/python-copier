@@ -3156,6 +3156,22 @@ body:not([data-style="new"]) .py-ask { background: rgba(148, 226, 213, .05); }
 .nye-banner .nye-ico{font-size:30px;color:#d9a53f}
 .nye-banner .nye-text{margin:0;font-weight:600}
 .nye-count{margin-left:auto;font-weight:700;color:#d9a53f;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nye-banner{flex-wrap:wrap}
+.nye-season{flex:1 1 100%;display:flex;align-items:center;gap:10px}
+.nye-season-bar{flex:1;height:8px;border-radius:4px;background:rgba(217,165,63,.18);overflow:hidden}
+.nye-season-fill{height:100%;width:0;background:#d9a53f;border-radius:4px;transition:width .4s}
+.nye-season-txt{font-size:12px;font-weight:600;color:#d9a53f;white-space:nowrap}
+.board-sort{padding:0 4px;min-height:0;opacity:.7}
+.board-sort .material-icons{font-size:18px}
+.daily-cal-head{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;font-size:12px}
+.daily-cal-month{font-weight:600;text-transform:capitalize}
+.daily-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px}
+.daily-cal .cal-wd{font-size:10px;opacity:.6;text-align:center;text-transform:capitalize}
+.daily-cal .cal-day{text-align:center;font-size:11px;border-radius:6px;padding:3px 0}
+.daily-cal .cal-done{background:rgba(67,160,71,.22);font-weight:700}
+.daily-cal .cal-today{outline:1px solid rgba(217,165,63,.7)}
+.daily-cal .cal-future{opacity:.35}
+.daily-cal .cal-gap{padding:3px 0}
 .board-active{width:8px;height:8px;border-radius:50%;background:#43a047;flex:0 0 auto}
 .board-refresh{padding:0 4px;min-height:0;opacity:.7}
 .board-refresh .material-icons{font-size:18px}
