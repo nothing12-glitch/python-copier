@@ -81,6 +81,7 @@ const TG_L = {
     rankPlace: "твоє місце",
     dailyMedalLeft: "🏅 до тижневої нагороди ще",
     dailyStreakLost: "Серія під загрозою — встигни закрити день:",
+    dailyBronze: "🥉 Три дні поспіль! Перша нагорода здобута — розганяєшся",
     dailyWeek7: "🏅 Цілий тиждень поспіль! Ти в топ-формі — не зупиняйся",
     dailyBadge14: "🚀 Два тижні без перерви! Це вже справжня дисципліна",
     dailyBadge30: "👑 Місяць стриків! Ти легенда Пайтончика",
@@ -165,6 +166,7 @@ const TG_L = {
     rankPlace: "your place:",
     dailyMedalLeft: "🏅 days to the weekly medal:",
     dailyStreakLost: "Streak at risk — close the day before midnight:",
+    dailyBronze: "🥉 Three days in a row! First badge earned — you are getting going",
     dailyWeek7: "🏅 A full week in a row! You are on fire — keep going",
     dailyBadge14: "🚀 Two weeks without a break! That is real discipline",
     dailyBadge30: "👑 A whole month of streaks! You are a Pythonchik legend",
@@ -249,6 +251,7 @@ const TG_L = {
     rankPlace: "sıralaman:",
     dailyMedalLeft: "🏅 haftalık madalyaya kalan gün:",
     dailyStreakLost: "Seri tehlikede — günü gece yarısına kadar kapat:",
+    dailyBronze: "🥉 Üst üste üç gün! İlk rozet kazanıldı — iyice ısınıyorsun",
     dailyWeek7: "🏅 Tam bir hafta üst üste! Harikasın — devam et",
     dailyBadge14: "🚀 Ara vermeden iki hafta! Bu gerçek disiplin",
     dailyBadge30: "👑 Bir aylık seri! Sen Pythonchik efsanesisin",
@@ -449,8 +452,8 @@ async function tgDailyAnswer(env, cq, qid, idx) {
         (nb ? "\n🔹 " + t.dailyNextBadge.replace("{n}", nb.need).replace("{b}", nb.badge) : ""),
       reply_markup: { inline_keyboard: [[{ text: t.rankBtn, callback_data: "rk" }]] }
     });
-    if (streak === 7 || streak === 14 || streak === 30) {
-      const congrats = streak === 7 ? t.dailyWeek7 : streak === 14 ? t.dailyBadge14 : t.dailyBadge30;
+    if (streak === 3 || streak === 7 || streak === 14 || streak === 30) {
+      const congrats = streak === 3 ? t.dailyBronze : streak === 7 ? t.dailyWeek7 : streak === 14 ? t.dailyBadge14 : t.dailyBadge30;
       const shareTxt = t.dailyShareTxt.replace("{b}", badgeFor(streak)).replace("{n}", streak);
       await tgCall(env, "sendMessage", {
         chat_id: chatId,

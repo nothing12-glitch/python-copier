@@ -596,6 +596,8 @@
       if (!items.length) { boardListEl.appendChild(el("li", "board-empty", t("daily.boardEmpty"))); return; }
       const mine = "web:" + user();
       const medals = ["🥇", "🥈", "🥉"];
+      const syncTitle = (sec) => t("daily.boardSynced").replace("{time}",
+        new Date(sec * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
       items.forEach((it, i) => {
         const li = el("li", "board-row" + (it.who === mine ? " mine" : ""));
         li.appendChild(el("span", "board-pos", medals[i] || String(i + 1)));
@@ -612,7 +614,7 @@
         }
         if (Number(it.updated) && Date.now() / 1000 - Number(it.updated) < 86400) {
           const dot = el("span", "board-active", "");
-          dot.title = t("daily.boardActive");
+          dot.title = syncTitle(Number(it.updated));
           li.appendChild(dot);
         }
         boardListEl.appendChild(li);
@@ -642,7 +644,7 @@
           const ownUpdated = idx >= 0 ? Number(all[idx].updated) : 0;
           if (ownUpdated && Date.now() / 1000 - ownUpdated < 86400) {
             const dot = el("span", "board-active", "");
-            dot.title = t("daily.boardActive");
+            dot.title = syncTitle(ownUpdated);
             li.appendChild(dot);
           }
           boardListEl.appendChild(li);
