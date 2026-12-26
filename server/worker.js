@@ -301,6 +301,17 @@ function dailyIdx(dayStr) {
   return ((d % QUIZ.length) + QUIZ.length) % QUIZ.length;
 }
 
+/* Стрик живий, лише якщо людина відповідала вчора або сьогодні (UTC). */
+function aliveSince() {
+  return Math.floor(Date.parse(dayShift(-1) + "T00:00:00Z") / 1000);
+}
+
+/* Сезон почався 22.12.2026 — довшого за нього стріка не буває. */
+const SEASON_START = "2026-12-22";
+function seasonMax() {
+  return Math.max(1, Math.floor((Date.parse(dayKey() + "T00:00:00Z") - Date.parse(SEASON_START + "T00:00:00Z")) / 864e5) + 1);
+}
+
 async function tgDailyGet(env, chatId) {
   return env.DB.prepare(
     "SELECT day, won, last, streak, best, total FROM tg_daily WHERE chat_id = ?"
@@ -422,9 +433,11 @@ async function tgDailyAnswer(env, cq, qid, idx) {
 async function tgRank(env, chatId) {
   const lang = (await tgLangGet(env, chatId)) || "uk";
   const t = L(lang);
+  const cutoff = aliveSince();
   const rows = await env.DB.prepare(
-    "SELECT who, name, streak, best, src FROM streaks WHERE streak > 0 ORDER BY streak DESC, updated ASC LIMIT 10"
-  ).all();
+    "SELECT who, name, streak, best, src, updated FROM streaks WHERE streak > 0 AND updated >= ?" +
+    " ORDER BY streak DESC, updated ASC LIMIT 10"
+  ).bind(cutoff).all();
   const items = rows.results || [];
   if (!items.length) {
     const drow0 = await env.DB.prepare("SELECT won, day, best, total FROM tg_daily WHERE chat_id = ?").bind(chatId).first();
@@ -444,16 +457,16 @@ async function tgRank(env, chatId) {
       (badgeFor(r.best) ? " " + badgeFor(r.best) : "");
     body += (r.who === me ? "<b>" + line + " ⬅️</b>" : line) + "\n";
   });
-  const cnt = await env.DB.prepare("SELECT COUNT(*) AS n FROM streaks WHERE streak > 0").first();
+  const cnt = await env.DB.prepare("SELECT COUNT(*) AS n FROM streaks WHERE streak > 0 AND updated >= ?").bind(cutoff).first();
   const own = items.findIndex((r) => r.who === me);
   if (own < 0) {
-    const mine = await env.DB.prepare("SELECT streak FROM streaks WHERE who = ?").bind(me).first();
+    const mine = await env.DB.prepare("SELECT streak FROM streaks WHERE who = ? AND streak > 0 AND updated >= ?").bind(me, cutoff).first();
     body += "\n" + t.rankTotal + " " + Number((cnt && cnt.n) || items.length) +
       " · " + (mine && mine.streak > 0 ? "🔥" + mine.streak : "/daily");
     if (mine && Number(mine.streak) > 0) {
       const gap = Number(items[0].streak) - Number(mine.streak);
       if (gap > 0) body += "\n📈 " + t.rankGap + " 🔥" + gap;
-      const ahead = await env.DB.prepare("SELECT COUNT(*) AS n FROM streaks WHERE streak > ?").bind(Number(mine.streak)).first();
+      const ahead = await env.DB.prepare("SELECT COUNT(*) AS n FROM streaks WHERE streak > ? AND updated >= ?").bind(Number(mine.streak), cutoff).first();
       body += "\n🎯 " + t.rankPlace + " " + (Number((ahead && ahead.n) || 0) + 1) + " / " + Number((cnt && cnt.n) || items.length);
     }
   }
@@ -2251,11 +2264,12 @@ async function handle2(request, env, ctx) {
 
   if (path === "/api/streaks" && request.method === "GET") {
     await ensureSchema(env);
+    const cutoff = aliveSince();
     const rows = await env.DB.prepare(
-      "SELECT who, name, streak, best, total, updated FROM streaks WHERE streak > 0" +
+      "SELECT who, name, streak, best, total, updated FROM streaks WHERE streak > 0 AND updated >= ?" +
       " ORDER BY streak DESC, updated ASC LIMIT 20"
-    ).all();
-    const cnt = await env.DB.prepare("SELECT COUNT(*) AS n FROM streaks WHERE streak > 0").first();
+    ).bind(cutoff).all();
+    const cnt = await env.DB.prepare("SELECT COUNT(*) AS n FROM streaks WHERE streak > 0 AND updated >= ?").bind(cutoff).first();
     return withCors(json({
       ok: true,
       count: Number((cnt && cnt.n) || 0) || ((rows && rows.results) || []).length,
@@ -2268,18 +2282,34 @@ async function handle2(request, env, ctx) {
     if (tooMany("streaks:" + ip, 30, 3600)) return withCors(json({ ok: false, code: "slow" }, 429));
     const body = await readBody(request, 1024);
     const num = (v, cap) => Math.max(0, Math.min(cap, Math.floor(Number(v) || 0)));
-    const streak = num(body && body.streak, 3650);
-    const best = Math.max(streak, num(body && body.best, 3650));
+    let streak = num(body && body.streak, 3650);
+    let best = Math.max(streak, num(body && body.best, 3650));
     const total = num(body && body.total, 100000);
+    /* Чесність дошки: стрик росте максимум на 1 за день (sync мог пропускатись
+       офлайном) і не може перевищувати тривалість сезону. */
+    const who = "web:" + handle;
+    const old = await env.DB.prepare("SELECT streak, updated FROM streaks WHERE who = ?").bind(who).first();
+    if (streak > 0) {
+      const sMax = seasonMax();
+      let allowed = sMax;
+      if (old) {
+        const gapDays = Math.max(0, Math.round((Date.parse(dayKey() + "T00:00:00Z") -
+          Date.parse(dayKey(Number(old.updated) * 1000) + "T00:00:00Z")) / 864e5));
+        allowed = Number(old.streak) + Math.max(1, gapDays);
+      }
+      streak = Math.min(streak, allowed, sMax);
+      best = Math.min(best, sMax);
+      if (best < streak) best = streak;
+    }
     const u = await env.DB.prepare("SELECT name FROM users WHERE handle = ?").bind(handle).first();
     await ensureSchema(env);
-    await streakUpsert(env, "web:" + handle, String((u && u.name) || handle).slice(0, 24), "web", streak, best, total);
+    await streakUpsert(env, who, String((u && u.name) || handle).slice(0, 24), "web", streak, best, total);
     let rank = null;
     if (streak > 0) {
-      const ahead = await env.DB.prepare("SELECT COUNT(*) AS n FROM streaks WHERE streak > ?").bind(streak).first();
+      const ahead = await env.DB.prepare("SELECT COUNT(*) AS n FROM streaks WHERE streak > ? AND updated >= ?").bind(streak, aliveSince()).first();
       rank = Number((ahead && ahead.n) || 0) + 1;
     }
-    return withCors(json({ ok: true, rank }));
+    return withCors(json({ ok: true, rank, streak, best }));
   }
 
   /* --- сейв прогресу (щоб акаунт відкрився з будь-якого пристрою) --- */

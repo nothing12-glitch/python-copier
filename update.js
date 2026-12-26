@@ -3,10 +3,24 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.101";
+  const VERSION = "26.12.102";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.102": {
+      uk: [
+        "⚖️ Чесніша дошка стриків: «привиди» — ті, хто не відповідав понад добу, — більше не тримають місця в топі й не рахуються в загальній кількості та твоєму місці",
+        "🛡 Стрик із сайту тепер не можна накрутити: сервер приймає зростання не більше ніж на 1 за день синхронізації й не вище за тривалість сезону"
+      ],
+      en: [
+        "⚖️ Fairer streak board: ghosts — anyone who has not answered for more than a day — no longer hold top spots and are excluded from totals and your rank",
+        "🛡 Site streaks can no longer be inflated: the server accepts growth of at most +1 per sync day and never above the season length"
+      ],
+      tr: [
+        "⚖️ Daha adil seri panosu: bir günden uzun süredir yanıt vermeyen hayaletler artık üst sıralarda durmuyor ve toplam ile sıralamaya sayılmıyor",
+        "🛡 Site serisi artık şişirilemez: sunucu senkron başına en fazla +1 artışı ve sezon uzunluğunu aşmayan değeri kabul ediyor"
+      ]
+    },
     "26.12.101": {
       uk: [
         "🔹 Після правильної відповіді бот показує, скільки днів лишилось до наступної нагороди (🥉→🏅→🚀→👑)"
