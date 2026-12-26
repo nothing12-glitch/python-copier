@@ -84,6 +84,7 @@ const TG_L = {
     dailyWeek7: "🏅 Цілий тиждень поспіль! Ти в топ-формі — не зупиняйся",
     dailyBadge14: "🚀 Два тижні без перерви! Це вже справжня дисципліна",
     dailyBadge30: "👑 Місяць стриків! Ти легенда Пайтончика",
+    dailyNextBadge: "Ще {n} дн. до нагороди {b}",
     nyeMsg: "🎄 31.12.2026 — це буде наше фінальне оновлення перед новим роком! Дякую, що ви були з нами! :)",
     dailyReminder: "🔥 Щоденний виклик дня чекає! Розв'яжи до півночі й подовж серію:",
     menuNewsOn: "🔕 Новини: увімк",
@@ -163,6 +164,7 @@ const TG_L = {
     dailyWeek7: "🏅 A full week in a row! You are on fire — keep going",
     dailyBadge14: "🚀 Two weeks without a break! That is real discipline",
     dailyBadge30: "👑 A whole month of streaks! You are a Pythonchik legend",
+    dailyNextBadge: "{n} more days to the {b} badge",
     nyeMsg: "🎄 31.12.2026 — this will be our final update before the New Year! Thank you for being with us! :)",
     dailyReminder: "🔥 Today's daily challenge is waiting! Solve it before midnight and extend your streak:",
     menuNewsOn: "🔕 News: on",
@@ -242,6 +244,7 @@ const TG_L = {
     dailyWeek7: "🏅 Tam bir hafta üst üste! Harikasın — devam et",
     dailyBadge14: "🚀 Ara vermeden iki hafta! Bu gerçek disiplin",
     dailyBadge30: "👑 Bir aylık seri! Sen Pythonchik efsanesisin",
+    dailyNextBadge: "{b} rozetine {n} gün kaldı",
     nyeMsg: "🎄 31.12.2026 — Yılbaşından önceki son güncellememiz olacak! Bizimle olduğunuz için teşekkürler! :)",
     dailyReminder: "🔥 Günün meydan okuması bekliyor! Gece yarısına kadar çöz, serini uzat:",
     menuNewsOn: "🔕 Haberler: aç",
@@ -327,6 +330,14 @@ function badgeFor(n) {
   return d >= 30 ? "👑" : d >= 14 ? "🚀" : d >= 7 ? "🏅" : d >= 3 ? "🥉" : "";
 }
 
+/* Скільки днів лишилось до наступної нагороди лесниці. */
+function nextBadgeInfo(n) {
+  const d = Number(n) || 0;
+  if (d >= 30) return null;
+  const next = d >= 14 ? [30, "👑"] : d >= 7 ? [14, "🚀"] : d >= 3 ? [7, "🏅"] : [3, "🥉"];
+  return { need: next[0] - d, badge: next[1] };
+}
+
 async function tgDailyQuestion(env, chatId) {
   const lang = (await tgLangGet(env, chatId)) || "uk";
   const t = L(lang);
@@ -384,9 +395,11 @@ async function tgDailyAnswer(env, cq, qid, idx) {
     const best = Math.max(prevBest, streak);
     await tgDailyPut(env, chatId, day, 1, day, streak, best, prevTotal + 1);
     await streakUpsert(env, who, name, "tg", streak, best, prevTotal + 1);
+    const nb = nextBadgeInfo(streak);
     await tgCall(env, "sendMessage", {
       chat_id: chatId,
-      text: t.dailyRight + " 🔥 " + streak + (badgeFor(streak) ? " " + badgeFor(streak) : ""),
+      text: t.dailyRight + " 🔥 " + streak + (badgeFor(streak) ? " " + badgeFor(streak) : "") +
+        (nb ? "\n🔹 " + t.dailyNextBadge.replace("{n}", nb.need).replace("{b}", nb.badge) : ""),
       reply_markup: { inline_keyboard: [[{ text: t.rankBtn, callback_data: "rk" }]] }
     });
     if (streak === 7 || streak === 14 || streak === 30) {
@@ -2239,7 +2252,7 @@ async function handle2(request, env, ctx) {
   if (path === "/api/streaks" && request.method === "GET") {
     await ensureSchema(env);
     const rows = await env.DB.prepare(
-      "SELECT who, name, streak, best, total FROM streaks WHERE streak > 0" +
+      "SELECT who, name, streak, best, total, updated FROM streaks WHERE streak > 0" +
       " ORDER BY streak DESC, updated ASC LIMIT 20"
     ).all();
     const cnt = await env.DB.prepare("SELECT COUNT(*) AS n FROM streaks WHERE streak > 0").first();

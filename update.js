@@ -3,10 +3,43 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.98";
+  const VERSION = "26.12.101";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.101": {
+      uk: [
+        "🔹 Після правильної відповіді бот показує, скільки днів лишилось до наступної нагороди (🥉→🏅→🚀→👑)"
+      ],
+      en: [
+        "🔹 After a correct answer the bot now shows how many days remain until the next badge (🥉→🏅→🚀→👑)"
+      ],
+      tr: [
+        "🔹 Doğru cevaptan sonra bot bir sonraki madalyaya kaç gün kaldığını gösteriyor (🥉→🏅→🚀→👑)"
+      ]
+    },
+    "26.12.100": {
+      uk: [
+        "🟢 На дошці стриків з'явилися зелені крапки біля тих, хто відповідав протягом доби"
+      ],
+      en: [
+        "🟢 The streak board now marks everyone who answered within the last day with a green dot"
+      ],
+      tr: [
+        "🟢 Seri panosunda son 24 saatte yanıt verenlerin yanında yeşil nokta görünüyor"
+      ]
+    },
+    "26.12.99": {
+      uk: [
+        "⏳ Новорічний банер тепер показує живий зворотний відлік до Нового року — оновлюється щохвилини"
+      ],
+      en: [
+        "⏳ The New Year banner now shows a live countdown to the New Year, refreshed every minute"
+      ],
+      tr: [
+        "⏳ Yılbaşı bandosu artık her dakika yenilenen canlı geri sayımı gösteriyor"
+      ]
+    },
     "26.12.98": {
       uk: [
         "Фікси: команди бота більше не залежать від регістру (/Стрик тепер теж працює), а на порожній дошці /rank усе одно показує твій статус дня 📆",

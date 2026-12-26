@@ -594,6 +594,11 @@
           bb.title = badgeName(it.best);
           li.appendChild(bb);
         }
+        if (Number(it.updated) && Date.now() / 1000 - Number(it.updated) < 86400) {
+          const dot = el("span", "board-active", "");
+          dot.title = t("daily.boardActive");
+          li.appendChild(dot);
+        }
         boardListEl.appendChild(li);
       });
       /* Якщо юзер у топ-20, але поза показовою десяткою — дописуємо справжній рядок;
@@ -618,6 +623,12 @@
             const bb = el("span", "board-badge", badgeFor(ownBest));
             bb.title = badgeName(ownBest);
             li.appendChild(bb);
+          }
+          const ownUpdated = idx >= 0 ? Number(all[idx].updated) : 0;
+          if (ownUpdated && Date.now() / 1000 - ownUpdated < 86400) {
+            const dot = el("span", "board-active", "");
+            dot.title = t("daily.boardActive");
+            li.appendChild(dot);
           }
           boardListEl.appendChild(li);
         }
@@ -879,6 +890,19 @@
     if (boardRefreshEl) boardRefreshEl.onclick = loadBoard;
     const nyeEl = $("#nyeBanner");
     if (nyeEl && Date.now() >= Date.parse("2027-01-01T00:00:00")) nyeEl.remove();
+    const nyeCountEl = $("#nyeCount");
+    if (nyeCountEl) {
+      const tickNye = () => {
+        const ms = Date.parse("2027-01-01T00:00:00") - Date.now();
+        if (ms <= 0) { nyeCountEl.remove(); return; }
+        const d = Math.floor(ms / 864e5);
+        const h = Math.floor(ms / 36e5) % 24;
+        const m = Math.floor(ms / 6e4) % 60;
+        nyeCountEl.textContent = "⏳ " + t("nye.count", { d, h, m });
+      };
+      tickNye();
+      setInterval(tickNye, 60000);
+    }
     if (!taskEl || !codeEl) return;
 
     checkBtn.onclick = check;
