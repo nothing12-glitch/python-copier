@@ -54,7 +54,7 @@
     } catch { return fallback; }
   }
 
-  function saveStats(s) { localStorage.setItem(KEY_PREFIX + user(), JSON.stringify(s)); }
+  function saveStats(s) { try { localStorage.setItem(KEY_PREFIX + user(), JSON.stringify(s)); } catch (e) { /* сховище повне */ } }
 
   /* ---------- Підбір задач ---------- */
   function shuffle(arr) {

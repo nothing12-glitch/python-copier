@@ -79,7 +79,7 @@
   const LIKES_KEY = "app.music.likes";
   const POS_KEY = "app.music.pos";
   const likes = () => { try { return JSON.parse(localStorage.getItem(LIKES_KEY) || "[]"); } catch { return []; } };
-  const setLike = (i, v) => { const L = likes(); const set = new Set(L); v ? set.add(i) : set.delete(i); localStorage.setItem(LIKES_KEY, JSON.stringify([...set])); };
+  const setLike = (i, v) => { const L = likes(); const set = new Set(L); v ? set.add(i) : set.delete(i); try { localStorage.setItem(LIKES_KEY, JSON.stringify([...set])); } catch (e) { /* сховище повне */ } };
 
   function player() {
     if (!audio) {
@@ -117,6 +117,9 @@
   function startProgress() { if (progressRAF) return; tick(); }
   function tick() {
     updateProgress();
+    /* нічого не грає — панель просто відкрита: не крутити 60fps на порожньо;
+       подія "play" сама поновить цикл, коли трек справки заграв */
+    if (!audio || audio.paused) { progressRAF = null; return; }
     progressRAF = requestAnimationFrame(tick);
   }
   function stopProgress() { if (progressRAF) { cancelAnimationFrame(progressRAF); progressRAF = null; } }
@@ -361,7 +364,7 @@
     drag = null;
     panel.classList.remove("dragging");
     if (panel.hasPointerCapture(e.pointerId)) panel.releasePointerCapture(e.pointerId);
-    localStorage.setItem(POS_KEY, JSON.stringify({ x: panel.offsetLeft, y: panel.offsetTop }));
+    try { localStorage.setItem(POS_KEY, JSON.stringify({ x: panel.offsetLeft, y: panel.offsetTop })); } catch (e) { /* сховище повне */ }
   }
   function wireDrag() {
     panel.addEventListener("pointerdown", onDragStart);

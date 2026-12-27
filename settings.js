@@ -66,7 +66,7 @@
     } catch {}
     return s;
   }
-  function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* сховище повне */ } }
 
   function get(k) { return state[k]; }
   function set(k, v) {
@@ -285,7 +285,14 @@
       const inp = document.createElement("input"); inp.type = "range"; inp.dataset.set = item.id;
       inp.min = item.min; inp.max = item.max; inp.step = item.step; inp.value = state[item.id];
       const val = document.createElement("span"); val.className = "range-val"; val.dataset.setVal = item.id; val.textContent = fmt(state[item.id]);
-      inp.oninput = () => { val.textContent = fmt(parseFloat(inp.value)); set(item.id, parseFloat(inp.value)); };
+      /* set() на кожен крок тягне save+apply+подію — тягне досить 150мс */
+      let rangeTimer = 0;
+      inp.oninput = () => {
+        const v = parseFloat(inp.value);
+        val.textContent = fmt(v);
+        clearTimeout(rangeTimer);
+        rangeTimer = setTimeout(() => set(item.id, v), 150);
+      };
       box.append(inp, val); wrap.appendChild(box);
     }
     else if (item.type === "button") {

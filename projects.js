@@ -423,7 +423,7 @@ k = int(input())
     return fallback;
   }
 
-  function saveState(s) { localStorage.setItem(KEY + user(), JSON.stringify(s)); }
+  function saveState(s) { try { localStorage.setItem(KEY + user(), JSON.stringify(s)); } catch (e) { /* сховище повне */ } }
 
   function doneCount(s) { return Object.keys(s.steps).filter((id) => STEPS[id]).length; }
 
@@ -576,7 +576,7 @@ k = int(input())
       return;
     }
     const step = currentStep;
-    localStorage.setItem(codeKey(step.id), code);
+    try { localStorage.setItem(codeKey(step.id), code); } catch (e) { /* сховище повне */ }
     busy = true;
     checkBtn.disabled = true;
     setStatus(t("tasks.checking"), "loading");
@@ -688,7 +688,14 @@ k = int(input())
     };
     backBtn.onclick = closeStage;
 
-    codeEl.addEventListener("input", () => { if (currentStep) localStorage.setItem(codeKey(currentStep.id), codeEl.value); });
+    /* дебаунс 300мс: інакше кожен символ пише весь код у сховище синхронно */
+    let projDraftTimer = 0;
+    codeEl.addEventListener("input", () => {
+      if (!currentStep) return;
+      clearTimeout(projDraftTimer);
+      const sid = currentStep.id, val = codeEl.value;
+      projDraftTimer = setTimeout(() => { try { localStorage.setItem(codeKey(sid), val); } catch (e) { /* сховище повне */ } }, 300);
+    });
     codeEl.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); check(); return; }
       if (e.key === "Tab") {

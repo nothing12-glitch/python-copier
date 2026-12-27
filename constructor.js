@@ -44,7 +44,7 @@
   function saveYard(y) { localStorage.setItem(YARD_KEY + user(), JSON.stringify(y)); }
 
   function readCode(id) { return localStorage.getItem(CODE_KEY + user() + "." + id) || ""; }
-  function writeCode(id, code) { localStorage.setItem(CODE_KEY + user() + "." + id, code); }
+  function writeCode(id, code) { try { localStorage.setItem(CODE_KEY + user() + "." + id, code); } catch (e) { /* сховище повне */ } }
 
   /* ---------- Код запрошення ----------
      Задачу стискаємо в JSON, загортаємо в base64 і чіпляємо префікс, щоб людина
@@ -579,8 +579,13 @@
     editBtn.onclick = () => editCurrent();
     importBtn.onclick = () => doImport();
     stageHintBtn.onclick = () => { stageHintBox.hidden = false; sfx("click"); };
+    /* дебаунс 300мс: редактор писав увесь код у сховище на кожен символ */
+    let mkDraftTimer = 0;
     codeEl.addEventListener("input", () => {
-      if (viewTask) writeCode(codeId(viewKind, viewTask, viewIdx), codeEl.value);
+      if (!viewTask) return;
+      clearTimeout(mkDraftTimer);
+      const cid = codeId(viewKind, viewTask, viewIdx), val = codeEl.value;
+      mkDraftTimer = setTimeout(() => writeCode(cid, val), 300);
     });
     document.addEventListener("langchange", () => { if (ready) render(); });
   }

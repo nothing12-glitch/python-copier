@@ -163,7 +163,7 @@
   const fmt = (s, vars) => { for (const k in vars) s = s.replace(new RegExp("{" + k + "}", "g"), vars[k]); return s; };
   const store = global.localStorage;
   const clicks = () => Number(store.getItem(KEY_CLICKS) || 0);
-  const setClicks = (n) => store.setItem(KEY_CLICKS, String(n));
+  const setClicks = (n) => { try { store.setItem(KEY_CLICKS, String(n)); } catch (e) { /* сховище повне */ } };
   const isOpen = () => store.getItem(KEY_OPEN) === "1";
 
   function overlay(inner, opts) {
@@ -518,7 +518,7 @@
   }
 
   function reveal() {
-    store.setItem(KEY_OPEN, "1");
+    try { store.setItem(KEY_OPEN, "1"); } catch (e) { /* сховище повне */ }
     const bd = overlay(
       '<div class="vlt-card-modal vlt-final">' +
         '<div class="vlt-count">20</div>' +

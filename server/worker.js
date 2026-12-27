@@ -744,7 +744,24 @@ const MIGRATIONS = [
   `CREATE TABLE IF NOT EXISTS tg_daily_log (
      chat_id INTEGER NOT NULL, day TEXT NOT NULL, won INTEGER NOT NULL, updated INTEGER NOT NULL,
      PRIMARY KEY (chat_id, day)
-   )`
+   )`,
+  `CREATE TABLE IF NOT EXISTS users (
+     handle TEXT PRIMARY KEY, name TEXT NOT NULL, pass TEXT NOT NULL,
+     created INTEGER NOT NULL, last_seen INTEGER NOT NULL DEFAULT 0
+   )`,
+  `CREATE TABLE IF NOT EXISTS season (
+     handle TEXT NOT NULL, month TEXT NOT NULL, xp INTEGER NOT NULL DEFAULT 0,
+     league INTEGER NOT NULL DEFAULT 0, days INTEGER NOT NULL DEFAULT 0,
+     src TEXT NOT NULL DEFAULT '{}', updated INTEGER NOT NULL,
+     PRIMARY KEY (handle, month)
+   )`,
+  `CREATE INDEX IF NOT EXISTS idx_season_rank ON season (month, xp DESC)`,
+  `CREATE TABLE IF NOT EXISTS task (
+     code TEXT PRIMARY KEY, handle TEXT NOT NULL, name TEXT NOT NULL, title TEXT NOT NULL,
+     body TEXT NOT NULL, hits INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL
+   )`,
+  `CREATE INDEX IF NOT EXISTS idx_task_new ON task (created DESC)`,
+  `CREATE INDEX IF NOT EXISTS idx_task_author ON task (handle, created DESC)`
 ];
 let schema = null;
 /* batch() у цьому рантаймі не приймає масив рядків, тому міграції йдуть
@@ -1035,13 +1052,15 @@ async function dailyReminder(env) {
   await ensureSchema(env);
   if (!env.TG_BOT_TOKEN) return 0;
   const day = dayKey();
-  const rows = await env.DB.prepare(
-    "SELECT chat_id FROM tg_sub WHERE off = 0" +
-    " UNION SELECT chat_id FROM tg_daily UNION SELECT chat_id FROM tg_quiz LIMIT 300"
-  ).all();
-  const done = await env.DB.prepare("SELECT chat_id FROM tg_daily WHERE day = ? AND won = 1").bind(day).all();
+  const [rows, done, langs] = await Promise.all([
+    env.DB.prepare(
+      "SELECT chat_id FROM tg_sub WHERE off = 0" +
+      " UNION SELECT chat_id FROM tg_daily UNION SELECT chat_id FROM tg_quiz LIMIT 300"
+    ).all(),
+    env.DB.prepare("SELECT chat_id FROM tg_daily WHERE day = ? AND won = 1").bind(day).all(),
+    tgLangMap(env)
+  ]);
   const skip = new Set((done.results || []).map((r) => String(r.chat_id)));
-  const langs = await tgLangMap(env);
   let sent = 0;
   for (const s of (rows.results || [])) {
     if (skip.has(String(s.chat_id))) continue;
@@ -1062,12 +1081,14 @@ async function dailyReminder(env) {
 async function nyeAnnounce(env) {
   await ensureSchema(env);
   if (!env.TG_BOT_TOKEN || dayKey() !== "2026-12-31") return 0;
-  const rows = await env.DB.prepare(
-    "SELECT chat_id FROM tg_sub WHERE off = 0" +
-    " UNION SELECT chat_id FROM tg_daily UNION SELECT chat_id FROM tg_quiz LIMIT 300"
-  ).all();
+  const [rows, langs] = await Promise.all([
+    env.DB.prepare(
+      "SELECT chat_id FROM tg_sub WHERE off = 0" +
+      " UNION SELECT chat_id FROM tg_daily UNION SELECT chat_id FROM tg_quiz LIMIT 300"
+    ).all(),
+    tgLangMap(env)
+  ]);
   let sent = 0;
-  const langs = await tgLangMap(env);
   for (const s of (rows.results || [])) {
     const lang = langs.get(String(s.chat_id)) || "uk";
     const t = L(lang);
@@ -1540,19 +1561,23 @@ async function tgAskCats(env, chatId) {
 /* «📮 Мої відгуки»: останні 5 листів людини зі статусом відповіді,
    бейджами досягнень і кнопкою «💬 Відповісти» під відповідженими листами. */
 async function tgMyFeedback(env, chatId) {
-  const lang = (await tgLangGet(env, chatId)) || "uk";
+  /* Усі п'ять читань незалежні — одним пакетом замість п'ять послідовних */
+  const [langRow, rows, cntAll, cntRate, qz] = await Promise.all([
+    tgLangGet(env, chatId),
+    env.DB.prepare(
+      "SELECT id, cat, body, is_read, replied, created, status FROM feedback WHERE tgchat = ? ORDER BY id DESC LIMIT 5"
+    ).bind(chatId).all(),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM feedback WHERE tgchat = ?").bind(chatId).first(),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM feedback WHERE tgchat = ? AND cat = 'rating'").bind(chatId).first(),
+    tgQuizRow(env, chatId)
+  ]);
+  const lang = langRow || "uk";
   const t = L(lang);
-  const rows = await env.DB.prepare(
-    "SELECT id, cat, body, is_read, replied, created, status FROM feedback WHERE tgchat = ? ORDER BY id DESC LIMIT 5"
-  ).bind(chatId).all();
   const items = rows.results || [];
   if (!items.length) {
     await tgCall(env, "sendMessage", { chat_id: chatId, text: t.myNone });
     return;
   }
-  const cntAll = await env.DB.prepare("SELECT COUNT(*) AS n FROM feedback WHERE tgchat = ?").bind(chatId).first();
-  const cntRate = await env.DB.prepare("SELECT COUNT(*) AS n FROM feedback WHERE tgchat = ? AND cat = 'rating'").bind(chatId).first();
-  const qz = await tgQuizRow(env, chatId);
   const badges = [];
   if ((cntAll && cntAll.n) >= 1) badges.push("🌱");
   if ((cntAll && cntAll.n) >= 5) badges.push("💬");
@@ -2346,7 +2371,6 @@ async function handle2(request, env, ctx) {
     const handle = await ghUser(env, gh);
     if (!handle) return ghBack(base, "failed");
     await env.DB.prepare("UPDATE users SET last_seen = ? WHERE handle = ?").bind(now(), handle).run();
-    const who = await env.DB.prepare("SELECT name FROM users WHERE handle = ?").bind(handle).first();
     /* Кука та сама, що й після входу з паролем: далі акаунт бачить /api/me,
        тож прогрес і хмара працюють без жодної окремої логіки. */
     return new Response(null, {
@@ -2440,6 +2464,7 @@ async function handle2(request, env, ctx) {
 
   if (path === "/api/save" && request.method === "POST") {
     if (!handle) return withCors(json({ ok: false, code: "auth" }, 401));
+    if (tooMany("save:" + handle, 120, 3600)) return withCors(json({ ok: false, code: "slow" }, 429));
     await ensureSchema(env);
     const text = await readText(request, SAVE_MAX);
     let obj = null;
@@ -2479,6 +2504,7 @@ async function handle2(request, env, ctx) {
 
   if (path === "/api/sync" && request.method === "POST") {
     if (!handle) return withCors(json({ ok: false, code: "auth" }, 401));
+    if (tooMany("sync:" + handle, 120, 3600)) return withCors(json({ ok: false, code: "slow" }, 429));
     const body = await readBody(request, 65536);
     const month = body && String(body.month || "");
     const xp = body ? Math.max(0, Math.min(1e9, Number(body.xp) || 0)) : 0;
@@ -2525,6 +2551,7 @@ async function handle2(request, env, ctx) {
 
   if (path === "/api/tasks" && request.method === "POST") {
     if (!handle) return withCors(json({ ok: false, code: "auth" }, 401));
+    if (tooMany("tasks:" + handle, 30, 3600)) return withCors(json({ ok: false, code: "slow" }, 429));
     const body = await readBody(request, 65536);
     const raw = body ? String(body.code || "") : "";
     if (!CODE_RE.test(raw)) return withCors(json({ ok: false, code: "badcode" }, 400));
@@ -2561,7 +2588,8 @@ async function handle2(request, env, ctx) {
     if (!CODE_RE.test(code)) return withCors(json({ ok: false, code: "badcode" }, 400));
     const row = await env.DB.prepare("SELECT body, name, title FROM task WHERE code = ?").bind(code).first();
     if (!row) return withCors(json({ ok: false, code: "notfound" }, 404));
-    await env.DB.prepare("UPDATE task SET hits = hits + 1 WHERE code = ?").bind(code).run();
+    /* Лічильник переглядів не має тримати відповідь — доробимо у фоні */
+    ctx.waitUntil(env.DB.prepare("UPDATE task SET hits = hits + 1 WHERE code = ?").bind(code).run());
     return withCors(json({ ok: true, title: row.title, name: row.name, body: JSON.parse(row.body) }));
   }
 

@@ -396,9 +396,9 @@ for _ in range(5):
       id: "t_spikes", level: 2,
       title: { uk: "П'ять поворотів по 30", en: "Five turns of thirty", tr: "Beş kez otuz" },
       text: {
-        uk: "Не рухайся зовсім — лише п'ять разів поверни праворуч на 30 градусів. Курс опиниться на 330, позиція лишиться (0; 0).",
-        en: "Do not move at all — just turn right by 30 degrees five times. The heading lands on 330 while the position stays (0, 0).",
-        tr: "Hiç hareket etme — sadece beş kez 30 derece sağa dön. Yön 330'e iner, konum (0, 0) kalır."
+        uk: "Не рухайся зовсім — лише п'ять разів поверни праворуч на 30 градусів. Курс опиниться на 210, позиція лишиться (0; 0).",
+        en: "Do not move at all — just turn right by 30 degrees five times. The heading lands on 210 while the position stays (0, 0).",
+        tr: "Hiç hareket etme — sadece beş kez 30 derece sağa dön. Yön 210'e iner, konum (0, 0) kalır."
       },
       hint: {
         uk: "5 × 30 = 150 градусів праворуч, а праворуч — це мінус.",
@@ -409,7 +409,7 @@ for _ in range(5):
 
 for _ in range(5):
 `,
-      expect: "0 0 330"
+      expect: "0 0 210"
     },
     {
       id: "t_spiral", level: 3,
@@ -575,11 +575,11 @@ for row in range(8):
     return { lessons: {}, tasks: {}, runs: 0 };
   }
 
-  function saveState(s) { localStorage.setItem(KEY + user(), JSON.stringify(s)); }
+  function saveState(s) { try { localStorage.setItem(KEY + user(), JSON.stringify(s)); } catch (e) { /* сховище повне */ } }
 
   function codeKey(id) { return CODE_KEY + user() + "." + id; }
   function readCode(id) { return localStorage.getItem(codeKey(id)) || ""; }
-  function writeCode(id, code) { localStorage.setItem(codeKey(id), code); }
+  function writeCode(id, code) { try { localStorage.setItem(codeKey(id), code); } catch (e) { /* сховище повне */ } }
 
   function doneLessons(s) { return Object.keys(s.lessons).filter((id) => LIDS[id]).length; }
   function doneTasks(s) { return Object.keys(s.tasks).filter((id) => TIDS[id]).length; }

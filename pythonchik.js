@@ -901,7 +901,10 @@
 
   function answerQuiz(msg) {
     const item = QUIZ[quiz.i];
-    const ok = norm(msg).includes(item.a.toLowerCase());
+    const a = item.a.toLowerCase();
+    const nm = norm(msg);
+    /* раніше "22" зараховувалось як "2" — порівнюємо слово, а не підрядок */
+    const ok = nm.split(" ").indexOf(a) !== -1 || (a.indexOf(" ") !== -1 && nm.includes(a));
     if (ok) quiz.good += 1;
     quiz.i += 1;
     mood(ok ? "happy" : "think");
@@ -2422,6 +2425,8 @@
     if (panel && panel.classList.contains("pychik-open")) close();
     stopInstallWait();
     stopModalWatch();
+    /* старі таймери попереднього туру інакше доскакують на новий */
+    if (tutor) clearTutorTimers();
     tutor = { i: -1, auto: true, done: false, waiting: false, steps: steps, timer: null, tapTimer: null };
     startModalWatch();
     setTourLock(true);

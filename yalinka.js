@@ -315,7 +315,7 @@
 
     function changed() {
       renderTree(svg, design, "edit");
-      localStorage.setItem(KEY, encode(design));
+      try { localStorage.setItem(KEY, encode(design)); } catch (e) { /* сховище повне */ }
       const n = Object.keys(design.items).length + (design.lights ? 1 : 0) + (design.snow ? 1 : 0);
       score.textContent = L.count.replace("{n}", n);
       syncBar();

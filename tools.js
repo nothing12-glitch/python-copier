@@ -279,10 +279,17 @@
   let pwdLen = 12;
 
   function genPwd(n) {
-    const a = new Uint32Array(n);
-    crypto.getRandomValues(a);
     let s = "";
-    for (let i = 0; i < n; i++) s += PWD_CHARS[a[i] % PWD_CHARS.length];
+    /* старі WebKit/Silk не мають crypto.getRandomValues — без фолбека падає
+       весь рендер інструментів, а не лише пароль */
+    const c = global.crypto || global.msCrypto;
+    if (c && c.getRandomValues) {
+      const a = new Uint32Array(n);
+      c.getRandomValues(a);
+      for (let i = 0; i < n; i++) s += PWD_CHARS[a[i] % PWD_CHARS.length];
+    } else {
+      for (let i = 0; i < n; i++) s += PWD_CHARS[Math.floor(Math.random() * PWD_CHARS.length)];
+    }
     return s;
   }
 

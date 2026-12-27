@@ -479,8 +479,11 @@
       const onBusy = () => markBusy();
       const settle = () => {
         document.removeEventListener("installerbusy", onBusy);
-        if (pendingFinish && pendingFinish.resolve === resolve) pendingFinish = null;
+        if (pendingFinish && pendingFinish.resolve === wrapper) pendingFinish = null;
       };
+      /* нове встановлення витісняє це модальне без кнопки — слухач має
+         знятись і тоді, тому resolve ховаємо в обгортку */
+      const wrapper = (r) => { settle(); resolve(r); };
 
       actions.forEach((a) => {
         const b = el("button", "btn mod-sel-guard " + (a.primary ? "contained" : "outlined"));
@@ -498,7 +501,7 @@
         buttons.push(b);
       });
 
-      pendingFinish = { resolve: resolve };
+      pendingFinish = { resolve: wrapper };
       document.addEventListener("installerbusy", onBusy);
       markBusy();
     });

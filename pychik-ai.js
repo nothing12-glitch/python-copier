@@ -567,6 +567,11 @@
     }
     if ((m = /факторіал\s*(?:числа)?\s*(\d+)|factorial\s*(?:of\s*)?(\d+)/.exec(n))) {
       const k = parseInt(m[1] || m[2], 10);
+      /* без стелі «факторіал 1e15» з чату вішає всю SPA в одному циклі */
+      if (!isFinite(k) || k < 0 || k > 40) {
+        return rep({ t: { uk: show(k) + "! — число надто велике, щоб рахувати в розмові. У Python: math.factorial(" + show(k) + ")",
+          en: show(k) + "! is far too big to compute in chat. In Python: math.factorial(" + show(k) + ")" } });
+      }
       let f = 1;
       for (let i = 2; i <= k; i++) f *= i;
       return rep({ t: { uk: show(k) + "! = " + show(f) + ". Добуток усіх цілих від 1 до " + k + "; росте, до речі, моторно.",
@@ -1273,9 +1278,11 @@
     });
     msgs.push({ role: "user", content: String(text).slice(0, 900) });
     const ctrl = typeof AbortController === "function" ? new AbortController() : null;
-    const timer = setTimeout(function () { if (ctrl) ctrl.abort(); onDone(null); }, 14000);
     let settled = false;
+    let timer = 0;
     const done = function (r) { if (settled) return; settled = true; clearTimeout(timer); onDone(r); };
+    /* таймаут теж має йти через done: інакше запізна відповідь двічить turns */
+    timer = setTimeout(function () { if (ctrl) ctrl.abort(); done(null); }, 14000);
     global.fetch(cfg.url, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + cfg.key },

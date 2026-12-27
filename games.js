@@ -893,8 +893,9 @@
     function flash(i, ms) { pads[i].classList.add("lit"); later(ms || FLASH, () => pads[i].classList.remove("lit")); SFX() && SFX().pop(); }
     function playSeq() {
       accepting = false; status.textContent = t("simon.watch");
-      seq.forEach((v, n) => later(500 + n * 450, () => flash(v)));
-      later(500 + seq.length * 450, () => { accepting = true; idx = 0; status.textContent = t("simon.your"); });
+      const lead = Math.round(500 * TEMPO);
+      seq.forEach((v, n) => later(lead + n * GAP, () => flash(v)));
+      later(lead + seq.length * GAP, () => { accepting = true; idx = 0; status.textContent = t("simon.your"); });
     }
     function next() { level++; setScore(score, t("games.score"), level); seq.push((Math.random() * 4) | 0); while (seq.length < START) seq.push((Math.random() * 4) | 0); playSeq(); }
     function press(i) {
@@ -1428,7 +1429,9 @@
   }
 
   const Games = {
-    init(){ renderHub(); document.addEventListener("langchange",()=>{ if(!$("#gamesHub").classList.contains("hidden")) renderHub(); }); },
+    init(){ renderHub(); document.addEventListener("langchange",()=>{ if(!$("#gamesHub").classList.contains("hidden")) renderHub(); });
+      /* вихід іншою вкладкою не мав залишати мінігру крутити цикл і keydown у фоні */
+      document.addEventListener("routechange",(e)=>{ if(e.detail!=="games" && currentId) Games.close(); }); },
     open(id){
       const g=ALL_GAMES().find(x=>x.id===id); if(!g)return;
       /* попередня гра закривається разом із своєю паузою та діалогом налаштувань */

@@ -3,10 +3,210 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.135";
+  const VERSION = "26.12.175";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.175": {
+      uk: ["🦜 Квіз Пічіка більше не зараховує «22» як правильну відповідь «2» — тепер порівнюються слова, а не підрядки"],
+      en: ["🦜 Pychik's quiz no longer grades «22» as the answer «2» — words are compared, not substrings"],
+      tr: ["🦜 Pychik quizinde «2» cevabı artık «22» ile kabul edilmiyor — alt dize değil sözcükler karşılaştırılıyor"]
+    },
+    "26.12.174": {
+      uk: ["🧭 Повторний тур навчання чистить таймери попереднього — кроки не доскакують на новий прохід"],
+      en: ["🧭 Restarting the guided tour clears the previous run's timers so stale steps no longer pop in"],
+      tr: ["🧭 Eğitim turu yeniden başlatıldığında önceki turun zamanlayıcıları temizleniyor"]
+    },
+    "26.12.173": {
+      uk: ["☁️ Хмарна відповідь Пічіка тепер викликається рівно один раз — таймаут і запізна відповідь не подвоюють лічильник"],
+      en: ["☁️ Pychik's cloud answer now fires exactly once — the timeout and a late reply no longer double-count"],
+      tr: ["☁️ Pychik'in bulut yanıtı artık tam olarak bir kez çalışıyor — zaman aşımı ve geç yanıt sayacı çiftlemiyor"]
+    },
+    "26.12.172": {
+      uk: ["🧮 «Факторіал 999999» у чаті більше не вішає сторінку — гігантські числа чесно відмовляються рахуватись"],
+      en: ["🧮 «Factorial 999999» in chat no longer freezes the page — huge numbers are politely refused"],
+      tr: ["🧮 Sohbette «Faktöriyel 999999» artık sayfayı kilitlemiyor — dev sayılar kibarca reddediliyor"]
+    },
+    "26.12.171": {
+      uk: ["🔐 Сейф відкривається й при заповненому сховищі — записи кліків більше не блокують інтерфейс"],
+      en: ["🔐 The vault opens even with storage full — click counters no longer break the UI"],
+      tr: ["🔐 Kasalar depo dolu olsa bile açılıyor — tıklama sayacı arayüzü bozmuyor"]
+    },
+    "26.12.170": {
+      uk: ["🎄 Ялинка зберігає дизайн, навіть коли сховище повне, замість падіння з помилкою"],
+      en: ["🎄 The New Year tree saves your design even when storage is full instead of throwing"],
+      tr: ["🎄 Yılbaşı ağacı depo dolu olsa bile tasarımı düşürmeden kaydediyor"]
+    },
+    "26.12.169": {
+      uk: ["🛠️ Редактор конструктора пише чернетку з паузою 300мс замість запису на кожен символ"],
+      en: ["🛠️ The constructor editor saves drafts debounced by 300ms instead of writing per keystroke"],
+      tr: ["🛠️ Kurucu editörü taslağı her tuşta değil 300 ms gecikmeyle kaydediyor"]
+    },
+    "26.12.168": {
+      uk: ["📦 Слухач «інсталятор зайнятий» нарешті знімається в усіх гілках — слухачі більше не накопичуються"],
+      en: ["📦 The «installer busy» listener is now removed on every path — listeners no longer pile up"],
+      tr: ["📦 «Kurucu meşgul» dinleyicisi her yolda kaldırılıyor — dinleyiciler birikmiyor"]
+    },
+    "26.12.167": {
+      uk: ["🔎 Пошук у панелі модулів debounced 180мс — сітка не перебудовується на кожен символ"],
+      en: ["🔎 Module panel search is debounced by 180ms — the grid no longer rebuilds per character"],
+      tr: ["🔎 Modül paneli araması 180 ms gecikmeli — ızgara her harfte yeniden kurulmuyor"]
+    },
+    "26.12.166": {
+      uk: ["🧩 «Встановити» в панелі модулів більше не падало з NotFoundError — картка тепер вставляється коректно"],
+      en: ["🧩 «Install» in the module panel no longer threw NotFoundError — cards are appended correctly"],
+      tr: ["🧩 Modül panelinde «Yükle» artık NotFoundError vermiyor — kartlar doğru ekleniyor"]
+    },
+    "26.12.165": {
+      uk: ["🔑 Генератор паролів має безпечний фолбек для старих браузерів без crypto"],
+      en: ["🔑 The password generator has a safe fallback for old browsers without crypto"],
+      tr: ["🔑 Parola üreteci, crypto olmayan eski tarayıcılar için güvenli yedek yola sahip"]
+    },
+    "26.12.164": {
+      uk: ["🎨 Фон аватара пише в сховище обережно, а всі відкриті попапи коректно знімають свої Escape-слухачі"],
+      en: ["🎨 Avatar backgrounds write to storage defensively, and every open popup now removes its own Escape listener"],
+      tr: ["🎨 Avatar arka planı depoya temkinli yazıyor, her açılan pencere kendi Escape dinleyicisini kaldırıyor"]
+    },
+    "26.12.163": {
+      uk: ["🎧 Лайки й позиція плеєра не ламаються, коли сховище заповнене"],
+      en: ["🎧 Player likes and position no longer break when storage is full"],
+      tr: ["🎧 Oynatıcı beğenileri ve konumu depo doluyken artık bozulmuyor"]
+    },
+    "26.12.162": {
+      uk: ["⏸️ Плеєр не крутить requestAnimationFrame на паузі — менше навантаження на батарею"],
+      en: ["⏸️ The player stops burning requestAnimationFrame while paused — easier on the battery"],
+      tr: ["⏸️ Oynatıcı duraklatıldığında requestAnimationFrame harcamayı bırakıyor — pil daha az yoruluyor"]
+    },
+    "26.12.161": {
+      uk: ["🎯 Режим фокусу більше не множив Escape-слухачів на кожне вмикання"],
+      en: ["🎯 Focus mode no longer multiplied Escape listeners on every toggle"],
+      tr: ["🎯 Odak modu her açılışta Escape dinleyicilerini çoğaltmıyor"]
+    },
+    "26.12.160": {
+      uk: ["⚡ Відвідини завдань у хмарі пишуться у фоні воркера — відповідь не чекає на UPDATE"],
+      en: ["⚡ Cloud task hit counts now run via the worker's waitUntil — responses don't wait on UPDATE"],
+      tr: ["⚡ Bulut görev görüntülenme sayıları worker'ın waitUntil'iyle arka planda yazılıyor"]
+    },
+    "26.12.159": {
+      uk: ["🗄️ Міграції воркера створюють і таблиці користувачів, сезону та завдань — schema сама себе лагодить"],
+      en: ["🗄️ Worker migrations now also create the users, season and task tables — the schema self-heals"],
+      tr: ["🗄️ Worker göçleri artık users, season ve task tablolarını da oluşturuyor — şema kendini onarıyor"]
+    },
+    "26.12.158": {
+      uk: ["📨 Нагадування та новорічні розсилки читають мови паралельно — швидше і менше навантаження на БД"],
+      en: ["📨 Reminders and New Year broadcasts read languages in parallel — faster, lighter on the DB"],
+      tr: ["📨 Hatırlatmalar ve yılbaşı yayınları dilleri paralel okuyor — daha hızlı, DB'ye daha hafif"]
+    },
+    "26.12.157": {
+      uk: ["📊 «Мої відгуки» в боті збирають всі запити одночасно замість черги"],
+      en: ["📊 «My feedback» in the bot now gathers all queries at once instead of a queue"],
+      tr: ["📊 Botta «Geri bildirimlerim» sorguları sıraya değil tek seferde diziyor"]
+    },
+    "26.12.156": {
+      uk: ["🧹 Воркер більше не робить мертвий запит до БД під час OAuth-входу"],
+      en: ["🧹 The worker no longer runs a dead DB query during OAuth sign-in"],
+      tr: ["🧹 Worker, OAuth girişinde artık ölü bir DB sorgusu çalıştırmıyor"]
+    },
+    "26.12.155": {
+      uk: ["🚦 Збереження, синхронізація та публікація завдань отримали чесні ліміти на годину для каждого хендла"],
+      en: ["🚦 Save, sync and task publishing now have honest per-handle hourly limits"],
+      tr: ["🚦 Kaydetme, senkron ve görev yayınlama artık her kullanıcı için saatlik sınırlara sahip"]
+    },
+    "26.12.154": {
+      uk: ["🏁 Турнір не влаштовував цикл помилок, коли фінішний запис не влазив у повне сховище"],
+      en: ["🏁 The contest no longer error-loops when the finish write hits a full storage"],
+      tr: ["🏁 Yarışma, bitiş kaydı dolu depoya sığmadığında hata döngüsüne girmiyor"]
+    },
+    "26.12.153": {
+      uk: ["🐢 Черепашка зберігає стан і код навіть при заповненому сховищі"],
+      en: ["🐢 The turtle keeps saving state and code even with storage full"],
+      tr: ["🐢 Kaplumbağa, depo dolu olsa bile durumu ve kodu kaydetmeye devam ediyor"]
+    },
+    "26.12.152": {
+      uk: ["🏗️ Проєкти пишуть чернетку з паузою 300мс замість запису на кожен символ"],
+      en: ["🏗️ Projects save drafts debounced by 300ms instead of writing per keystroke"],
+      tr: ["🏗️ Projeler taslağı her tuşta değil 300 ms gecikmeyle kaydediyor"]
+    },
+    "26.12.151": {
+      uk: ["📁 Проєкти не падають із помилкою сховища при збереженні прогресу"],
+      en: ["📁 Projects no longer crash on storage errors when saving progress"],
+      tr: ["📁 Projeler, ilerleme kaydedilirken depo hatasıyla çökmüyor"]
+    },
+    "26.12.150": {
+      uk: ["🎵 Швидкість у грі «Сімон» нарешті реально змінює темп послідовності"],
+      en: ["🎵 The speed setting in Simon actually changes the sequence tempo now"],
+      tr: ["🎵 Simon oyunundaki hız ayarı artık dizinin temposunu gerçekten değiştiriyor"]
+    },
+    "26.12.149": {
+      uk: ["🧮 Завдання черепашки «Шипи» вимагає чесні 210° замість неможливих 330°"],
+      en: ["🧮 The turtle «Spikes» task now expects an honest 210° instead of impossible 330°"],
+      tr: ["🧮 Kaplumbağa «Dikenler» görevi artık imkânsız 330° yerine dürüst 210° bekliyor"]
+    },
+    "26.12.148": {
+      uk: ["🕹️ Гра закривається, коли ви пішли на іншу сторінку — фонові таймери не лишаються"],
+      en: ["🕹️ Games now close when you navigate away — background timers don't linger"],
+      tr: ["🕹️ Başka sayfaya geçince oyun kapanıyor — arka plan zamanlayıcıları kalmıyor"]
+    },
+    "26.12.147": {
+      uk: ["⌨️ Чернетки завдань зберігаються з паузою 300мс, а не на кожен символ"],
+      en: ["⌨️ Task drafts save with a 300ms pause instead of per keystroke"],
+      tr: ["⌨️ Görev taslakları her tuşta değil 300 ms gecikmeyle kaydediliyor"]
+    },
+    "26.12.146": {
+      uk: ["📚 Чернетки курсу також пишуться не на кожен символ, а з паузою"],
+      en: ["📚 Course drafts likewise save debounced rather than per keystroke"],
+      tr: ["📚 Kurs taslakları da her tuşta değil gecikmeli kaydediliyor"]
+    },
+    "26.12.145": {
+      uk: ["✅ Пройдений урок курсу зараховується навіть коли сховище раптово повне"],
+      en: ["✅ A passed course lesson still counts even if storage suddenly fills up"],
+      tr: ["✅ Geçilen kurs dersi, depo aniden dolasa bile kaydediliyor"]
+    },
+    "26.12.144": {
+      uk: ["🧾 Прогрес завдань більше не застрягає через повне сховище"],
+      en: ["🧾 Task progress no longer gets stuck because of a full storage"],
+      tr: ["🧾 Görev ilerlemesi dolu depo yüzünden artık takılmıyor"]
+    },
+    "26.12.143": {
+      uk: ["⚡ Список курсу читає прогрес одним знімком — рендер став помітно швидшим"],
+      en: ["⚡ The course list reads progress in a single snapshot — rendering is noticeably faster"],
+      tr: ["⚡ Kurs listesi ilerlemeyi tek anlık görüntüyle okuyor — çizim belirgin şekilde hızlandı"]
+    },
+    "26.12.142": {
+      uk: ["📲 Кнопка встановлення PWA ловить подію навіть якщо браузер випередив завантаження сторінки"],
+      en: ["📲 The PWA install button catches the prompt event even if the browser fires it early"],
+      tr: ["📲 PWA yükleme düğmesi, tarayıcı olayı erken atsa bile kaçmıyor"]
+    },
+    "26.12.141": {
+      uk: ["🔙 Повернення з GitHub тепер чесно доносить помилку в консоль, а не тихо падає"],
+      en: ["🔙 Returning from GitHub now reports errors to the console instead of failing silently"],
+      tr: ["🔙 GitHub'dan dönüş artık hataları sessizce yutmak yerine konsola bildiriyor"]
+    },
+    "26.12.140": {
+      uk: ["🧹 Експорт даних звільняє blob-URL — пам'ять вкладки більше не протікає"],
+      en: ["🧹 Data export releases its blob URL — tab memory no longer leaks"],
+      tr: ["🧹 Veri dışa aktarımı blob URL'sini serbest bırakıyor — sekme belleği sızmıyor"]
+    },
+    "26.12.139": {
+      uk: ["⌨️ Гаряча клавіша «/» не ламається, коли браузер не дає activeElement"],
+      en: ["⌨️ The «/» shortcut no longer breaks when the browser reports no active element"],
+      tr: ["⌨️ «/» kısayolu, tarayıcı aktif öğe döndürmediğinde artık bozulmuyor"]
+    },
+    "26.12.138": {
+      uk: ["🔍 Головний пошук індексує каталог з паузою 120мс — введення не лагає"],
+      en: ["🔍 Global search indexes the catalog with a 120ms pause — typing no longer lags"],
+      tr: ["🔍 Genel arama, dizini 120 ms gecikmeli indeksliyor — yazma artık takılmıyor"]
+    },
+    "26.12.137": {
+      uk: ["🎚️ Повзунки налаштувань застосовуються з мікропаузою 150мс, значення змінюється миттєво"],
+      en: ["🎚️ Settings sliders apply with a 150ms micro-pause while the value updates instantly"],
+      tr: ["🎚️ Ayar kaydırıcıları 150 ms gecikmeyle uygulanıyor, değer anında güncelleniyor"]
+    },
+    "26.12.136": {
+      uk: ["💾 Налаштування зберігаються навіть коли локальне сховище заповнене до відмову"],
+      en: ["💾 Settings save even when local storage is completely full"],
+      tr: ["💾 Ayarlar, yerel depo tamamen dolu olsa bile kaydediliyor"]
+    },
     "26.12.135": {
       uk: ["🩺 Синхронізація в хмару більше не імітує редагування, коли відбиток сховища не вдалось порахувати"],
       en: ["🩺 Cloud sync no longer fakes an edit when the storage fingerprint fails to compute"],

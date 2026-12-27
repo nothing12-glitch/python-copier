@@ -1282,7 +1282,8 @@
         updated.value.textContent = date || t("installer.updatedUnknown");
         if (meta && meta.summary && !desc) {
           const p = el("p", "md-desc", meta.summary);
-          panel.insertBefore(p, actions);
+          /* actions живе в картці, не в панелі: insertBefore кидав NotFoundError */
+          panel.appendChild(p);
         }
       }).catch(() => { updated.value.textContent = "—"; });
     }
@@ -1466,7 +1467,12 @@
     if (!gridEl) return;
 
     if (searchEl) {
-      searchEl.addEventListener("input", () => { query = searchEl.value; shown = PAGE_SIZE; renderGrid(); });
+      /* дебаунс 180мс: інакше на кожен символ перебудова сітки й перечитування історії встановлень */
+      let mdSearchTimer = 0;
+      searchEl.addEventListener("input", () => {
+        clearTimeout(mdSearchTimer);
+        mdSearchTimer = setTimeout(() => { query = searchEl.value; shown = PAGE_SIZE; renderGrid(); }, 180);
+      });
     }
     if (moreBtn) moreBtn.onclick = () => { shown += PAGE_SIZE; renderGrid(); sfx("click"); };
     document.addEventListener("langchange", () => { renderChips(); renderPresets(); renderGrid(); });

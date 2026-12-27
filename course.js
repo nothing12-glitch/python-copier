@@ -1814,7 +1814,7 @@
     try { return JSON.parse(localStorage.getItem(KEY_PREFIX + user())) || {}; }
     catch { return {}; }
   }
-  function saveProgress(p) { localStorage.setItem(KEY_PREFIX + user(), JSON.stringify(p)); }
+  function saveProgress(p) { try { localStorage.setItem(KEY_PREFIX + user(), JSON.stringify(p)); } catch (e) { /* сховище повне */ } }
   function isDone(id) { const p = getProgress(); return !!(p[id] && p[id].solved); }
   function doneCount() { const p = getProgress(); return LESSONS.filter((e) => p[e.lesson.id] && p[e.lesson.id].solved).length; }
 
@@ -1839,7 +1839,7 @@
     const saved = localStorage.getItem(draftKey(id));
     return saved == null ? fallback : saved;
   }
-  function saveDraft(id, code) { localStorage.setItem(draftKey(id), code); }
+  function saveDraft(id, code) { try { localStorage.setItem(draftKey(id), code); } catch (e) { /* сховище повне */ } }
 
   function index() { return LESSONS.findIndex((e) => e.lesson.id === (current && current.id)); }
 
@@ -1859,9 +1859,15 @@
     head.appendChild(bar);
     listEl.appendChild(head);
 
+    /* Один знімок прогресу на весь список: інакше кожна картка перечитує
+       і парсить увесь прогрес зі сховища (~200 разів на рендер) */
+    const prog = getProgress();
+    const doneP = (id) => !!(prog[id] && prog[id].solved);
+    const unlockedP = (id) => { const i = indexOf(id); return i <= 0 || doneP(id) || doneP(LESSONS[i - 1].lesson.id); };
+
     COURSE.forEach((ch, ci) => {
       const section = el("div", "course-chapter");
-      const chDone = ch.lessons.filter((l) => isDone(l.id)).length;
+      const chDone = ch.lessons.filter((l) => doneP(l.id)).length;
       const hEl = el("div", "course-chapter-head");
       hEl.appendChild(el("span", "course-chapter-num", String(ci + 1)));
       const nameWrap = el("div", "course-chapter-name");
@@ -1872,8 +1878,8 @@
 
       const grid = el("div", "course-lessons");
       ch.lessons.forEach((lesson) => {
-        const doneLesson = isDone(lesson.id);
-        const unlocked = isUnlocked(lesson.id);
+        const doneLesson = doneP(lesson.id);
+        const unlocked = unlockedP(lesson.id);
         const card = el("button", "course-lesson" + (doneLesson ? " done" : "") + (unlocked ? "" : " locked"));
         card.type = "button";
         card.appendChild(el("span", "material-icons course-lesson-ico",
@@ -2154,7 +2160,14 @@
     };
     if (prevBtn) prevBtn.onclick = () => goto(-1);
     if (nextBtn) nextBtn.onclick = () => goto(1);
-    if (codeEl) codeEl.addEventListener("input", () => { if (current) saveDraft(current.id, codeEl.value); });
+    /* дебаунс 300мс: інакше кожен символ синхронно пише весь код у сховище */
+    let draftTimer = 0;
+    if (codeEl) codeEl.addEventListener("input", () => {
+      if (!current) return;
+      clearTimeout(draftTimer);
+      const lid = current.id, val = codeEl.value;
+      draftTimer = setTimeout(() => saveDraft(lid, val), 300);
+    });
 
     document.addEventListener("langchange", () => {
       if (detailEl && !detailEl.classList.contains("hidden") && current) renderDetail();

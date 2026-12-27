@@ -53,20 +53,22 @@
     aboutCard.appendChild(btn);
   }
 
+  /* beforeinstallprompt може статися ще до DOMContentLoaded і не повторюється,
+     тож слухачі реєструються одразу при завантаженні модуля, не в init() */
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    addInstallButtonToSettings();
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredPrompt = null;
+    const btn = document.getElementById("pwaInstallBtn");
+    if (btn) btn.remove();
+    toast(pick(T.installed));
+  });
+
   function init() {
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      addInstallButtonToSettings();
-    });
-
-    window.addEventListener("appinstalled", () => {
-      deferredPrompt = null;
-      const btn = document.getElementById("pwaInstallBtn");
-      if (btn) btn.remove();
-      toast(pick(T.installed));
-    });
-
     document.addEventListener("langchange", () => {
       const btn = document.getElementById("pwaInstallBtn");
       if (btn) {

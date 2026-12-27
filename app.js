@@ -258,19 +258,18 @@
     { route: "tasks", key: "nav.tasks", icon: "assignment" }
   ];
 
+  /* Один слухач на фокус-режим: зникає при будь-якому виході. Раніше він
+     ріс на кожне увімкнення й знімав себе лише через Escape */
+  let focusEsc = null;
   function setFocusMode(on, announce) {
     document.body.classList.toggle("focus-mode", on);
     const fb = $("#focusToggle");
     if (fb && !fb.dataset.shield) fb.setAttribute("aria-pressed", String(on));
     if (announce) toast(t(on ? "focus.on" : "focus.off"));
+    if (focusEsc) { document.removeEventListener("keydown", focusEsc); focusEsc = null; }
     if (on) {
-      const esc = (e) => {
-        if (e.key === "Escape" && document.body.classList.contains("focus-mode")) {
-          setFocusMode(false, true);
-          document.removeEventListener("keydown", esc);
-        }
-      };
-      document.addEventListener("keydown", esc);
+      focusEsc = (e) => { if (e.key === "Escape") setFocusMode(false, true); };
+      document.addEventListener("keydown", focusEsc);
     }
     document.dispatchEvent(new CustomEvent("focusmode", { detail: { on } }));
   }
@@ -570,6 +569,7 @@
         a.href = URL.createObjectURL(blob);
         a.download = "python-copier-data.json";
         a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
         toast(t("set.exportDone"));
       } else if (id === "resetRecords") {
         if (global.Profile && global.Profile.clearRecords) global.Profile.clearRecords();
@@ -826,12 +826,18 @@
       return true;
     }
 
-    input.addEventListener("input", () => {
+    /* пошук індексує весь каталог на кожен символ — тож із паузою 120мс */
+    let searchTimer = 0;
+    const runSearch = () => {
       const q = input.value.trim();
       if (!q) { if (renderRecent()) pop.hidden = false; else close(); return; }
       hot = 0;
       render(fill(q));
       pop.hidden = false;
+    };
+    input.addEventListener("input", () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(runSearch, 120);
     });
     input.addEventListener("focus", () => {
       if (input.value.trim()) { render(fill(input.value)); pop.hidden = false; }
@@ -853,7 +859,7 @@
     });
     document.addEventListener("click", (e) => { if (!box.contains(e.target)) close(); });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
+      if (e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "")) {
         e.preventDefault(); input.focus();
       }
     });
@@ -996,7 +1002,7 @@
     document.addEventListener("langchange", () => { try { paintNavLocks(); } catch (e) {} });
     document.addEventListener("seasonchange", () => { try { paintNavLocks(); } catch (e) {} });
     try { mirrorNote(); } catch (e) { console.warn("mirrorNote", e); }
-    try { githubReturn(); } catch (e) { console.warn("githubReturn", e); }
+    githubReturn().catch((e) => console.warn("githubReturn", e));
     document.addEventListener("langchange", () => { try { mirrorNote(); } catch (e) {} });
     console.info("[app.js] init done");
   }

@@ -1126,7 +1126,7 @@
     catch { return {}; }
   }
 
-  function saveProgress(p) { localStorage.setItem(KEY_PREFIX + user(), JSON.stringify(p)); }
+  function saveProgress(p) { try { localStorage.setItem(KEY_PREFIX + user(), JSON.stringify(p)); } catch (e) { /* сховище повне */ } }
 
   function solvedCount() {
     const p = getProgress();
@@ -1145,7 +1145,7 @@
     return saved == null ? fallback : saved;
   }
 
-  function saveDraft(id, code) { localStorage.setItem(draftKey(id), code); }
+  function saveDraft(id, code) { try { localStorage.setItem(draftKey(id), code); } catch (e) { /* сховище повне */ } }
 
   /* ---------- Порівняння виводу: пробіли й порожні рядки в кінці не важливі ---------- */
   function normalize(text) {
@@ -1515,7 +1515,14 @@
         if (gutter) gutter.refresh();
       }
     });
-    codeEl.addEventListener("input", () => { if (current) saveDraft(current.id, codeEl.value); });
+    /* дебаунс 300мс: інакше кожен символ синхронно пише весь код у сховище */
+    let draftTimer = 0;
+    codeEl.addEventListener("input", () => {
+      if (!current) return;
+      clearTimeout(draftTimer);
+      const lid = current.id, val = codeEl.value;
+      draftTimer = setTimeout(() => saveDraft(lid, val), 300);
+    });
 
     document.addEventListener("langchange", () => {
       if (current) renderDetail(); else renderList();
