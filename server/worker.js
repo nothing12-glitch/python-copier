@@ -948,30 +948,31 @@ async function tgOwnerQuick(env, chatId, arg) {
 
 /* Зведені цифри відгуків — для /stats і щотижневого дайджесту */
 async function fbStats(env) {
-  const total = await env.DB.prepare("SELECT COUNT(*) AS n FROM feedback").first();
-  const byCat = await env.DB.prepare("SELECT cat, COUNT(*) AS n FROM feedback GROUP BY cat").all();
-  const unread = await env.DB.prepare("SELECT COUNT(*) AS n FROM feedback WHERE is_read = 0").first();
-  const week = await env.DB.prepare("SELECT COUNT(*) AS n FROM feedback WHERE created > ?").bind(now() - 7 * 86400).first();
-  const rows = await env.DB.prepare("SELECT body FROM feedback WHERE cat = 'rating'").all();
+  const [total, byCat, unread, week, rows, st] = await Promise.all([
+    env.DB.prepare("SELECT COUNT(*) AS n FROM feedback").first(),
+    env.DB.prepare("SELECT cat, COUNT(*) AS n FROM feedback GROUP BY cat").all(),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM feedback WHERE is_read = 0").first(),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM feedback WHERE created > ?").bind(now() - 7 * 86400).first(),
+    env.DB.prepare("SELECT body FROM feedback WHERE cat = 'rating'").all(),
+    env.DB.prepare("SELECT status, COUNT(*) AS n FROM feedback GROUP BY status").all()
+  ]);
   let sum = 0, cnt = 0;
-  for (const r of (rows.results || [])) {
+  for (const r of (rows && rows.results || [])) {
     const m = /(\d)\/5/.exec(r.body);
     if (m) { sum += Number(m[1]); cnt++; }
   }
   const avg = cnt ? (sum / cnt).toFixed(1) : "—";
-  const st = await env.DB.prepare("SELECT status, COUNT(*) AS n FROM feedback GROUP BY status").all();
   let work = 0, done = 0;
-  for (const s of (st.results || [])) {
+  for (const s of (st && st.results || [])) {
     if (s.status === "work") work = s.n;
     if (s.status === "done") done = s.n;
   }
-  const lines = (byCat.results || []).map((c) => `${FB_CATS[c.cat]} ${c.cat} — ${c.n}`).join("\n");
+  const lines = (byCat && byCat.results || []).map((c) => `${FB_CATS[c.cat]} ${c.cat} — ${c.n}`).join("\n");
   return { total: total.n, unread: unread.n, week: week.n, cnt, avg, lines, work, done };
 }
 
 async function tgOwnerStats(env, chatId) {
-  const s = await fbStats(env);
-  const st = await streakStats(env);
+  const [s, st] = await Promise.all([fbStats(env), streakStats(env)]);
   const text =
     `📊 <b>Статистика відгуків</b>\n` +
     `Всього: ${s.total}\n` +
@@ -991,11 +992,13 @@ async function tgOwnerStats(env, chatId) {
 /* Cron-дайджест: щопонеділка о 9:00 UTC власник отримує зведення за тиждень */
 async function streakStats(env) {
   const cutoff = aliveSince();
-  const c = await env.DB.prepare("SELECT COUNT(*) AS n FROM streaks WHERE streak > 0 AND updated >= ?").bind(cutoff).first();
-  const top = await env.DB.prepare(
-    "SELECT name, streak FROM streaks WHERE streak > 0 AND updated >= ? ORDER BY streak DESC, updated ASC LIMIT 3"
-  ).bind(cutoff).all();
-  const crowns = await env.DB.prepare("SELECT COUNT(*) AS n FROM streaks WHERE best >= 30").first();
+  const [c, top, crowns] = await Promise.all([
+    env.DB.prepare("SELECT COUNT(*) AS n FROM streaks WHERE streak > 0 AND updated >= ?").bind(cutoff).first(),
+    env.DB.prepare(
+      "SELECT name, streak FROM streaks WHERE streak > 0 AND updated >= ? ORDER BY streak DESC, updated ASC LIMIT 3"
+    ).bind(cutoff).all(),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM streaks WHERE best >= 30").first()
+  ]);
   const rows = (top && top.results) || [];
   return {
     racers: Number((c && c.n) || 0),
@@ -1008,8 +1011,7 @@ async function streakStats(env) {
 async function weeklyDigest(env) {
   await ensureSchema(env);
   if (!env.TG_CHAT_ID) return;
-  const s = await fbStats(env);
-  const st = await streakStats(env);
+  const [s, st] = await Promise.all([fbStats(env), streakStats(env)]);
   await tgCall(env, "sendMessage", {
     chat_id: env.TG_CHAT_ID,
     text:
@@ -1039,10 +1041,11 @@ async function dailyReminder(env) {
   ).all();
   const done = await env.DB.prepare("SELECT chat_id FROM tg_daily WHERE day = ? AND won = 1").bind(day).all();
   const skip = new Set((done.results || []).map((r) => String(r.chat_id)));
+  const langs = await tgLangMap(env);
   let sent = 0;
   for (const s of (rows.results || [])) {
     if (skip.has(String(s.chat_id))) continue;
-    const lang = (await tgLangGet(env, s.chat_id)) || "uk";
+    const lang = langs.get(String(s.chat_id)) || "uk";
     const t = L(lang);
     await tgCall(env, "sendMessage", {
       chat_id: s.chat_id,
@@ -1064,8 +1067,9 @@ async function nyeAnnounce(env) {
     " UNION SELECT chat_id FROM tg_daily UNION SELECT chat_id FROM tg_quiz LIMIT 300"
   ).all();
   let sent = 0;
+  const langs = await tgLangMap(env);
   for (const s of (rows.results || [])) {
-    const lang = (await tgLangGet(env, s.chat_id)) || "uk";
+    const lang = langs.get(String(s.chat_id)) || "uk";
     const t = L(lang);
     await tgCall(env, "sendMessage", { chat_id: s.chat_id, text: t.nyeMsg });
     sent++;
@@ -1446,6 +1450,17 @@ const FB_DRAFT_TTL = 86400;
 async function tgLangGet(env, chatId) {
   const r = await env.DB.prepare("SELECT lang FROM tg_lang WHERE chat_id = ?").bind(chatId).first();
   return r && TG_LANGS.includes(r.lang) ? r.lang : null;
+}
+
+/* Мови всіх чатів одним запитом — для масових розсилок (cron),
+   де tgLangGet по чату давав би +1 round-trip на кожного. */
+async function tgLangMap(env) {
+  const rows = await env.DB.prepare("SELECT chat_id, lang FROM tg_lang").all();
+  const m = new Map();
+  for (const r of (rows && rows.results) || []) {
+    if (TG_LANGS.includes(r.lang)) m.set(String(r.chat_id), r.lang);
+  }
+  return m;
 }
 
 async function tgLangSet(env, chatId, lang) {
@@ -2223,6 +2238,11 @@ async function handle2(request, env, ctx) {
 
   if (path === "/api/health") return withCors(json({ ok: true }));
 
+  /* Схема для всього воркера одним викликом: ensureSchema мемоїзований
+     на ізолят, а без нього signup/login/sync/leaderboard/tasks падали б
+     на порожній БД у першому ж запиті нового ізолята. */
+  await ensureSchema(env);
+
   /* --- публічна галерея ялинок (гра «Ялиночка») --- */
 
   if (path === "/api/tree" && request.method === "GET") {
@@ -2261,8 +2281,16 @@ async function handle2(request, env, ctx) {
     const pass = await hashPassword(password);
     const exists = await env.DB.prepare("SELECT handle FROM users WHERE handle = ?").bind(handle).first();
     if (exists) return withCors(json({ ok: false, code: "exists" }, 409));
-    await env.DB.prepare("INSERT INTO users (handle, name, pass, created, last_seen) VALUES (?, ?, ?, ?, ?)")
-      .bind(handle, name, pass, now(), now()).run();
+    try {
+      await env.DB.prepare("INSERT INTO users (handle, name, pass, created, last_seen) VALUES (?, ?, ?, ?, ?)")
+        .bind(handle, name, pass, now(), now()).run();
+    } catch (e) {
+      /* два паралельні сайни одного хендла: constraint → та сама відповідь, що й при перевірці */
+      if (/UNIQUE|constraint/i.test(String((e && e.message) || ""))) {
+        return withCors(json({ ok: false, code: "exists" }, 409));
+      }
+      throw e;
+    }
     return withCors(json({ ok: true, handle, name }, 200, { "set-cookie": cookieSet(await makeToken(env, handle)) }));
   }
 
@@ -2339,6 +2367,7 @@ async function handle2(request, env, ctx) {
 
   if (path === "/api/rename" && request.method === "POST") {
     if (!handle) return withCors(json({ ok: false }, 401));
+    if (tooMany("rename:" + ip, 20, 3600)) return withCors(json({ ok: false, code: "slow" }, 429));
     const body = await readBody(request, 4096);
     const name = body && cleanName(body.name, handle);
     await env.DB.prepare("UPDATE users SET name = ? WHERE handle = ?").bind(name, handle).run();
@@ -2575,13 +2604,15 @@ async function handle2(request, env, ctx) {
     const limit = Math.max(1, Math.min(100, Number(url.searchParams.get("limit")) || 50));
     const offset = Math.max(0, Math.floor(Number(url.searchParams.get("offset")) || 0));
     const where = url.searchParams.get("unread") === "1" ? " WHERE is_read = 0" : "";
-    const rows = await env.DB.prepare(
-      `SELECT id, cat, body, email, handle, lang, created, is_read, rating FROM feedback${where}
-       ORDER BY created DESC LIMIT ${limit} OFFSET ${offset}`
-    ).all();
-    const stats = await env.DB.prepare(
-      "SELECT COUNT(*) AS n, COALESCE(SUM(is_read = 0), 0) AS unread FROM feedback"
-    ).first();
+    const [rows, stats] = await Promise.all([
+      env.DB.prepare(
+        `SELECT id, cat, body, email, handle, lang, created, is_read, rating FROM feedback${where}
+         ORDER BY created DESC LIMIT ${limit} OFFSET ${offset}`
+      ).all(),
+      env.DB.prepare(
+        "SELECT COUNT(*) AS n, COALESCE(SUM(is_read = 0), 0) AS unread FROM feedback"
+      ).first()
+    ]);
     return withCors(json({
       ok: true, rows: rows.results || [],
       n: stats ? stats.n : 0, unread: stats ? stats.unread : 0

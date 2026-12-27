@@ -343,7 +343,7 @@
     return { pyRuns: 0, snippets: 0, gamesPlayed: [], records: {}, recordGames: [], routesVisited: [], visitDates: [], toolsUsed: [], tasksSolved: [], contestsRun: 0, contestPerfect: 0, contestBest: 0, packagesInstalled: 0, lessonsDone: 0, dailyTotal: 0, dailyBest: 0 };
   }
 
-  function saveStats(s) { localStorage.setItem(STATS_KEY, JSON.stringify(s)); }
+  function saveStats(s) { try { localStorage.setItem(STATS_KEY, JSON.stringify(s)); } catch (e) { /* сховище повне */ } }
 
   function bumpStat(key, value) {
     const s = getStats();
@@ -425,12 +425,16 @@
   function checkAll() {
     const s = getStats();
     s.visitDays = getVisitDays();
+    /* Set замість isUnlocked(): інакше кожна з ~70 перевірок перечитує й
+       парсить JSON з localStorage */
+    const done = new Set(getUnlocked());
     const newlyUnlocked = [];
     ACHIEVEMENTS.forEach((ach) => {
-      if (isUnlocked(ach.id)) return;
+      if (done.has(ach.id)) return;
       try {
         if (ach.check(s)) {
           unlock(ach.id);
+          done.add(ach.id);
           newlyUnlocked.push(ach.id);
         }
       } catch (e) { /* skip broken check */ }
@@ -463,6 +467,7 @@
       '</h3><span class="ach-counter">' + count + ' / ' + total + '</span>';
     container.appendChild(header);
 
+    let progressStats = null;
     const cats = ["python", "games", "specific", "tools", "tasks", "contest", "modules", "course", "projects", "glossary", "review", "debug", "exam", "turtle", "maker", "season", "profile", "explore", "streak", "daily"];
     cats.forEach((cat) => {
       const catAchs = ACHIEVEMENTS.filter((a) => a.cat === cat);
@@ -522,8 +527,8 @@
         info.append(nameEl, descEl, tierEl);
 
         if (!isDone && ach.progress) {
-          const s = getStats();
-          s.visitDays = getVisitDays();
+          if (!progressStats) { progressStats = getStats(); progressStats.visitDays = getVisitDays(); }
+          const s = progressStats;
           let pct = 0;
           try { pct = Math.round(ach.progress(s) * 100); } catch { pct = 0; }
           if (pct > 0 && pct < 100) {

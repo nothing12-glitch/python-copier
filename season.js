@@ -234,7 +234,8 @@
         if (mine >= 10) {
           const gap = el("li", "season-row gap");
           gap.appendChild(el("span", "season-pos", "…"));
-          gap.appendChild(el("span", "season-name", t("season.others", { n: rest.length })));
+          /* rest містить і мій рядок — без -1 "інші" порахували б мене двічі */
+          gap.appendChild(el("span", "season-name", t("season.others", { n: rest.length - 1 })));
           gap.appendChild(el("span", "season-xp", ""));
           listEl.appendChild(gap);
           const li = el("li", "season-row me");
@@ -339,7 +340,6 @@
   function render() {
     if (!ready) { init(); return; }
     renderPanel();
-    console.info("[season.js] render", stats().xp + " XP");
   }
 
   function init() {

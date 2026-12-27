@@ -313,9 +313,12 @@
       const mRows = mirror.children;
       const gRows = rows.children;
       const fallback = parseFloat(getComputedStyle(ta).lineHeight) || 20;
-      for (let i = 0; i < mRows.length && i < gRows.length; i++) {
-        gRows[i].style.height = (mRows[i].offsetHeight || fallback) + "px";
-      }
+      /* окремі паси читання і запису: запис уперемішку з offsetHeight
+         примусово робив reflow на кожен рядок під час набору */
+      const n = Math.min(mRows.length, gRows.length);
+      const hs = new Array(n);
+      for (let i = 0; i < n; i++) hs[i] = mRows[i].offsetHeight || fallback;
+      for (let i = 0; i < n; i++) gRows[i].style.height = hs[i] + "px";
       sync();
     }
 

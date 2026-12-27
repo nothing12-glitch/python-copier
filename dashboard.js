@@ -251,7 +251,7 @@
       '<span class="material-icons">' + sec.ico + "</span>" +
       '<span class="dash-cell-name">' + escapeHtml(L(sec.name)) + "</span>" +
       '<span class="dash-cell-num">' + data.done + (data.total ? '<small>/' + data.total + "</small>" : "") + "</span>" +
-      '<span class="dash-cell-bar"><i style="width:' + Math.min(100, pct) + '%"></i></span>' +
+      ((data.total || data.percent) ? '<span class="dash-cell-bar"><i style="width:' + Math.min(100, pct) + '%"></i></span>' : "") +
       '<span class="dash-cell-note muted">' + escapeHtml(note) + "</span>" +
       "</button>";
   }
@@ -392,7 +392,11 @@
       award("k", "k:" + d.id, d.points || AW.maker);
     });
     document.addEventListener("langchange", () => { try { render(); } catch (e) { console.warn("dashboard langchange", e); } });
-    document.addEventListener("routechange", () => { try { render(); } catch (e) { /* не критично */ } });
+    let dashTimer = 0;
+    document.addEventListener("routechange", () => {
+      clearTimeout(dashTimer);
+      dashTimer = setTimeout(() => { try { render(); } catch (e) { /* не критично */ } }, 120);
+    });
   }
 
   let ready = false;

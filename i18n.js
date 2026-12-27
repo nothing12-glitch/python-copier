@@ -4515,7 +4515,7 @@
   function t(key, vars) {
     const d = dict[lang];
     let s = (d && d[key]) || dict.en[key] || dict.uk[key] || key;
-    if (vars) for (const k in vars) s = s.replace(new RegExp("{" + k + "}", "g"), vars[k]);
+    if (vars) for (const k in vars) s = s.split("{" + k + "}").join(String(vars[k]));
     return s;
   }
 

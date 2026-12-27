@@ -120,7 +120,9 @@
   }
 
   /* ---------- Модалка ---------- */
+  let escHandler = null;
   function closeAll() {
+    if (escHandler) { document.removeEventListener("keydown", escHandler); escHandler = null; }
     document.querySelectorAll(".bk-modal-backdrop").forEach((el) => el.remove());
   }
 
@@ -136,9 +138,9 @@
     card.innerHTML = html;
     bd.appendChild(card);
     document.body.appendChild(bd);
-    document.addEventListener("keydown", function esc(ev) {
-      if (ev.key === "Escape") { closeAll(); document.removeEventListener("keydown", esc); }
-    });
+    if (escHandler) document.removeEventListener("keydown", escHandler);
+    escHandler = (ev) => { if (ev.key === "Escape") closeAll(); };
+    document.addEventListener("keydown", escHandler);
     if (onMount) onMount(card);
     return card;
   }
@@ -192,12 +194,12 @@
     plan.names.forEach((k) => {
       if (k === "app.users") return;
       if (mode === "merge" && localStorage.getItem(k) !== null) { skipped++; return; }
-      localStorage.setItem(k, obj.data[k]);
-      written++;
+      try { localStorage.setItem(k, obj.data[k]); written++; }
+      catch (e) { skipped++; }
     });
     /* Список профілів завжди доповнюємо: інакше відновлені дані не матимуть свого акаунта. */
     const users = unionUsers(obj.data["app.users"]);
-    if (users) { localStorage.setItem("app.users", JSON.stringify(users)); written++; }
+    if (users) { try { localStorage.setItem("app.users", JSON.stringify(users)); written++; } catch (e) { skipped++; } }
     localStorage.setItem("app.backupRestored", new Date().toISOString());
     closeAll();
     if (global.App && global.App.toast) global.App.toast(t("set.backupApplied", { n: written, skip: skipped }));

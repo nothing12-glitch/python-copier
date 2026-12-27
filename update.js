@@ -3,10 +3,110 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.115";
+  const VERSION = "26.12.135";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.135": {
+      uk: ["🩺 Синхронізація в хмару більше не імітує редагування, коли відбиток сховища не вдалось порахувати"],
+      en: ["🩺 Cloud sync no longer fakes an edit when the storage fingerprint fails to compute"],
+      tr: ["🩺 Depo parmak izi alınamadığında bulut senkronu sahte düzenleme tetiklemiyor"]
+    },
+    "26.12.134": {
+      uk: ["⚡ Редактор коду більше не підвисає: висоти рядків знімаються одним пасом без reflow на кожен символ"],
+      en: ["⚡ Code editor stutter fixed: gutter heights are read in one pass instead of forcing reflow per row"],
+      tr: ["⚡ Kod editörü artık takılmıyor: satır yükseklikleri her tuşta yeniden işleme olmadan ölçülüyor"]
+    },
+    "26.12.133": {
+      uk: ["🧹 Панель сезону більше не перераховує весь рейтинг лише заради рядка в консолі"],
+      en: ["🧹 Season panel no longer recomputes the whole standings just for a console line"],
+      tr: ["🧹 Sezon paneli yalnızca konsol satırı için tüm sıralamayı yeniden hesaplamıyor"]
+    },
+    "26.12.132": {
+      uk: ["🎯 У рядку «інші» таблиці сезону ваш власний рядок більше не рахується двічі"],
+      en: ["🎯 The season table's «and N others» row no longer double-counts you"],
+      tr: ["🎯 Sezon tablosundaki «ve N diğer» satırı sizi artık iki kez saymıyor"]
+    },
+    "26.12.131": {
+      uk: ["📊 Картки щоденки та контесту на дашборді більше не показують порожній прогрес на 0%"],
+      en: ["📊 Daily and contest dashboard cards no longer show an empty 0% progress bar"],
+      tr: ["📊 Günlük ve yarışma kartları artık boş %0 ilerleme çubuğu göstermiyor"]
+    },
+    "26.12.130": {
+      uk: ["🚀 Дашборд перебудовується один раз після навігації, а не на кожну подію"],
+      en: ["🚀 The dashboard rebuilds once after navigation instead of on every event"],
+      tr: ["🚀 Pano her olayda değil, gezintiden sonra bir kez yeniden oluşturuluyor"]
+    },
+    "26.12.129": {
+      uk: ["🧩 Закриття вікна резервної копії будь-яким способом тепер дійсно знімає клавіатурний слухач"],
+      en: ["🧩 Closing the backup modal any way now really detaches its keyboard listener"],
+      tr: ["🧩 Yedek penceresi hangi yolla kapatılırsa kapatılsın tuş dinleyicisi artık kaldırılıyor"]
+    },
+    "26.12.128": {
+      uk: ["💾 Відновлення з бекапа не застрягає напівшляху, якщо для одного запису не вистачило місця"],
+      en: ["💾 Backup restore survives a full-storage key instead of freezing half-applied"],
+      tr: ["💾 Yedekten geri yükleme, yer doluysa yarıda takılmıyor"]
+    },
+    "26.12.127": {
+      uk: ["🏅 Сітка досягень рендериться значно швидше: статистика парситься один раз, а не на кожну картку"],
+      en: ["🏅 Achievements grid renders much faster — stats are parsed once, not per card"],
+      tr: ["🏅 Başarı ızgarası çok daha hızlı: istatistik her kart için değil bir kez ayrıştırılıyor"]
+    },
+    "26.12.126": {
+      uk: ["🔒 Помилка повного сховища більше не ламає розблокування досягнень"],
+      en: ["🔒 A full-storage error no longer breaks achievement unlocking"],
+      tr: ["🔒 Depo dolu hatası artık başarı kilidini açmayı bozmuyor"]
+    },
+    "26.12.125": {
+      uk: ["📮 Звіти фідбеку більше не дублюються, коли кілька тригерів відправки спрацьовують одночасно"],
+      en: ["📮 Feedback reports no longer double-send when several flush triggers fire at once"],
+      tr: ["📮 Geri bildirim raporları eşzamanlı tetikleyicelerde artık iki kez gönderilmiyor"]
+    },
+    "26.12.124": {
+      uk: ["📮 При обриві зв'язку черга фідбеку зберігається повністю, а не втрачає хвіст"],
+      en: ["📮 If the network drops mid-flush, the feedback queue keeps its whole tail"],
+      tr: ["📮 Ağ kesilirse geri bildirim kuyruğu sonunu kaybetmiyor"]
+    },
+    "26.12.123": {
+      uk: ["💾 Сейв щоденки більше не крашить застосунок при переповненому сховищі"],
+      en: ["💾 Daily saves no longer crash the app when storage is full"],
+      tr: ["💾 Depo dolduğunda günlük kayıt uygulamayı çökertmiyor"]
+    },
+    "26.12.122": {
+      uk: ["✍️ Нік із «$» більше не псує підстановку в перекладених повідомленнях"],
+      en: ["✍️ Nicknames containing «$» no longer corrupt translated messages"],
+      tr: ["✍️ «$» içeren takma adlar çevrilmiş mesajları artık bozmuyor"]
+    },
+    "26.12.121": {
+      uk: ["👨‍💻 Панель власника бота й щотижневий дайджест збирають дані паралельно — помітно швидше"],
+      en: ["👨‍💻 Bot owner panel and weekly digest gather their data in parallel — noticeably faster"],
+      tr: ["👨‍💻 Bot sahibi paneli ve haftalık özet verileri paralel topluyor — gözle görülür hız"]
+    },
+    "26.12.120": {
+      uk: ["⚡ Статистика фідбеку й стриків для бота рахується одним пакетом запитів"],
+      en: ["⚡ Bot feedback and streak stats now compute in a single batch of queries"],
+      tr: ["⚡ Bot geri bildirim ve seri istatistikleri tek sorgu paketinde hesaplanıyor"]
+    },
+    "26.12.119": {
+      uk: ["🌍 Нагадування та новорічний анонс бота беруть мови користувачів одним запитом"],
+      en: ["🌍 Bot reminders and the NYE announcement fetch user languages in one query"],
+      tr: ["🌍 Bot hatırlatmaları ve yılbaşı duyurusu dilleri tek sorguyla alıyor"]
+    },
+    "26.12.118": {
+      uk: ["🛡 Перейменування акаунта отримало захист від надмірно частих викликів"],
+      en: ["🛡 Account renames are now rate-limited against abusive spam"],
+      tr: ["🛡 Hesap yeniden adlandırma aşırı isteklere karşı sınırlandırıldı"]
+    },
+    "26.12.117": {
+      uk: ["✅ Реєстрація з зайнятим іменем тепер дає зрозумілу відповідь замість помилки 500"],
+      en: ["✅ Signing up with a taken handle returns a clean conflict instead of a 500"],
+      tr: ["✅ Alınmış kullanıcı adıyla kayıt artık 500 yerine net yanıt döndürüyor"]
+    },
+    "26.12.116": {
+      uk: ["🩹 Жоден ендпоінт API більше не падає на неініціалізованій базі свіжого ізолята"],
+      en: ["🩹 No API endpoint can hit an uninitialized database in a fresh isolate anymore"],
+      tr: ["🩹 Hiçbir API uç noktası yeni izolatorda başlatılmamış veritabanına düşmüyor"]
+    },
     "26.12.115": {
       uk: [
         "🛡 Синхронізація стриків більше не затирає рекорд 🏆 та загальну кількість ✅ старим сейвом з іншого пристрою",

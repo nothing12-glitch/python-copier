@@ -68,18 +68,30 @@
     qWrite(list);
   }
 
+  let flushing = false;
   async function flush() {
-    const list = qRead();
-    if (!list.length) return;
-    const left = [];
-    for (const item of list) {
-      const r = await post("/api/feedback", item);
-      const ok = r.net && r.status < 500;
-      if (!ok) left.push(item);
-      if (!r.net) break;
+    if (flushing) return;
+    flushing = true;
+    try {
+      const list = qRead();
+      if (!list.length) return;
+      const left = [];
+      for (let i = 0; i < list.length; i++) {
+        const r = await post("/api/feedback", list[i]);
+        const ok = r.net && r.status < 500;
+        if (!ok) left.push(list[i]);
+        if (!r.net) {
+          /* зв'язок зник — решту хвоста теж кладемо назад, інакше qWrite
+             нижче втратив би всі ще не відправлені звіти одразу */
+          for (let j = i + 1; j < list.length; j++) left.push(list[j]);
+          break;
+        }
+      }
+      qWrite(left);
+      if (!left.length) say(t("feedback.sent"));
+    } finally {
+      flushing = false;
     }
-    qWrite(left);
-    if (!left.length) say(t("feedback.sent"));
   }
 
   /* ---------- форма ---------- */

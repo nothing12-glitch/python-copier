@@ -527,7 +527,7 @@
     return fallback;
   }
 
-  function saveState(s) { localStorage.setItem(KEY_PREFIX + user(), JSON.stringify(s)); }
+  function saveState(s) { try { localStorage.setItem(KEY_PREFIX + user(), JSON.stringify(s)); } catch (e) { /* сховище повне */ } }
 
   function isSolvedToday(s, d) { return !!s.days[key(d)]; }
 
@@ -546,7 +546,7 @@
   function codeKey(d) { return CODE_PREFIX + user() + "." + key(d); }
   function loadDraft(d) { return localStorage.getItem(codeKey(d)) || ""; }
   function saveDraft(d, code) {
-    localStorage.setItem(codeKey(d), code);
+    try { localStorage.setItem(codeKey(d), code); } catch (e) { /* сховище повне */ }
     /* Чернетик: чернетки старші за три тижні ніхто не відкриває — прибираємо,
        інакше на long-живучому акаунті localStorage росте без межі */
     const pfx = CODE_PREFIX + user() + ".";
