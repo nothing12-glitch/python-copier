@@ -3,10 +3,27 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.114";
+  const VERSION = "26.12.115";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.115": {
+      uk: [
+        "🛡 Синхронізація стриків більше не затирає рекорд 🏆 та загальну кількість ✅ старим сейвом з іншого пристрою",
+        "⚡ Спільна дошка й команда /rank у боті тепер читають дані паралельно — помітно швидше",
+        "🧹 Чернетки коду в щоденці автоматично чистяться після 3 тижнів"
+      ],
+      en: [
+        "🛡 Streak sync no longer wipes the 🏆 record or total ✅ when an older device syncs",
+        "⚡ The shared board and the bot's /rank now read data in parallel — noticeably faster",
+        "🧹 Old code drafts in the daily task are auto-cleaned after 3 weeks"
+      ],
+      tr: [
+        "🛡 Eski bir cihazdan gelen senkronizasyon artık 🏆 rekorunu ve ✅ toplamını silmiyor",
+        "⚡ Ortak pano ve bottaki /rank verileri artık paralel okuyor — belirgin şekilde hızlı",
+        "🧹 Günlük görevdeki kod taslakları 3 haftadan sonra otomatik temizleniyor"
+      ]
+    },
     "26.12.114": {
       uk: [
         "🕒 Наведіть на зелену крапку рядка дошки — видно, о котрій пішов останній синхрон стрика"

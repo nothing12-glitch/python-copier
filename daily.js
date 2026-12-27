@@ -545,7 +545,18 @@
 
   function codeKey(d) { return CODE_PREFIX + user() + "." + key(d); }
   function loadDraft(d) { return localStorage.getItem(codeKey(d)) || ""; }
-  function saveDraft(d, code) { localStorage.setItem(codeKey(d), code); }
+  function saveDraft(d, code) {
+    localStorage.setItem(codeKey(d), code);
+    /* Чернетик: чернетки старші за три тижні ніхто не відкриває — прибираємо,
+       інакше на long-живучому акаунті localStorage росте без межі */
+    const pfx = CODE_PREFIX + user() + ".";
+    const cutoff = key(shift(d, -21));
+    try {
+      Object.keys(localStorage).forEach((k) => {
+        if (k.startsWith(pfx) && k.slice(pfx.length) < cutoff) localStorage.removeItem(k);
+      });
+    } catch (e) { /* приватний режим — просто не чистимо */ }
+  }
 
   /* ---------- Хмара: спільна стрик-дошка сайт ↔ бот ---------- */
   function setBoardNote(txt) { if (boardNoteEl) boardNoteEl.textContent = txt || ""; }
