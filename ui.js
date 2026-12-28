@@ -57,7 +57,7 @@
       e.preventDefault(); e.stopPropagation();
       const it = items[cursor];
       close();
-      if (it && onPick) onPick(it);
+      if (it && onPick && !it.disabled) onPick(it);
     }
   }
 
@@ -106,7 +106,7 @@
       if (it.hint) li.querySelector(".qm-hint").textContent = it.hint;
       if (it.selected && !it.icon) li.querySelector(".qm-ico").textContent = "check";
       if (!it.disabled && !firstEnabled) firstEnabled = i;
-      li.onclick = () => { close(); if (onPick) onPick(it); };
+      li.onclick = () => { close(); if (onPick && !it.disabled) onPick(it); };
       panel.appendChild(li);
     });
     cursor = firstEnabled;
@@ -218,6 +218,20 @@
   /* Номерів у курсі, задачах і тренажері не було, бо там голий <textarea>. Простої
      колонки теж мало: textarea переносить довгі рядки, і номери поїхали б вгору.
      Тому висота кожного рядка вимірюється дзеркалом — колонка стає точно врівень. */
+  /* Один диспетчер на всі нумерації рядків: раніше кожен перебудований
+     редактор вічно додав слухач document і тримав мертве DOM-дерево */
+  const gutterApis = [];
+  document.addEventListener("settingschange", () => {
+    for (let i = gutterApis.length - 1; i >= 0; i--) {
+      if (!gutterApis[i].ta.isConnected) {
+        if (gutterApis[i].ro) gutterApis[i].ro.disconnect();
+        gutterApis.splice(i, 1);
+        continue;
+      }
+      gutterApis[i].refresh();
+    }
+  });
+
   function lineGutter(ta) {
     if (!ta) return null;
     if (ta.__gutter) return ta.__gutter;
@@ -336,8 +350,9 @@
     ta.addEventListener("input", refresh);
     ta.addEventListener("focus", refresh);
     ta.addEventListener("scroll", sync);
-    document.addEventListener("settingschange", refresh);
-    if (typeof ResizeObserver === "function") new ResizeObserver(refresh).observe(ta);
+    const entry = { ta, refresh, ro: typeof ResizeObserver === "function" ? new ResizeObserver(refresh) : null };
+    if (entry.ro) entry.ro.observe(ta);
+    gutterApis.push(entry);
     refresh();
     return api;
   }

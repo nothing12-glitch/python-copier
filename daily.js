@@ -973,14 +973,14 @@
     if (nyeCountEl) {
       const tickNye = () => {
         const ms = Date.parse("2027-01-01T00:00:00") - Date.now();
-        if (ms <= 0) { nyeCountEl.remove(); return; }
+        if (ms <= 0) { clearInterval(nyeTimer); nyeCountEl.remove(); return; }
         const d = Math.floor(ms / 864e5);
         const h = Math.floor(ms / 36e5) % 24;
         const m = Math.floor(ms / 6e4) % 60;
         nyeCountEl.textContent = "⏳ " + t("nye.count", { d, h, m });
       };
+      const nyeTimer = setInterval(tickNye, 60000);
       tickNye();
-      setInterval(tickNye, 60000);
     }
     if (!taskEl || !codeEl) return;
 

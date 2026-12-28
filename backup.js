@@ -241,6 +241,8 @@
       };
       reader.readAsText(file, "utf-8");
     };
+    /* скасування діалогу не генерує onchange — без цього input лишався в DOM */
+    input.addEventListener("cancel", () => input.remove());
     input.click();
   }
 

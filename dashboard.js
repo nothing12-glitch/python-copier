@@ -130,7 +130,9 @@
     Object.keys(gl.seen || {}).forEach((id) => bump("g", "g:" + id, gl.seen[id], AW.glossary));
 
     const dl = readJson("app.daily." + user()) || {};
-    Object.keys(dl.days || {}).forEach((k) => bump("d", "d:" + k, k, AW.daily));
+    /* через parseKey: new Date("2026-12-28") — це північ UTC, і на західних
+       зсувах кожен дейлик приземлявся б на день раніше */
+    Object.keys(dl.days || {}).forEach((k) => bump("d", "d:" + k, parseKey(k), AW.daily));
 
     const ex = readJson("app.exam." + user()) || {};
     (ex.history || []).forEach((h, i) => { if (h.passed) bump("x", "x:" + h.at, h.at, AW.exam); });

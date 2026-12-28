@@ -342,7 +342,13 @@
     if (!widget) buildWidget();
     if (!widget) return;
     const now = Date.now();
-    if (!inSeason(new Date(now)) || now > CELEBRATE_UNTIL) { widget.hidden = true; return; }
+    if (!inSeason(new Date(now)) || now > CELEBRATE_UNTIL) {
+      /* інакше тикірка живеться на довгій вкладці вічно, навіть поза сезоном */
+      clearInterval(timer);
+      timer = 0;
+      widget.hidden = true;
+      return;
+    }
     widget.hidden = false;
     if (now >= TARGET) {
       widget.innerHTML = '<span class="ny-cd-emoji">🎉</span><b id="nyCdTitle"></b>';

@@ -3,10 +3,75 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.175";
+  const VERSION = "26.12.188";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.188": {
+      uk: ["🔥 Стрік тепер росте максимум на один за день: повторні синки в той самий день більше не накручують рекорд"],
+      en: ["🔥 Streaks now grow at most once per day — repeated same-day syncs can no longer inflate the record"],
+      tr: ["🔥 Стрік теперь растет максимум раз в день — повторные синхронизации в тот же день больше не накручивают рекорд"]
+    },
+    "26.12.187": {
+      uk: ["🏆 У рейтингу бота стрілка «➡️» більше не водить по колу на останній доступній сторінці"],
+      en: ["🏆 The bot's rank board ➡️ arrow no longer loops forever on the last reachable page"],
+      tr: ["🏆 В рейтинге бота стрелка «➡️» больше не водит по кругу на последней доступной странице"]
+    },
+    "26.12.186": {
+      uk: ["🛡 Лідерборд сезону ігнорує сміттєвий параметр ліги замість падіння 500"],
+      en: ["🛡 The season leaderboard ignores a garbage league parameter instead of throwing 500"],
+      tr: ["🛡 Таблица лидеров сезона игнорирует мусорный параметр лиги вместо падения 500"]
+    },
+    "26.12.185": {
+      uk: ["🐙 Вхід через GitHub нарешті має колонки provider/pid у схемі — раніше OAuth падав на свіжих БД"],
+      en: ["🐙 GitHub sign-in finally has its provider/pid schema columns — OAuth used to 500 on fresh databases"],
+      tr: ["🐙 Вход через GitHub наконец имеет колонки provider/pid в схеме — раньше OAuth падал на свежих БД"]
+    },
+    "26.12.184": {
+      uk: ["🍪 Пошкоджений cookie та «кривий» URL задачі тепер чесно відхиляються замість помилки 500"],
+      en: ["🍪 A damaged cookie and a malformed task URL are now cleanly rejected instead of erroring 500"],
+      tr: ["🍪 Поврежденная cookie и «кривой» URL задачи теперь честно отклоняются вместо ошибки 500"]
+    },
+    "26.12.183": {
+      uk: ["👤 Акаунти з крапкою в імені (jo.hn) більше не втрачають сесію одразу після входу"],
+      en: ["👤 Accounts with a dot in the handle (jo.hn) no longer lose their session right after login"],
+      tr: ["👤 Аккаунты с точкой в имени (jo.hn) больше не теряют сессию сразу после входа"]
+    },
+    "26.12.182": {
+      uk: ["🧵 Нумерація рядків більше не лишає «мертвих» слухачів після перебудови редакторів — вкладки дихають легше"],
+      en: ["🧵 Line gutters no longer leave dead listeners behind when editors rebuild — tabs breathe easier"],
+      tr: ["🧵 Нумерация строк больше не оставляет «мертвых» слушателей после перестройки редакторов — вкладки дышат легче"]
+    },
+    "26.12.181": {
+      uk: ["🚫 Пункти меню «недоступно» нарешті справді недоступні — клік і Enter більше не виконують дію"],
+      en: ["🚫 «Disabled» menu entries are now actually disabled — click and Enter no longer fire the action"],
+      tr: ["🚫 Пункты меню «недоступно» наконец действительно недоступны — клик и Enter больше не выполняют действие"]
+    },
+    "26.12.180": {
+      uk: ["📁 Скасування вибору файлу резервної копії більше не смітить прихованими елементами в сторінці"],
+      en: ["📁 Cancelling the backup file picker no longer litters the page with hidden elements"],
+      tr: ["📁 Отмена выбора файла резервной копии больше не мусорит скрытыми элементами на странице"]
+    },
+    "26.12.179": {
+      uk: ["⏳ Новорічний відлік сам вимикається після свята, а не цокає до закриття вкладки"],
+      en: ["⏳ The New Year countdown stops itself after the holiday instead of ticking until the tab closes"],
+      tr: ["⏳ Новогодний отсчет сам выключается после праздника, а не цокает до закрытия вкладки"]
+    },
+    "26.12.178": {
+      uk: ["🎆 Сезонний відлік у кутку більше не крутить таймер, коли свято вже минуло"],
+      en: ["🎆 The corner season countdown no longer keeps its timer running after the celebration window"],
+      tr: ["🎆 Сезонный отсчет в углу больше не крутит таймер, когда праздник уже миновал"]
+    },
+    "26.12.177": {
+      uk: ["🗓 Досягнення «візити» рахуються за твоїм локальним днем, а не за Грінвічем"],
+      en: ["🗓 The «visits» achievements now count your local day, not Greenwich's"],
+      tr: ["🗓 Достижения «визиты» считаются по твоему локальному дню, а не по Гринвичу"]
+    },
+    "26.12.176": {
+      uk: ["📊 Щоденні викликі в панелі прогресу потрапляють у правильний день графіка"],
+      en: ["📊 Daily challenges now land on the correct day in the progress dashboard chart"],
+      tr: ["📊 Ежедневные задания в панели прогресса попадают в правильный день графика"]
+    },
     "26.12.175": {
       uk: ["🦜 Квіз Пічіка більше не зараховує «22» як правильну відповідь «2» — тепер порівнюються слова, а не підрядки"],
       en: ["🦜 Pychik's quiz no longer grades «22» as the answer «2» — words are compared, not substrings"],

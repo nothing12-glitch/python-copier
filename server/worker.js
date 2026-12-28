@@ -541,7 +541,8 @@ async function tgRank(env, chatId, offset = 0) {
   body += "\n" + t.rankLegend;
   const nav = [];
   if (offset > 0) nav.push({ text: "\u2b05\ufe0f", callback_data: "rk:" + Math.max(0, offset - 10) });
-  if (offset + 10 < total) nav.push({ text: "\u27a1\ufe0f", callback_data: "rk:" + (offset + 10) });
+  /* обробчик клампить offset до 40 — кнопка далі вести некуди */
+  if (offset + 10 < total && offset < 40) nav.push({ text: "\u27a1\ufe0f", callback_data: "rk:" + (offset + 10) });
   await tgCall(env, "sendMessage", {
     chat_id: chatId, text: body, parse_mode: "HTML",
     reply_markup: nav.length ? { inline_keyboard: [nav] } : undefined
@@ -614,13 +615,20 @@ async function makeToken(env, handle) {
 }
 
 async function readToken(env, token) {
-  const parts = String(token || "").split(".");
-  if (parts.length !== 3) return null;
-  const [handle, exp, sig] = parts;
+  /* хендл може містити крапки (HANDLE_RE), тож межі полів шукаємо справа:
+     інакше для "jo.hn" токен розпався б на 4 частини й сесія мерла б мовчки */
+  const t = String(token || "");
+  const i = t.lastIndexOf(".");
+  const j = i < 0 ? -1 : t.lastIndexOf(".", i - 1);
+  if (j < 0) return null;
+  const handle = t.slice(0, j), exp = t.slice(j + 1, i), sig = t.slice(i + 1);
   if (!HANDLE_RE.test(handle)) return null;
   if (!/^\d+$/.test(exp) || Number(exp) < now()) return null;
-  const good = await crypto.subtle.verify("HMAC", await key(env), fromB64url(sig),
-    new TextEncoder().encode(`${handle}.${exp}`));
+  let good = false;
+  try {
+    good = await crypto.subtle.verify("HMAC", await key(env), fromB64url(sig),
+      new TextEncoder().encode(`${handle}.${exp}`));
+  } catch (e) { return null; }
   return good ? handle : null;
 }
 
@@ -761,7 +769,11 @@ const MIGRATIONS = [
      body TEXT NOT NULL, hits INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL
    )`,
   `CREATE INDEX IF NOT EXISTS idx_task_new ON task (created DESC)`,
-  `CREATE INDEX IF NOT EXISTS idx_task_author ON task (handle, created DESC)`
+  `CREATE INDEX IF NOT EXISTS idx_task_author ON task (handle, created DESC)`,
+  /* ghUser читає й пише provider/pid — без цих колонок OAuth-вхід 500-ив
+     на будь-якій БД, створеній самим воркером */
+  `ALTER TABLE users ADD COLUMN provider TEXT`,
+  `ALTER TABLE users ADD COLUMN pid TEXT`
 ];
 let schema = null;
 /* batch() у цьому рантаймі не приймає масив рядків, тому міграції йдуть
@@ -2173,8 +2185,11 @@ async function readState(env, state) {
   const i = body.lastIndexOf(".");
   if (i < 0) return null;
   const base = body.slice(0, i);
-  const good = await crypto.subtle.verify("HMAC", await key(env), fromB64url(parts[1]),
-    new TextEncoder().encode(body));
+  let good = false;
+  try {
+    good = await crypto.subtle.verify("HMAC", await key(env), fromB64url(parts[1]),
+      new TextEncoder().encode(body));
+  } catch (e) { return null; }
   if (!good) return null;
   let origin = "";
   try { origin = new URL(base).origin; } catch (e) { return null; }
@@ -2442,6 +2457,11 @@ async function handle2(request, env, ctx) {
         allowed = Number(old.streak) + Math.max(1, gapDays);
       }
       streak = Math.min(streak, allowed, sMax);
+      /* +1 на день, а не на POST: без бюджету оберт "streak+1" у межах
+         доби накручував до стелі сезону за хвилину */
+      if (old && streak > Number(old.streak) && tooMany("streakgrow:" + handle + ":" + dayKey(), 1, 86400)) {
+        streak = Number(old.streak);
+      }
       best = Math.min(best, sMax);
       if (best < streak) best = streak;
     }
@@ -2526,7 +2546,10 @@ async function handle2(request, env, ctx) {
     const month = url.searchParams.get("month") || "";
     if (!MONTH_RE.test(month)) return withCors(json({ ok: false, code: "month" }, 400));
     const leagueParam = url.searchParams.get("league");
-    const league = leagueParam === null || leagueParam === "" ? null : Number(leagueParam);
+    const leagueNum = Number(leagueParam);
+    /* NaN у бінді D1 кидав 500 на лівий ?league=abc — лишаємо null або число */
+    const league = leagueParam === null || leagueParam === "" || !Number.isInteger(leagueNum)
+      ? null : Math.max(0, Math.min(7, leagueNum));
     const rows = await env.DB.prepare(
       `SELECT s.handle, u.name, s.xp, s.league, s.days FROM season s JOIN users u ON u.handle = s.handle
        WHERE s.month = ? ${league === null ? "" : "AND s.league = ?"} ORDER BY s.xp DESC, s.updated ASC LIMIT 101`
@@ -2584,7 +2607,10 @@ async function handle2(request, env, ctx) {
   }
 
   if (path.startsWith("/api/task/")) {
-    const code = stripPrefix(decodeURIComponent(path.slice("/api/task/".length)));
+    let rawCode = "";
+    try { rawCode = decodeURIComponent(path.slice("/api/task/".length)); }
+    catch (e) { return withCors(json({ ok: false, code: "badcode" }, 400)); }
+    const code = stripPrefix(rawCode);
     if (!CODE_RE.test(code)) return withCors(json({ ok: false, code: "badcode" }, 400));
     const row = await env.DB.prepare("SELECT body, name, title FROM task WHERE code = ?").bind(code).first();
     if (!row) return withCors(json({ ok: false, code: "notfound" }, 404));
