@@ -194,7 +194,7 @@
     }
     render();
     const again = stageEl.querySelector(".dbg-fill");
-    if (again && !correct) again.focus();
+    if (again && !correct) { again.value = val; again.focus(); }
   }
 
   function onClick(ev) {

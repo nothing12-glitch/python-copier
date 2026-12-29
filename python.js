@@ -977,6 +977,7 @@
     codeEl.value = codeEl.value.slice(0, pos - cur.length) + word + codeEl.value.slice(pos);
     codeEl.selectionStart = codeEl.selectionEnd = pos - cur.length + word.length;
     hideAutocomplete();
+    updateLineNumbers();
     global.Audio2 && global.Audio2.SFX.pop();
   }
   function moveAc(delta) {

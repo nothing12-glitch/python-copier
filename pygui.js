@@ -1055,6 +1055,7 @@
     doomed.forEach((k) => {
       const n = Tk.nodes.get(k);
       if (n && n.el) n.el.remove();
+      if (n && n.winKey) { window.removeEventListener("keydown", n.winKey); n.winKey = null; }
       Tk.nodes.delete(k);
     });
     const i = Tk.roots.indexOf(id);

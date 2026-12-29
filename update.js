@@ -3,10 +3,35 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.196";
+  const VERSION = "26.12.201";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.201": {
+      uk: ["🐞 У режимі відлагодження неправильна відповідь більше не витирає введений текст — можна поправити одну помилку замість друкувати знову"],
+      en: ["🐞 Debug mode no longer wipes your typed answer after a wrong attempt — fix the single mistake instead of retyping everything"],
+      tr: ["🐞 Hata ayıklama modunda yanlış cevaptan sonra yazdığın metin silinmiyor — tek hatayı düzeltmen yeterli"]
+    },
+    "26.12.200": {
+      uk: ["⌨️ Вибір підказки автодоповнення в редакторі одразу оновлює номери рядків, підсвітку й панель вводу — без «мертвої» вставки"],
+      en: ["⌨️ Accepting an autocomplete suggestion now refreshes line numbers, highlighting and the input() panel instantly — no more stale editor state"],
+      tr: ["⌨️ Otomatik tamamlama seçimi artık satır numaralarını, vurgulamayı ve input() panelini anında güncelliyor"]
+    },
+    "26.12.199": {
+      uk: ["⚡ Чернетка щоденної задачі зберігається з затримкою 300 мс замість запису на кожну клавішу, а чищення старих чернеток іде раз на сесію"],
+      en: ["⚡ The daily-task draft now saves 300 ms after you stop typing instead of on every keystroke, and the stale-draft sweep runs once per session"],
+      tr: ["⚡ Günlük görev taslağı artık her tuşta değil, yazmayı bırakınca 300 ms sonra kaydediliyor; eski taslak temizliği oturumda bir kez çalışıyor"]
+    },
+    "26.12.198": {
+      uk: ["🪟 root.destroy() у Python-GUI більше не залишає «мертвих» слухачів клавіатури — клавіші знищеного вікна перестають спрацьовувати у всьому застосунку"],
+      en: ["🪟 root.destroy() in the Python-GUI sandbox no longer leaves dead keyboard listeners behind — keys from a destroyed window stop firing app-wide"],
+      tr: ["🪟 Python-GUI'de root.destroy() artık ölü klavye dinleyicileri bırakmıyor — kapatılan pencerenin tuşları uygulamada tetiklenmiyor"]
+    },
+    "26.12.197": {
+      uk: ["🔐 Помилки GitHub-входу (400/429/501) тепер із CORS-заголовками — сайт показує справжню причину, а не абстрактне «не вдалося увійти»"],
+      en: ["🔐 GitHub sign-in errors (400/429/501) now carry CORS headers, so the site reports the real reason instead of a generic login failure"],
+      tr: ["🔐 GitHub giriş hataları (400/429/501) artık CORS başlıkları taşıyor; site gerçek nedeni gösteriyor"]
+    },
     "26.12.196": {
       uk: ["📮 Очеревий фідбек більше не губиться при ліміті 429: такий звіт повертається у чергу замість тихого «відправлено»"],
       en: ["📮 Queued feedback no longer vanishes on a 429 rate-limit — the report goes back to the queue instead of silently 'sending'"],

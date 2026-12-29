@@ -545,10 +545,14 @@
 
   function codeKey(d) { return CODE_PREFIX + user() + "." + key(d); }
   function loadDraft(d) { return localStorage.getItem(codeKey(d)) || ""; }
+  let draftsPurged = false;
   function saveDraft(d, code) {
     try { localStorage.setItem(codeKey(d), code); } catch (e) { /* сховище повне */ }
     /* Чернетик: чернетки старші за три тижні ніхто не відкриває — прибираємо,
-       інакше на long-живучому акаунті localStorage росте без межі */
+       інакше на long-живучому акаунті localStorage росте без межі.
+       Обхід усього сховища — рівно раз на сесію, а не на кожне збереження. */
+    if (draftsPurged) return;
+    draftsPurged = true;
     const pfx = CODE_PREFIX + user() + ".";
     const cutoff = key(shift(d, -21));
     try {
@@ -997,7 +1001,11 @@
       sfx("click");
     };
 
-    codeEl.addEventListener("input", () => saveDraft(new Date(), codeEl.value));
+    let draftDebounce = 0;
+    codeEl.addEventListener("input", () => {
+      clearTimeout(draftDebounce);
+      draftDebounce = setTimeout(() => saveDraft(new Date(), codeEl.value), 300);
+    });
     codeEl.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); check(); return; }
       if (e.key === "Escape" && hintBoxEl && !hintBoxEl.classList.contains("hidden")) {

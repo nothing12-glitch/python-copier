@@ -2377,9 +2377,9 @@ async function handle2(request, env, ctx) {
     try { origin = new URL(base).origin; } catch (e) { origin = ""; }
     /* Спершу куди повертати: чужу адресу не повинен обробляти навіть код,
        який далі міг би втекти з браузером на сторонній сайт. */
-    if (!allowsOrigin(env, origin)) return json({ ok: false, code: "badorigin" }, 400);
-    if (!env.GH_CLIENT_ID || !env.GH_CLIENT_SECRET) return json({ ok: false, code: "notconfigured" }, 501);
-    if (tooMany(ip, 30, 3600)) return json({ ok: false, code: "slow" }, 429);
+    if (!allowsOrigin(env, origin)) return withCors(json({ ok: false, code: "badorigin" }, 400));
+    if (!env.GH_CLIENT_ID || !env.GH_CLIENT_SECRET) return withCors(json({ ok: false, code: "notconfigured" }, 501));
+    if (tooMany(ip, 30, 3600)) return withCors(json({ ok: false, code: "slow" }, 429));
     const state = await makeState(env, base, b64url(crypto.getRandomValues(new Uint8Array(8))));
     const q = new URLSearchParams({
       client_id: env.GH_CLIENT_ID,
@@ -2392,7 +2392,7 @@ async function handle2(request, env, ctx) {
 
   if (path === `/api/oauth/${GH_PROVIDER}/callback`) {
     const base = await readState(env, url.searchParams.get("state"));
-    if (!base) return json({ ok: false, code: "badstate" }, 400);
+    if (!base) return withCors(json({ ok: false, code: "badstate" }, 400));
     const code = url.searchParams.get("code");
     if (!code || url.searchParams.get("error")) return ghBack(base, "cancel");
     const gh = await ghExchange(env, code, ghCallbackUrl(url));
