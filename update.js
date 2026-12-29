@@ -3,10 +3,25 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.214";
+  const VERSION = "26.12.217";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.217": {
+      uk: ["🔍 Глобальний пошук: індекс будується один раз і кешується, доки не зміниться мова. Раніше сотні карток перебудовувалися на кожен натиснутий символ."],
+      en: ["🔍 Global search: the index is built once and cached until the language changes. Previously hundreds of entries were rebuilt on every keystroke."],
+      tr: ["🔍 Global arama: dizin bir kez oluşturulur ve dil değişene kadar önbellekte kalır. Önceden her tuş vuruşunda yüzlerce kayıt yeniden kuruluyordu."]
+    },
+    "26.12.216": {
+      uk: ["🎇 Сцени сховку: колір акценту кешується 2 секунди замість читання стилів щоккадро, 90 викликів matchMedia на кадр замінені одним слухачем, полотно малюється не частіше 30 fps."],
+      en: ["🎇 Vault scenes: the accent color is cached for 2 seconds instead of a per-frame style read, 90 matchMedia calls per frame replaced by one listener, and the canvas is capped at 30 fps."],
+      tr: ["🎇 Kasa sahneleri: vurgu rengi her karede stil okumak yerine 2 saniye önbellekte tutulur, kare başına 90 matchMedia çağrısı tek dinleyiciyle değiştirildi, tuval 30 fps ile sınırlı."]
+    },
+    "26.12.215": {
+      uk: ["🏆 Сезон: за нарахування досвіду панель більше не перечитує сховище й не перебудовує таблицю ліги вдруге — готовий стан передається напряму."],
+      en: ["🏆 Season: XP awards now hand the panel the state it already has — no second storage read and no double rebuild of the league table per event."],
+      tr: ["🏆 Sezon: XP kazanımlarında panel artık durumu hazır alıyor — her olayda ikinci kez depolama okuması ve lig tablosunun iki kez kurulması yok."]
+    },
     "26.12.214": {
       uk: ["📊 Дашборд більше не перемальовується в прихованих розділах і не реагує синхронно на кожну нагороду — сплеск подій зливається в одну перемальовку за 200 мс"],
       en: ["📊 The dashboard no longer repaints inside hidden views or synchronously on every award — bursts coalesce into one repaint per 200 ms"],

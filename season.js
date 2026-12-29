@@ -115,7 +115,9 @@
     saveState(s);
     const after = leagueOf(s.xp);
     if (after > before) celebrateLeague(s, after);
-    renderIfActive();
+    /* 26.12.215: стан уже у руках — панель більше не перепарсить
+       localStorage і не перебудовує таблицю ліги вдруге на кожну подію */
+    renderIfActive(s);
     announce(s);
     return gain;
   }
@@ -193,8 +195,8 @@
   let ready = false;
   let stageEl, listEl, xpEl, leagueEl, rankEl, daysEl, multEl, introEl, barEl, barLabelEl, seasonEl;
 
-  function renderPanel() {
-    const s = getState();
+  function renderPanel(s) {
+    if (!s) s = getState();
     const st = standings(s);
     const lg = LEAGUES[st.league];
     const nextAt = (st.league + 1) * LEAGUE_STEP;
@@ -308,10 +310,10 @@
     }));
   }
 
-  function renderIfActive() {
+  function renderIfActive(s) {
     if (!ready) return;
     const view = $("#view-season");
-    if (view && view.classList.contains("active")) renderPanel();
+    if (view && view.classList.contains("active")) renderPanel(s);
   }
 
   /* ---------- Події інших розділів ---------- */

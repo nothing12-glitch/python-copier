@@ -224,13 +224,25 @@
   }
 
   /* ---------- процедурна «відео»-сцена на canvas ---------- */
+  /* 26.12.216: сцена малюється кожен кадр — getComputedStyle був дорогим
+       на кожен кадр, обмежуємо перерахунок кольору 2 секундами */
+  let acCache = "#7c5cff", acT = 0;
   const accent = () => {
-    const v = getComputedStyle(document.documentElement).getPropertyValue("--md-primary").trim();
-    return /^#([0-9a-f]{6})$/i.test(v) ? v : "#7c5cff";
+    if (Date.now() - acT > 2000) {
+      acT = Date.now();
+      const v = getComputedStyle(document.documentElement).getPropertyValue("--md-primary").trim();
+      acCache = /^#([0-9a-f]{6})$/i.test(v) ? v : "#7c5cff";
+    }
+    return acCache;
   };
   const hex = (h, i) => parseInt(h.replace("#", "").substr(i * 2, 2), 16);
   const rgb = (h, a) => "rgba(" + hex(h, 0) + "," + hex(h, 1) + "," + hex(h, 2) + "," + a + ")";
-  const rm = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* 26.12.216: matchMedia викликався на кожну з 90 зірок щоккадро — кешуємо
+       значення і слухаємо зміну системного налаштування */
+  const mqlRM = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  let rmOn = !!(mqlRM && mqlRM.matches);
+  if (mqlRM && mqlRM.addEventListener) mqlRM.addEventListener("change", (e) => { rmOn = e.matches; });
+  const rm = () => rmOn;
 
   const rnd = (() => { let s = 20261029; return () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff); })();
   const STARS = Array.from({ length: 90 }, () => [rnd(), rnd(), rnd()]);
@@ -426,7 +438,8 @@
     const t0 = performance.now();
     const draw = () => {
       const t = (performance.now() - t0) / 1000;
-      scene(cv, MODE, t, DUR);
+      /* 26.12.216: полотно — зачіпка до відео; 30 fps для неї досить */
+      if (t - (draw.l || -1) >= 0.033) { draw.l = t; scene(cv, MODE, t, DUR); }
       if (t < DUR + 0.2 && !done) raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);

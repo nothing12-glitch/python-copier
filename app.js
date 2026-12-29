@@ -665,7 +665,12 @@
     });
   }
 
+  let idxCache = null, idxLang = "";
   function searchIndex() {
+    /* 26.12.217: індекс — сотні об'єктів із замиканнями; раніше перебудовувався
+       на кожен запит пошуку. Кеш валідний, доки мова (і словники) не змінились */
+    const L = global.I18n ? global.I18n.lang : "";
+    if (idxCache && idxLang === L) return idxCache;
     const out = [];
     document.querySelectorAll("#mainnav .rail-btn[data-route]").forEach((b) => {
       const lab = b.querySelector(".rail-label");
@@ -714,6 +719,8 @@
         run: () => { route("games"); global.Games.open(g.id); }
       }));
     } catch (e) { console.warn("search games", e); }
+    idxCache = out;
+    idxLang = L;
     return out;
   }
 
