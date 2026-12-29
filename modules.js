@@ -710,18 +710,31 @@
     });
   }
 
+  /* 26.12.211: чіпи будуються один раз; перемикання фільтра лише
+     переставляє .active. Перезбудова — тільки коли змінилась мова (підписи
+     локалізовані). */
+  const CHIP_DEFS = [["all", "modules.filterAll"], ["featured", "modules.filterFeatured"],
+     ["pypi", "modules.filterPypi"], ["installed", "modules.filterInstalled"],
+     ["missing", "modules.filterMissing"]];
+  let chipsLang = "";
   function renderChips() {
     if (!chipsEl) return;
     chipsEl.classList.add("mod-sel-chips");
+    const curLang = (global.I18n && global.I18n.lang) || "";
+    if (chipsLang === curLang && chipsEl.childElementCount === CHIP_DEFS.length) {
+      Array.prototype.forEach.call(chipsEl.children, (chip, i) => {
+        chip.classList.toggle("active", CHIP_DEFS[i][0] === filter);
+      });
+      return;
+    }
     chipsEl.innerHTML = "";
-    [["all", "modules.filterAll"], ["featured", "modules.filterFeatured"],
-     ["pypi", "modules.filterPypi"], ["installed", "modules.filterInstalled"],
-     ["missing", "modules.filterMissing"]].forEach(([id, key]) => {
+    CHIP_DEFS.forEach(([id, key]) => {
       const chip = el("button", "contest-chip" + (filter === id ? " active" : ""), t(key));
       chip.type = "button";
       chip.onclick = () => { filter = id; shown = PAGE_SIZE; renderChips(); renderGrid(); sfx("pop"); };
       chipsEl.appendChild(chip);
     });
+    chipsLang = curLang;
   }
 
   function renderPresets() {
@@ -1474,7 +1487,18 @@
         mdSearchTimer = setTimeout(() => { query = searchEl.value; shown = PAGE_SIZE; renderGrid(); }, 180);
       });
     }
-    if (moreBtn) moreBtn.onclick = () => { shown += PAGE_SIZE; renderGrid(); sfx("click"); };
+    /* 26.12.211: дописуємо лише наступну порцію карток — без innerHTML=""
+       перебудови 36+ карток, без перерисовки статистики й pypi-секції */
+    if (moreBtn) moreBtn.onclick = () => {
+      const prev = shown;
+      shown += PAGE_SIZE;
+      const list = visible();
+      list.slice(prev, shown).forEach((pkg) => gridEl.appendChild(card(pkg)));
+      renderCount(list);
+      moreBtn.classList.toggle("hidden", shown >= list.length);
+      applyGuard();
+      sfx("click");
+    };
     document.addEventListener("langchange", () => { renderChips(); renderPresets(); renderGrid(); });
     document.addEventListener("pythonrun", () => { syncLoaded(); applyGuard(); });
     // вікно встановлення сам сповіщає, коли звільнилось: перемальовуємо лише ґудзики

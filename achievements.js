@@ -116,8 +116,8 @@
     { id: "course_all",    ico: "workspace_premium", cat: "course", tier: "gold", check: (s) => (s.lessonsDone || 0) >= courseTotal(), progress: (s) => Math.min((s.lessonsDone || 0) / courseTotal(), 1) },
 
     { id: "profile_create", ico: "person_add",  cat: "profile",  tier: "bronze",   check: () => !!(global.Profile && global.Profile.current()), progress: () => (global.Profile && global.Profile.current()) ? 1 : 0 },
-    { id: "avatar_custom",  ico: "face",        cat: "profile",  tier: "silver",   check: () => { const a = localStorage.getItem("app.avatar") || ""; return a.startsWith("data:"); }, progress: () => { const a = localStorage.getItem("app.avatar") || ""; return a.startsWith("data:") ? 1 : 0; } },
-    { id: "bg_custom",      ico: "palette",     cat: "profile",  tier: "silver",   check: () => { const d = localStorage.getItem("app.avatarBg.dark") || ""; const l = localStorage.getItem("app.avatarBg.light") || ""; return (d && d.startsWith("data:")) || (l && l.startsWith("data:")); }, progress: () => { const d = localStorage.getItem("app.avatarBg.dark") || ""; const l = localStorage.getItem("app.avatarBg.light") || ""; return ((d && d.startsWith("data:")) || (l && l.startsWith("data:"))) ? 1 : 0; } },
+    { id: "avatar_custom",  ico: "face",        cat: "profile",  tier: "silver",   check: () => customAvatar(), progress: () => customAvatar() ? 1 : 0 },
+    { id: "bg_custom",      ico: "palette",     cat: "profile",  tier: "silver",   check: () => customBg(), progress: () => customBg() ? 1 : 0 },
 
     { id: "secret_found", ico: "lock_open",     cat: "explore",  tier: "gold",     check: () => localStorage.getItem("app.secretFound") === "1", progress: () => localStorage.getItem("app.secretFound") === "1" ? 1 : 0 },
     { id: "all_routes",   ico: "explore",       cat: "explore",  tier: "silver",   check: (s) => ALL_ROUTES.every((r) => s.routesVisited.includes(r)), progress: (s) => ALL_ROUTES.filter((r) => s.routesVisited.includes(r)).length / ALL_ROUTES.length },
@@ -384,8 +384,8 @@
     return s;
   }
 
-  function getVisitDays() {
-    const s = getStats();
+  function getVisitDays(s) {
+    if (!s) s = getStats();
     const dates = (s.visitDates || []).sort().reverse();
     if (dates.length === 0) return 0;
     let streak = 1;
@@ -397,6 +397,26 @@
       else break;
     }
     return streak;
+  }
+
+  /* 26.12.211: аватар і фон — data-URL на сотні КБ. Поки значення "не
+     налаштоване", перечитуємо не частіше як раз на 15с; після розблокування
+     кеш істинний назавжди (досягнення не відбираються). */
+  let avV = false, avT = 0, bgV = false, bgT = 0;
+  function customAvatar() {
+    if (avV || Date.now() - avT < 15000) return avV;
+    avT = Date.now();
+    const v = localStorage.getItem("app.avatar") || "";
+    avV = v.startsWith("data:");
+    return avV;
+  }
+  function customBg() {
+    if (bgV || Date.now() - bgT < 15000) return bgV;
+    bgT = Date.now();
+    const d = localStorage.getItem("app.avatarBg.dark") || "";
+    const l = localStorage.getItem("app.avatarBg.light") || "";
+    bgV = d.startsWith("data:") || l.startsWith("data:");
+    return bgV;
   }
 
   /* ---------- Розблокування ---------- */
@@ -424,9 +444,9 @@
   function isUnlocked(id) { return getUnlocked().includes(id); }
 
   /* ---------- Перевірка всіх досягнень ---------- */
-  function checkAll() {
-    const s = getStats();
-    s.visitDays = getVisitDays();
+  function checkAll(s) {
+    if (!s) s = getStats();
+    s.visitDays = getVisitDays(s);
     /* Set замість isUnlocked(): інакше кожна з ~70 перевірок перечитує й
        парсить JSON з localStorage */
     const done = new Set(getUnlocked());
@@ -529,7 +549,7 @@
         info.append(nameEl, descEl, tierEl);
 
         if (!isDone && ach.progress) {
-          if (!progressStats) { progressStats = getStats(); progressStats.visitDays = getVisitDays(); }
+          if (!progressStats) { progressStats = getStats(); progressStats.visitDays = getVisitDays(progressStats); }
           const s = progressStats;
           let pct = 0;
           try { pct = Math.round(ach.progress(s) * 100); } catch { pct = 0; }
@@ -580,19 +600,40 @@
     }
   }
 
+  /* 26.12.211: routechange спрацьовує на кожну навігацію, а повний скан —
+     ~70 перевірок. Робимо leading+trailing: не сканували 30с — скан зараз,
+     інакше один відкладений скан у кінці вікна тротла. */
+  let lastNavCheck = 0, navCheckTimer = 0, navPending = null;
+  function checkAfterNav(s) {
+    if (s) navPending = s;
+    const wait = 30000 - (Date.now() - lastNavCheck);
+    if (wait <= 0) {
+      lastNavCheck = Date.now();
+      navPending = null;
+      checkAll(s);
+    } else if (!navCheckTimer) {
+      navCheckTimer = setTimeout(() => {
+        navCheckTimer = 0;
+        lastNavCheck = Date.now();
+        const snapshot = navPending;
+        navPending = null;
+        checkAll(snapshot);
+        rerenderIfActive();
+      }, wait);
+    }
+  }
+
   function init() {
     bumpStat("visit");
 
     document.addEventListener("pythonrun", () => {
-      bumpStat("pyRuns");
-      checkAll();
+      checkAll(bumpStat("pyRuns"));
       rerenderIfActive();
     });
 
     document.addEventListener("gameplayed", (e) => {
       if (e.detail && e.detail.id) {
-        bumpStat("game", e.detail.id);
-        checkAll();
+        checkAll(bumpStat("game", e.detail.id));
         rerenderIfActive();
       }
     });
@@ -600,68 +641,59 @@
     document.addEventListener("recordchange", (e) => {
       // stat: true — особистий показник (напр. «Власні програми»), не ігровий рекорд.
       if (e.detail && !e.detail.stat) {
-        bumpStat("record", { game: e.detail.game, val: e.detail.value });
-        checkAll();
+        checkAll(bumpStat("record", { game: e.detail.game, val: e.detail.value }));
         rerenderIfActive();
       }
     });
 
     document.addEventListener("snippetsaved", () => {
-      bumpStat("snippets");
-      checkAll();
+      checkAll(bumpStat("snippets"));
       rerenderIfActive();
     });
 
     document.addEventListener("routechange", (e) => {
       if (e.detail) {
-        bumpStat("route", e.detail);
-        checkAll();
+        checkAfterNav(bumpStat("route", e.detail));
         rerenderIfActive();
       }
     });
 
     document.addEventListener("tooluse", (e) => {
       if (e.detail && e.detail.tool) {
-        bumpStat("tool", e.detail.tool);
-        checkAll();
+        checkAll(bumpStat("tool", e.detail.tool));
         rerenderIfActive();
       }
     });
 
     document.addEventListener("tasksolved", (e) => {
       if (e.detail && e.detail.id) {
-        bumpStat("task", e.detail.id);
-        checkAll();
+        checkAll(bumpStat("task", e.detail.id));
         rerenderIfActive();
       }
     });
 
     document.addEventListener("contestdone", (e) => {
       if (e.detail) {
-        bumpStat("contest", e.detail);
-        checkAll();
+        checkAll(bumpStat("contest", e.detail));
         rerenderIfActive();
       }
     });
 
     document.addEventListener("dailydone", (e) => {
       if (e.detail) {
-        bumpStat("daily", e.detail);
-        checkAll();
+        checkAll(bumpStat("daily", e.detail));
         rerenderIfActive();
       }
     });
 
     document.addEventListener("packageinstalled", () => {
-      bumpStat("package");
-      checkAll();
+      checkAll(bumpStat("package"));
       rerenderIfActive();
     });
 
     document.addEventListener("lessondone", (e) => {
       if (e.detail) {
-        bumpStat("lesson", e.detail);
-        checkAll();
+        checkAll(bumpStat("lesson", e.detail));
         rerenderIfActive();
       }
     });

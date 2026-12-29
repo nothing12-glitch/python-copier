@@ -3,10 +3,32 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.209";
+  const VERSION = "26.12.211";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.211": {
+      uk: [
+        "🧭 Навігація стала плавнішою: досягнення більше не перераховуються повністю на кожну зміну екрана — скан тротлиться до одного разу на ~30 с",
+        "🪪 Сотні кілобайт data-URL аватара й фону тепер кешуються, а не перечитуються на кожну перевірку",
+        "📦 «Показати ще» в Модулях дописує лише нові картки замість перебудови всієї сітки, а фільтри-чіпи просто перемкнулися на місці"
+      ],
+      en: [
+        "🧭 Navigation is smoother: achievements no longer re-scan everything on every screen change — checks are throttled to about one per 30s",
+        "🪪 Hundreds of KB of avatar and background data URLs are now cached instead of re-read on every check",
+        "📦 Modules' 'show more' appends only the new cards instead of rebuilding the whole grid; filter chips toggle in place"
+      ],
+      tr: [
+        "🧭 Gezinme rahatlardı: başarımlar artık her ekran değişiminde baştan taranmıyor, tarama ~30 sn'de bire indirildi",
+        "🪪 Avatar ve arka plan data-URL'leri önbelleğe alınıyor, her kontrolde yeniden okunmuyor",
+        "📦 Modüllerde «daha fazla» tüm ızgarayı yeniden kurmak yerine yalnızca yeni kartları ekliyor; filtre çipleri yerinde değişiyor"
+      ]
+    },
+    "26.12.210": {
+      uk: ["⚡ Усі 47 скриптів сайту завантажуються з defer — splash і верстка малюються до виконання JavaScript, перший екран з'являється помітно швидше"],
+      en: ["⚡ All 47 site scripts now load with defer — the splash and layout paint before any JavaScript runs, so the first screen appears noticeably faster"],
+      tr: ["⚡ Sitenin 47 betiği artık defer ile yükleniyor — açılış ekranı JavaScript çalışmadan önce boyanıyor"]
+    },
     "26.12.209": {
       uk: ["🐢 Чернетка коду в лабораторії Черепахи зберігається через 350 мс тиші замість запису на кожну клавішу — малювання коду більше не підгальмовує"],
       en: ["🐢 Turtle lab code drafts now save 350 ms after you stop typing instead of on every keystroke — coding no longer stutters"],
