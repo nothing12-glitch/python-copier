@@ -95,7 +95,9 @@
         /* Зовнішній g тримає позицію (атрибут), внутрішній — анімацію
            гойдання (CSS transform), інакше CSS перезаписав би translate. */
         const pos = svgEl("g", { transform: `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})` }, svg);
-        const g = svgEl("g", { class: "ny-sway" }, pos);
+        /* гойдаємо кожен третій ліхтар: 80 безперервних SVG-transform
+           анімацій перемальовували гірлянду щокадру на всіх вьюхах */
+        const g = svgEl("g", { class: bulbIdx % 3 ? "" : "ny-sway" }, pos);
         g.style.animationDelay = ((bulbIdx * 137) % 1400) + "ms";
         /* ніжка + патрон */
         svgEl("line", { x1: 0, y1: 0, x2: 0, y2: 4, stroke: "#2f3a2c", "stroke-width": "1.6" }, g);
@@ -237,6 +239,9 @@
     }
   }
 
+  let snowRz = 0;
+  function onResizeSnow() { clearTimeout(snowRz); snowRz = setTimeout(resize, 180); }
+
   function resize() {
     if (!canvas) return;
     W = innerWidth; H = innerHeight;
@@ -247,8 +252,9 @@
   function frame(now) {
     raf = requestAnimationFrame(frame);
     if (document.hidden) return;
-    /* на touch-пристроях малюємо 30 к/с замість 60 — удвічі менше роботи GPU */
-    if (COARSE && now - (frame.last || 0) < 33) return;
+    /* 30 к/с для всіх: снігу вистачає, а 60 fps безперервного
+       перемальовування canvas поверх усього застунку крали кадри набору */
+    if (now - (frame.last || 0) < 33) return;
     frame.last = now;
     ctx.clearRect(0, 0, W, H);
     const dt = Math.min(0.05, (now - (frame.prev || now)) / 1000);
@@ -301,13 +307,13 @@
       ctx = canvas.getContext("2d");
       resize();
       snowZ();
-      addEventListener("resize", resize);
+      addEventListener("resize", onResizeSnow);
       running = true;
       raf = requestAnimationFrame(frame);
     } else if (!want && canvas) {
       running = false;
       cancelAnimationFrame(raf);
-      removeEventListener("resize", resize);
+      removeEventListener("resize", onResizeSnow);
       canvas.remove();
       canvas = null; ctx = null; flakes = []; sparks = [];
     }
@@ -335,7 +341,10 @@
     }
   }
 
+  let cdNodes = null;
+  const cdPv = ["", "", "", ""];
   function renderCountdown() {
+    if (document.hidden) return; /* прихована вкладка — перефарбовувати ніхто не бачить */
     /* багфікс: якщо головну вкладку перебудували й відлитий від DOM віджет
        лишився в пам'яті, раніше відлік зникав назавжди — тепер будуємо наново */
     if (widget && !widget.isConnected) widget = null;
@@ -374,10 +383,17 @@
     }
     const diff = TARGET - now;
     const s = Math.floor(diff / 1000);
-    widget.querySelector("#nyCdD").textContent = String(Math.floor(s / 86400));
-    widget.querySelector("#nyCdH").textContent = String(Math.floor(s / 3600) % 24);
-    widget.querySelector("#nyCdM").textContent = String(Math.floor(s / 60) % 60);
-    widget.querySelector("#nyCdS").textContent = String(s % 60);
+    const vals = [String(Math.floor(s / 86400)), String(Math.floor(s / 3600) % 24), String(Math.floor(s / 60) % 60), String(s % 60)];
+    if (!cdNodes || !cdNodes.d || !cdNodes.d.isConnected) {
+      cdNodes = { d: widget.querySelector("#nyCdD"), h: widget.querySelector("#nyCdH"), m: widget.querySelector("#nyCdM"), sEl: widget.querySelector("#nyCdS") };
+      cdPv[0] = cdPv[1] = cdPv[2] = cdPv[3] = ""; /* перебудований віджет — перемальовуємо все */
+    }
+    const els = [cdNodes.d, cdNodes.h, cdNodes.m, cdNodes.sEl];
+    for (let i = 0; i < 4; i++) {
+      if (!els[i] || vals[i] === cdPv[i]) continue;
+      cdPv[i] = vals[i];
+      els[i].textContent = vals[i];
+    }
   }
 
   function applyCountdown() {

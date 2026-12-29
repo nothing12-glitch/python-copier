@@ -779,23 +779,30 @@ print(c.add(), c.add(5), c.value)`,
   let onlyUnread = false;
   const expanded = {};
 
+  let qTerms = null;
+  let qLang = "";
+
   function matches(term, s) {
     if (activeCat !== "all" && term.cat !== activeCat) return false;
     if (onlyUnread && s.seen[term.id]) return false;
-    const q = query.trim().toLowerCase();
-    if (!q) return true;
-    const hay = [
-      term.term,
-      L(term.def),
-      term.def.uk,
-      term.def.en,
-      L(CAT_NAME[term.cat].name),
-      term.code
-    ].join(" ").toLowerCase();
-    return q.split(/\s+/).every((w) => hay.indexOf(w) >= 0);
+    if (!qTerms) return true;
+    if (term._hl !== qLang) {
+      term._hl = qLang;
+      term._hay = [term.term, L(term.def), term.def.uk, term.def.en, L(CAT_NAME[term.cat].name), term.code].join(" ").toLowerCase();
+    }
+    const hay = term._hay;
+    for (let i = 0; i < qTerms.length; i++) {
+      if (hay.indexOf(qTerms[i]) < 0) return false;
+    }
+    return true;
   }
 
   function visible(s) {
+    /* запит нормалізуємо один раз на рендер, а « сіно » кешуємо на терміні
+       (раніше обидва перебудовувалися для кожного з ~700 термінів на клавішу) */
+    const q = query.trim().toLowerCase();
+    qLang = (global.I18n && global.I18n.lang) || "uk";
+    qTerms = q ? q.split(/\s+/) : null;
     return TERMS.filter((x) => matches(x, s));
   }
 
@@ -997,9 +1004,13 @@ print(c.add(), c.add(5), c.value)`,
 
     listEl.addEventListener("click", onClick);
 
+    let qT = 0;
     if (searchEl) searchEl.addEventListener("input", () => {
-      query = searchEl.value || "";
-      renderList();
+      const val = searchEl.value || "";
+      /* повна перебудова списку на кожен символ фризила на довгих запитах —
+        150 мс паузи око не помічає */
+      clearTimeout(qT);
+      qT = setTimeout(() => { query = val; renderList(); }, 150);
     });
 
     if (chipsEl) chipsEl.addEventListener("click", (ev) => {

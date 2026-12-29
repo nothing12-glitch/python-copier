@@ -242,6 +242,7 @@
     statusEl.textContent = global.I18n.t(map[state] || "python.loading");
   }
 
+  let outRaf = 0;
   function setOutput(text, isErr, cls, jumpLine) {
     const line = document.createElement("div");
     if (isErr) line.className = "err";
@@ -263,7 +264,9 @@
       line.appendChild(btn);
     }
     out.appendChild(line);
-    out.scrollTop = out.scrollHeight;
+    /* гортаємо вивід раз на кадр, а не на кожен рядок: пара
+       scrollTop=scrollHeight на стрімі stderr форсила layout 60 разів/с */
+    if (!outRaf) outRaf = requestAnimationFrame(() => { outRaf = 0; out.scrollTop = out.scrollHeight; });
   }
 
   /* Тип помилки з трейсбека. CPython друкує її ім'я окремим рядком — іноді в кінці
@@ -1632,11 +1635,14 @@
     applyWrap();
     document.addEventListener("settingschange", (e) => { if (e.detail.key === "wordWrap") applyWrap(); });
 
+    let editRaf = 0;
     codeEl.addEventListener("input", (e) => {
       // Тільки справжнє редагування людини; програмні `.value = …` подій не генерують,
       // а synthetic-події (course.js, modules.js) приходять з isTrusted === false.
       if (e.isTrusted) setOrigin(ORIGIN.OWN, null);
-      updateLineNumbers();
+      /* підсвітка всього документа на кожен символ нестерпна на великих
+         програмах — злихаємо всі правки в один кадр rAF */
+      if (!editRaf) editRaf = requestAnimationFrame(() => { editRaf = 0; updateLineNumbers(); });
       showAutocomplete();
     });
     codeEl.addEventListener("scroll", () => {
@@ -1667,10 +1673,21 @@
       }
     });
 
-    // Автозбереження коду
+    // Автозбереження коду: через 400 мс тиші — синхронний localStorage-запис
+    // на кожну клавішу був окремим джерелом лагів; при виході — примусовий флеш
+    let saveT = 0;
+    const saveCode = () => {
+      if (!(global.Settings && global.Settings.get("autosaveCode"))) return;
+      try { localStorage.setItem("app.code", codeEl.value); } catch (e) { /* сховище повне */ }
+    };
+    const flushCode = () => { if (saveT) { clearTimeout(saveT); saveT = 0; saveCode(); } };
     codeEl.addEventListener("input", () => {
-      if (global.Settings && global.Settings.get("autosaveCode")) localStorage.setItem("app.code", codeEl.value);
+      if (!(global.Settings && global.Settings.get("autosaveCode"))) return;
+      clearTimeout(saveT);
+      saveT = setTimeout(() => { saveT = 0; saveCode(); }, 400);
     });
+    window.addEventListener("pagehide", flushCode);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) flushCode(); });
 
     runBtn.onclick = run;
     if (copyBtn) copyBtn.onclick = copyCode;

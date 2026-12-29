@@ -75,7 +75,7 @@
   };
   const T = () => (global.I18n ? global.I18n.langMap(AL) : AL.uk);
 
-  let audio = null, cur = 0, panel = null, progressRAF = null, collapsed = false;
+  let audio = null, cur = 0, panel = null, collapsed = false;
   const LIKES_KEY = "app.music.likes";
   const POS_KEY = "app.music.pos";
   const likes = () => { try { return JSON.parse(localStorage.getItem(LIKES_KEY) || "[]"); } catch { return []; } };
@@ -89,8 +89,8 @@
         if (musicLoop()) { audio.currentTime = 0; audio.play().catch(()=>{}); return; }
         playNext();
       });
-      audio.addEventListener("play", () => { renderPanel(); startProgress(); });
-      audio.addEventListener("pause", () => { renderPanel(); stopProgress(); });
+      audio.addEventListener("play", () => { renderPanel(); updateProgress(); });
+      audio.addEventListener("pause", () => { renderPanel(); });
       audio.addEventListener("timeupdate", updateProgress);
     }
     return audio;
@@ -114,15 +114,9 @@
   function pauseMusic() { if (audio) audio.pause(); }
   function resumeMusic() { if (audio && audio.src) audio.play().catch(() => {}); else playTrack(musicTrack()); }
 
-  function startProgress() { if (progressRAF) return; tick(); }
-  function tick() {
-    updateProgress();
-    /* нічого не грає — панель просто відкрита: не крутити 60fps на порожньо;
-       подія "play" сама поновить цикл, коли трек справки заграв */
-    if (!audio || audio.paused) { progressRAF = null; return; }
-    progressRAF = requestAnimationFrame(tick);
-  }
-  function stopProgress() { if (progressRAF) { cancelAnimationFrame(progressRAF); progressRAF = null; } }
+  /* Повзунок ведуть події "timeupdate" (~4 Гц) — цього вистачає оку,
+     а rAF-цикл на 60 к/с з трьома querySelector на кадр лагав інтерфейс
+     під час будь-якої фоновної музики. */
   function fmtT(s) { const m = Math.floor(s/60), r = Math.floor(s%60); return m + ":" + (r<10?"0":"") + r; }
 
   /* Смужки «зараз грає»: анімовані, коли трек дійсно звучить. */
@@ -389,7 +383,7 @@
     panel.classList.toggle("show", !!on);
     renderPanel();
     applyPos();
-    if (on) startProgress(); else stopProgress();
+    if (on) updateProgress();
   }
 
   function setMusic(on) {

@@ -3,10 +3,50 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.201";
+  const VERSION = "26.12.209";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.209": {
+      uk: ["🐢 Чернетка коду в лабораторії Черепахи зберігається через 350 мс тиші замість запису на кожну клавішу — малювання коду більше не підгальмовує"],
+      en: ["🐢 Turtle lab code drafts now save 350 ms after you stop typing instead of on every keystroke — coding no longer stutters"],
+      tr: ["🐢 Turtle lab taslakları artık her tuşta değil, yazmayı bırakınca 350 ms sonra kaydediliyor"]
+    },
+    "26.12.208": {
+      uk: ["📖 Пошук у словнику: перебудова списку — після 150 мс паузи, а пошукові «сіна» термінів кешуються — набір довгого запиту без фризу"],
+      en: ["📖 Dictionary search now waits 150 ms after typing and caches each term's searchable text — long queries no longer freeze"],
+      tr: ["📖 Sözlük araması artık yazmayı bırakınca 150 ms bekliyor ve terimlerin arama metnini önbelleğe alıyor"]
+    },
+    "26.12.207": {
+      uk: ["🧠 Перевірка сховища більше не склеює й не хешує мегабайтові значення повністю і взагалі зупиняється у фоновій вкладці — зникають випадкові підвисання раз на 45 с"],
+      en: ["🧠 The storage watcher no longer copies and hashes megabyte-sized values and pauses entirely in background tabs — the random ~45 s hitches disappear"],
+      tr: ["🧠 Depolama bekçisi artık devasa değerleri kopyalayıp hash'lemiyor ve arka plan sekmesinde duruyor; 45 saniyelik takılmalar bitiyor"]
+    },
+    "26.12.206": {
+      uk: ["🎉 Новорічні міні-ігри: рахунок оновлюється лише коли змінюється, а геометрія поля читається раз на кадр, а не на кожен рух миші"],
+      en: ["🎉 New-year mini-games now repaint the HUD only when it changes and read the playfield geometry once per frame instead of per mouse move"],
+      tr: ["🎉 Yılbaşı mini oyunları HUD'ı yalnız değişince boyuyor ve saha geometrisini her fare hareketi yerine karede bir okuyor"]
+    },
+    "26.12.205": {
+      uk: ["🎵 Повзунок музичного плеєра живиться подіями часу (4 рази/с) замість 60-кадрового циклу — увімкнена музыка перестала лагати інтерфейс"],
+      en: ["🎵 The music player slider now follows timeupdate events (4×/s) instead of a 60 fps loop — background music no longer drags the UI down"],
+      tr: ["🎵 Müzik çalar kaydırıcısı artık 60 fps döngü yerine timeupdate olaylarıyla (4/sn) güncelleniyor — arka plan müziği arayüzü yavaşlatmıyor"]
+    },
+    "26.12.204": {
+      uk: ["❄️ Сніжок іде на 30 к/с, гірлянда гойдається помірніше, відлік НІ анулюється лише коли цифри змінюються, а resize не перемальовує сніг кожну мілісекунду"],
+      en: ["❄️ Snowfall now runs at 30 fps, the garland sways more sparingly, the NY countdown repaints only changed digits, and window resizes no longer rebuild the snow every millisecond"],
+      tr: ["❄️ Kar artık 30 fps, çelenk daha ölçülü sallanıyor, geri sayım yalnız değişen rakamları boyuyor ve yeniden boyutlandırma karı her ms'de bir kurmuyor"]
+    },
+    "26.12.203": {
+      uk: ["⌨️ Редактор Python: підсвітка й номери рядків перераховуються один раз на кадр, а автозбереження коду — через 400 мс тиші; вивід гортається раз на кадр"],
+      en: ["⌨️ The Python editor now recomputes highlighting and line numbers once per frame, autosaves after 400 ms of silence, and auto-scrolls output per frame",],
+      tr: ["⌨️ Python editörü vurgulamayı ve satır numaralarını artık karede bir hesaplıyor, kodu 400 ms sessizlikten sonra kaydediyor"]
+    },
+    "26.12.202": {
+      uk: ["🚀 Старт сайту став різко швидшим: тепер замість усіх 30 файлів перекладів синхронно підвантажується лише твоя мова, решта — у фоні при перемиканні"],
+      en: ["🚀 Site startup just got dramatically faster: instead of all 30 translation files, only your language loads at boot — the rest come in the background when you switch"],
+      tr: ["🚀 Site açılışı gözle görülür hızlandı: artık 30 çeviri dosyasının tamamı değil, yalnız senin dilin yükleniyor"]
+    },
     "26.12.201": {
       uk: ["🐞 У режимі відлагодження неправильна відповідь більше не витирає введений текст — можна поправити одну помилку замість друкувати знову"],
       en: ["🐞 Debug mode no longer wipes your typed answer after a wrong attempt — fix the single mistake instead of retyping everything"],

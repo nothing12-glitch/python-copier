@@ -253,9 +253,15 @@
         const k = localStorage.key(i) || "";
         if (k.indexOf("app.") !== 0) continue;
         const v = localStorage.getItem(k) || "";
-        const s = k + ":" + v;
+        /* не склеюємо значення цілком (багатомегабайтові копії на кожен тік):
+           довжина + краї + вибірка раз на ~4 КБ ловить майже будь-яку зміну */
+        const s = k + ":" + v.length + ":" + v.slice(0, 64) + v.slice(-64);
         for (let c = 0; c < s.length; c += 7) {
           h ^= s.charCodeAt(c);
+          h = Math.imul(h, 16777619);
+        }
+        for (let c = 128; c < v.length - 64; c += 4093) {
+          h ^= v.charCodeAt(c);
           h = Math.imul(h, 16777619);
         }
       }
@@ -265,6 +271,7 @@
 
   let last = "";
   function tick() {
+    if (document.hidden) return; /* фонову вкладку не навантажуємо повним сканом сховища */
     const fp = fingerprint();
     /* "" означає збій сканування, не зміну даних — інакше наступний
        валидний відбиток ще й спрацював би як хибне редагування */

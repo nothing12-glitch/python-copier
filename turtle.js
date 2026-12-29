@@ -861,9 +861,19 @@ for row in range(8):
           codeEl.selectionStart = codeEl.selectionEnd = from + spaces.length;
         }
       });
+      let draftT = 0;
+      let draftId = "";
       codeEl.addEventListener("input", () => {
         const item = currentItem();
-        if (item && tab === "tasks") writeCode(item.id, codeEl.value);
+        if (!item || tab !== "tasks") return;
+        draftId = item.id;
+        /* весь чернетковий код у синхронний localStorage на кожен символ —
+          freeze; чекаємо 350 мс тиші, при виході флешимо примусово */
+        clearTimeout(draftT);
+        draftT = setTimeout(() => { draftT = 0; writeCode(draftId, codeEl.value); }, 350);
+      });
+      window.addEventListener("pagehide", () => {
+        if (draftT) { clearTimeout(draftT); draftT = 0; writeCode(draftId, codeEl.value); }
       });
     }
     /* Коли людина іде з розділа, полотно повертається у майданчик. */

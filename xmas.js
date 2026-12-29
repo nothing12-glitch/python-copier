@@ -77,7 +77,13 @@
     let hits = 0, miss = 0, left = DUR, spawnAcc = 0;
     const items = [];
     setScore(score, t("games.score"), 0);
-    function renderHud() { hud.textContent = `${L().time}: ${Math.ceil(left)}s · ${L().misses}: ${miss}/${MISS_MAX}`; }
+    let hudPv = "";
+    function renderHud() {
+      const txt = `${L().time}: ${Math.ceil(left)}s · ${L().misses}: ${miss}/${MISS_MAX}`;
+      if (txt === hudPv) return; /* рядок змінюється раз на секунду, не щокадру */
+      hudPv = txt;
+      hud.textContent = txt;
+    }
     renderHud();
     function spawn() {
       const golden = Math.random() < 0.05;
@@ -140,16 +146,24 @@
     const items = [];
     setScore(score, t("games.score"), 0);
     basket.style.left = "50%";
-    function renderHud() { hud.textContent = `${L().time}: ${Math.ceil(left)}s`; }
+    let hudPv = "";
+    function renderHud() {
+      const txt = `${L().time}: ${Math.ceil(left)}s`;
+      if (txt === hudPv) return;
+      hudPv = txt;
+      hud.textContent = txt;
+    }
     renderHud();
     function move(nx) {
       bx = Math.min(1, Math.max(0, nx));
       basket.style.left = (bx * 100) + "%";
     }
+    let boxR = box.getBoundingClientRect();
     const onPtr = (e) => {
-      const r = box.getBoundingClientRect();
-      if (!r.width) return;
-      move((e.clientX - r.left) / r.width);
+      /* геометрія НЕ читається на кожен pointermove (миша дає до 120 Гц) —
+         прямокутник нерухомий, цикл оновлює його один раз на кадр */
+      if (!boxR.width) return;
+      move((e.clientX - boxR.left) / boxR.width);
     };
     box.addEventListener("pointermove", onPtr);
     box.addEventListener("pointerdown", onPtr);
@@ -171,6 +185,7 @@
       spawnAcc += dt;
       if (spawnAcc > 0.72) { spawnAcc = 0; spawn(); }
       const H = box.clientHeight || 300, W = box.clientWidth || 300;
+      boxR = box.getBoundingClientRect();
       for (let i = items.length - 1; i >= 0; i--) {
         const it = items[i];
         it.y += it.v * dt;

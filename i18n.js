@@ -4551,7 +4551,7 @@
       document.body.classList.remove("lang-fade");
       document.dispatchEvent(new CustomEvent("langchange", { detail: { lang } }));
     }, 180);
-    ensureContent(l).then(swap);
+    Promise.all([ensureContent(l), ensureOverlay(l)]).then(swap);
   }
 
   function nativeName(l) {
@@ -4563,4 +4563,54 @@
     get lang() { return lang; }, t, apply, setLang, extend, langs: LANGS, rtl: RTL, nativeName,
     addContent, ensureContent, localize, langMap, tr, trText
   };
+
+  /* ---------- Леніве завантаження оверлеїв мов ----------
+     Раніше index.html синхронно тягнув і парсив УСІ lang/*.js-оверлеї
+     (~15 MB JS) на кожен старт сторінки. Тепер під boot синхронно
+     завантажується лише поточна мова + загальні патчі (їх словники
+     розкидані по всіх мовах), решта — асинхронно при перемиканні. */
+  const OVERLAY = {
+    tr: 1, de: 1, pl: 1, es: 1, fr: 1, it: 1, pt: 1, nl: 1, sv: 1, cs: 1,
+    hu: 1, ro: 1, el: 1, id: 1, hi: 1, zh: 1, ja: 1, ko: 1, ar: 1, he: 1,
+    vi: 1, th: 1, da: 1, fi: 1, no: 1, bg: 1, fa: 1, ms: 1
+  };
+  const overlayDone = {};
+
+  function overlayUrl(f) {
+    let v = "";
+    try {
+      const sc = document.querySelector('script[src*="i18n.js"]');
+      const m = sc && sc.getAttribute("src").match(/[?&]v=([^&]+)/);
+      if (m) v = "?v=" + m[1];
+    } catch (e) { /* тега немає — без версії */ }
+    return "lang/" + f + ".js" + v;
+  }
+
+  function evalOverlay(src) {
+    (new Function(src))();
+  }
+
+  function loadOverlaySync(f) {
+    if (overlayDone[f]) return;
+    overlayDone[f] = 1;
+    try {
+      const x = new XMLHttpRequest();
+      x.open("GET", overlayUrl(f), false);
+      x.send(null);
+      if (x.status === 200 || x.status === 0) evalOverlay(x.responseText);
+      else overlayDone[f] = 0;
+    } catch (e) { overlayDone[f] = 0; /* офлайн без кешу — лишаємось на uk */ }
+  }
+
+  function ensureOverlay(l) {
+    if (!OVERLAY[l] || overlayDone[l]) return Promise.resolve();
+    return fetch(overlayUrl(l))
+      .then((r) => (r.ok ? r.text() : null))
+      .then((txt) => { if (txt) { overlayDone[l] = 1; evalOverlay(txt); } })
+      .catch(() => {});
+  }
+
+  if (OVERLAY[lang]) loadOverlaySync(lang);
+  loadOverlaySync("patch2");
+  loadOverlaySync("patch3");
 })(window);
