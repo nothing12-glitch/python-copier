@@ -3,10 +3,25 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.211";
+  const VERSION = "26.12.214";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.214": {
+      uk: ["📊 Дашборд більше не перемальовується в прихованих розділах і не реагує синхронно на кожну нагороду — сплеск подій зливається в одну перемальовку за 200 мс"],
+      en: ["📊 The dashboard no longer repaints inside hidden views or synchronously on every award — bursts coalesce into one repaint per 200 ms"],
+      tr: ["📊 Panel artık gizli bölümlerde ve her ödülden sonra anında yeniden çizilmiyor — yoğunluklar 200 ms'de bir çizime iniyor"]
+    },
+    "26.12.213": {
+      uk: ["📏 Нумерація рядків у курсі, задачах і тренажері вимірюється один раз на кадр, а не на кожен символ — набір у редакторі більше не підгальмовує"],
+      en: ["📏 Line numbers in the course, task and trainer editors now measure once per frame instead of per keystroke — typing no longer stutters"],
+      tr: ["📏 Kurs, görev ve eğitmen editörlerinde satır numaraları artık her tuşta değil, kare başına bir kez ölçülüyor"]
+    },
+    "26.12.212": {
+      uk: ["⚡ Редактор майданчика: якщо підсвітку вимкнено в налаштуваннях, код взагалі не токєнізується; лічба рядків і автодоповнення злихнуті у той самий кадр"],
+      en: ["⚡ Playground editor: with highlighting turned off in Settings the code is no longer tokenized at all; line counting and autocomplete share the same frame"],
+      tr: ["⚡ Oyun alanında editör: ayarlarda vurgulama kapalıysa kod hiç taranmıyor; satır sayımı ve otomatik tamamlama aynı karede toplanıyor"]
+    },
     "26.12.211": {
       uk: [
         "🧭 Навігація стала плавнішою: досягнення більше не перераховуються повністю на кожну зміну екрана — скан тротлиться до одного разу на ~30 с",

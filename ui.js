@@ -345,12 +345,21 @@
       return row ? row.offsetTop : null;
     }
 
+    /* 26.12.213: input/focus/спостерігач злипаються в один кадр rAF —
+       O(рядків) вимірювання раніше біло кілька разів на символ (RO додавав
+       другий прохід). api.refresh лишається синхронним: його кличуть одразу
+       після програмної зміни значення */
+    let gRaf = 0;
+    function refreshSoon() {
+      if (gRaf) return;
+      gRaf = requestAnimationFrame(() => { gRaf = 0; refresh(); });
+    }
     const api = { refresh, sync, top, element: gut, host };
     ta.__gutter = api;
-    ta.addEventListener("input", refresh);
-    ta.addEventListener("focus", refresh);
+    ta.addEventListener("input", refreshSoon);
+    ta.addEventListener("focus", refreshSoon);
     ta.addEventListener("scroll", sync);
-    const entry = { ta, refresh, ro: typeof ResizeObserver === "function" ? new ResizeObserver(refresh) : null };
+    const entry = { ta, refresh: refreshSoon, ro: typeof ResizeObserver === "function" ? new ResizeObserver(refreshSoon) : null };
     if (entry.ro) entry.ro.observe(ta);
     gutterApis.push(entry);
     refresh();

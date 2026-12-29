@@ -159,21 +159,28 @@
   }
 
   function highlightCode(code) {
-    let html = "";
+    const out = [];
     let last = 0;
     let m;
     TOKEN_RE.lastIndex = 0;
     while ((m = TOKEN_RE.exec(code)) !== null) {
       const cls = m[1] ? "tk-com" : m[2] ? "tk-str" : m[3] ? "tk-kw" : m[4] ? "tk-bi" : "tk-num";
-      html += escapeHtml(code.slice(last, m.index)) + '<span class="' + cls + '">' + escapeHtml(m[0]) + "</span>";
+      out.push(escapeHtml(code.slice(last, m.index)), '<span class="' + cls + '">', escapeHtml(m[0]), "</span>");
       last = m.index + m[0].length;
       if (m[0].length === 0) TOKEN_RE.lastIndex++;
     }
-    return html + escapeHtml(code.slice(last)) + "\n";
+    out.push(escapeHtml(code.slice(last)), "\n");
+    return out.join("");
   }
 
   function updateHighlight() {
     if (!hlEl || !codeEl) return;
+    /* 26.12.212: при вимкненому в налаштуваннях підсвічуванні шар display:none —
+       не токєнізуємо багатокілобайтний документ на ніщо */
+    if (document.body && document.body.classList.contains("no-highlight")) {
+      if (hlEl.innerHTML) hlEl.innerHTML = "";
+      return;
+    }
     hlEl.innerHTML = highlightCode(codeEl.value);
     hlEl.scrollTop = codeEl.scrollTop;
     hlEl.scrollLeft = codeEl.scrollLeft;
@@ -331,7 +338,7 @@
     const lines = codeEl.value.split("\n").length;
     lineNums.textContent = Array.from({ length: lines }, (_, i) => i + 1).join("\n");
     syncStdinBar();
-    updateStats();
+    updateStats(lines);
     updateHighlight();
   }
 
@@ -550,11 +557,11 @@
       : global.I18n.t("python.timeSec", { v: (ms / 1000).toFixed(1) });
   }
 
-  function updateStats() {
+  function updateStats(lines) {
     if (!statsText || !codeEl) return;
     const value = codeEl.value;
     statsText.textContent = global.I18n.t("python.stats", {
-      lines: value.split("\n").length,
+      lines: lines || value.split("\n").length,
       chars: value.length
     });
   }
@@ -1630,10 +1637,13 @@
       exSel.dispatchEvent(new Event("qmresync"));
     }
     updateStats();
-    if (hlEl) hlEl.innerHTML = highlightCode(codeEl.value);
+    updateHighlight();
     const applyWrap = () => { codeEl.wrap = global.Settings.get("wordWrap") ? "soft" : "off"; };
     applyWrap();
-    document.addEventListener("settingschange", (e) => { if (e.detail.key === "wordWrap") applyWrap(); });
+    document.addEventListener("settingschange", (e) => {
+      if (e.detail.key === "wordWrap") applyWrap();
+      if (e.detail.key === "syntaxHighlight" || e.detail.key === "*") updateHighlight();
+    });
 
     let editRaf = 0;
     codeEl.addEventListener("input", (e) => {
@@ -1642,8 +1652,7 @@
       if (e.isTrusted) setOrigin(ORIGIN.OWN, null);
       /* підсвітка всього документа на кожен символ нестерпна на великих
          програмах — злихаємо всі правки в один кадр rAF */
-      if (!editRaf) editRaf = requestAnimationFrame(() => { editRaf = 0; updateLineNumbers(); });
-      showAutocomplete();
+      if (!editRaf) editRaf = requestAnimationFrame(() => { editRaf = 0; updateLineNumbers(); showAutocomplete(); });
     });
     codeEl.addEventListener("scroll", () => {
       lineNums.scrollTop = codeEl.scrollTop;

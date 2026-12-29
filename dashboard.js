@@ -94,7 +94,7 @@
     d.p += points;
     d[kind] = (d[kind] || 0) + 1;
     saveState(s);
-    render();
+    renderSoon();
     return s;
   }
 
@@ -339,8 +339,18 @@
     const hosts = $$("[data-dash]");
     if (!hosts.length) return;
     hosts.forEach((host) => {
+      /* 26.12.214: дашборд у прихованому розділі не перемальовуємо — при
+           вході в нього все одно доганить routechange */
+      const view = host.closest(".view");
+      if (view && !view.classList.contains("active")) return;
       host.innerHTML = panel(host.getAttribute("data-dash") === "compact");
     });
+  }
+
+  let dashSoon = 0;
+  function renderSoon() {
+    clearTimeout(dashSoon);
+    dashSoon = setTimeout(() => { dashSoon = 0; try { render(); } catch (e) { /* не критично */ } }, 200);
   }
 
   /* ---------- Події ---------- */
@@ -394,11 +404,7 @@
       award("k", "k:" + d.id, d.points || AW.maker);
     });
     document.addEventListener("langchange", () => { try { render(); } catch (e) { console.warn("dashboard langchange", e); } });
-    let dashTimer = 0;
-    document.addEventListener("routechange", () => {
-      clearTimeout(dashTimer);
-      dashTimer = setTimeout(() => { try { render(); } catch (e) { /* не критично */ } }, 120);
-    });
+    document.addEventListener("routechange", () => renderSoon());
   }
 
   let ready = false;
