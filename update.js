@@ -3,10 +3,50 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.188";
+  const VERSION = "26.12.196";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.196": {
+      uk: ["📮 Очеревий фідбек більше не губиться при ліміті 429: такий звіт повертається у чергу замість тихого «відправлено»"],
+      en: ["📮 Queued feedback no longer vanishes on a 429 rate-limit — the report goes back to the queue instead of silently 'sending'"],
+      tr: ["📮 Kuyruktaki geri bildirim 429 limitinde kaybolmuyor — rapor sessizce 'gönderilmek' yerine kuyruğa dönüyor"]
+    },
+    "26.12.195": {
+      uk: ["⏱ Помідоро в кабінеті вчителя: перемикання мови більше не лишає примарні таймери, що згодом дзвенять «готово»"],
+      en: ["⏱ The teacher-room Pomodoro no longer leaves ghost timers behind after a language switch — no more fake 'done' chimes"],
+      tr: ["⏱ Öğretmen odası Pomodoro'sunda dil değişimi artık sahte 'bitti' sesleri çıkaran hayalet zamanlayıcılar bırakmıyor"]
+    },
+    "26.12.194": {
+      uk: ["📣 Щоденне нагадування бота бере до 300 чатів із кожного джерела, а не 300 на всіх — підписники не випадають із розсилки"],
+      en: ["📣 The bot's daily reminder now gathers up to 300 chats per source instead of 300 across all — subscribers no longer get cut off"],
+      tr: ["📣 Botun günlük hatırlatması artık kaynak başına 300 sohbet topluyor; abone listesi yolda kırılmıyor"]
+    },
+    "26.12.193": {
+      uk: ["🧩 Застаріла кнопка «Надіслати» у боті тепер каже, що чернетку втрачено, й відкриває меню — замість вічного спіннера"],
+      en: ["🧩 A stale «Send» button in the bot now reports the lost draft and reopens the menu instead of spinning forever"],
+      tr: ["🧩 Botta bayat «Gönder» düğmesi artık taslağın kaybolduğunu söylüyor ve sonsuz dönen tekerlek yerine menüyü açıyor"]
+    },
+    "26.12.192": {
+      uk: ["🌐 Помилки воркера 413/500 несуть CORS-заголовки: сайт показує справжню причину, а не абстрактне «немає мережі»"],
+      en: ["🌐 Worker 413/500 errors now carry CORS headers, so the site surfaces the real failure instead of a generic network error"],
+      tr: ["🌐 Worker 413/500 hataları artık CORS başlıkları taşıyor; site gerçek nedensi gösteriyor, muğlak 'ağ yok' değil"]
+    },
+    "26.12.191": {
+      uk: ["🗳 Опитування бота: голоси за неіснуючі варіанти більше не псують відсотки, а кліки мають швидкісний ліміт"],
+      en: ["🗳 Bot polls: votes for nonexistent options can no longer skew the percentages, and vote clicks are rate-limited"],
+      tr: ["🗳 Bot anketlerinde olmayan şıklara oy yüzdeleri bozamıyor, oy tıklamaları artık hız sınırlı"]
+    },
+    "26.12.190": {
+      uk: ["⚙️ Дробовий ?limit= у галереї завдань і фідбеці адміна округлюється до цілого — пагінація передбачувана"],
+      en: ["⚙️ Fractional ?limit= values in the task gallery and admin feedback are floored to whole pages — predictable pagination"],
+      tr: ["⚙️ Görev galerisi ve yönetici geri bildiriminde ondalık ?limit= değerleri tam sayfaya yuvarlanıyor"]
+    },
+    "26.12.189": {
+      uk: ["📸 Зміна категорії відгуку в боті більше не чіпляє старий скриншот до нової теми — чернетка очищується"],
+      en: ["📸 Switching the feedback category in the bot no longer re-attaches the old screenshot to the new topic — the draft resets its photo"],
+      tr: ["📸 Botta geri bildirim kategorisini değiştirmek eski ekran görüntüsünü yeni konuya yapıştırmıyor — taslak fotoğrafı sıfırlanıyor"]
+    },
     "26.12.188": {
       uk: ["🔥 Стрік тепер росте максимум на один за день: повторні синки в той самий день більше не накручують рекорд"],
       en: ["🔥 Streaks now grow at most once per day — repeated same-day syncs can no longer inflate the record"],

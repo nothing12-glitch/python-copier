@@ -78,7 +78,7 @@
       const left = [];
       for (let i = 0; i < list.length; i++) {
         const r = await post("/api/feedback", list[i]);
-        const ok = r.net && r.status < 500;
+        const ok = r.net && r.status < 500 && r.status !== 429;
         if (!ok) left.push(list[i]);
         if (!r.net) {
           /* зв'язок зник — решту хвоста теж кладемо назад, інакше qWrite
@@ -196,7 +196,7 @@
       busy = false;
       send.disabled = false;
       let clear = false;
-      if (!r.net || r.status >= 500) {
+      if (!r.net || r.status >= 500 || r.status === 429) {
         qPush(item);
         say(t("feedback.queued"));
         clear = true;

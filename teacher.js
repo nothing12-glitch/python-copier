@@ -171,11 +171,13 @@
   }
 
   /* ---------- 4) Помідоро ---------- */
+  let pomoTimer = null;
   function renderPomo(force) {
     const box = document.getElementById("pomoBox");
     if (!box) return;
     if (box.dataset.rendered === "1" && !force) return;  // захист від подвійного рендеру
     box.dataset.rendered = "1";
+    if (pomoTimer) { clearInterval(pomoTimer); pomoTimer = null; }
     box.innerHTML = "";
 
     const MODES = [
@@ -183,7 +185,7 @@
       ["short", t("pomo.short"), 5 * 60],
       ["long", t("pomo.long"), 15 * 60]
     ];
-    let current = MODES[0], left = current[2], timer = null;
+    let current = MODES[0], left = current[2];
 
     const wrap = document.createElement("div"); wrap.className = "pomo";
     const ring = document.createElement("div"); ring.className = "pomo-ring";
@@ -229,9 +231,9 @@
       }
       draw();
     }
-    function start() { if (timer) return; timer = setInterval(tick, 1000); startBtn.textContent = t("pomo.pause"); }
-    function stop() { clearInterval(timer); timer = null; startBtn.textContent = t("pomo.start"); }
-    startBtn.onclick = () => { if (timer) stop(); else start(); };
+    function start() { if (pomoTimer) return; pomoTimer = setInterval(tick, 1000); startBtn.textContent = t("pomo.pause"); }
+    function stop() { clearInterval(pomoTimer); pomoTimer = null; startBtn.textContent = t("pomo.start"); }
+    startBtn.onclick = () => { if (pomoTimer) stop(); else start(); };
     resetBtn.onclick = () => { stop(); left = current[2]; draw(); };
     stop(); draw();
   }

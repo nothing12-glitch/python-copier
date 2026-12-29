@@ -106,7 +106,8 @@ const TG_L = {
     thAsk: "Напиши відповідь розробнику (або /cancel).",
     thSent: "Відповідь передано розробнику ✅",
     pollVoted: "Голос зараховано ✅",
-    pollClosedMsg: "Це опитування вже завершено 🙈"
+    pollClosedMsg: "Це опитування вже завершено 🙈",
+    draftLostMsg: "Чернетку втрачено — почни спочатку 🙈"
   },
   en: {
     langAsk: "Hi! I'm the Python Copier feedback bot 🐍\nChoose your survey language:",
@@ -191,7 +192,8 @@ const TG_L = {
     thAsk: "Write your reply to the developer (or /cancel).",
     thSent: "Your reply has been delivered to the developer ✅",
     pollVoted: "Vote counted ✅",
-    pollClosedMsg: "This poll is already closed 🙈"
+    pollClosedMsg: "This poll is already closed 🙈",
+    draftLostMsg: "The draft is gone — please start again 🙈"
   },
   tr: {
     langAsk: "Merhaba! Ben Python Copier geri bildirim botuyum 🐍\nAnket dilini seç:",
@@ -276,7 +278,8 @@ const TG_L = {
     thAsk: "Geliştiriciye yanıtını yaz (ya da /cancel).",
     thSent: "Yanıtın geliştiriciye iletildi ✅",
     pollVoted: "Oy sayıldı ✅",
-    pollClosedMsg: "Bu anket zaten kapandı 🙈"
+    pollClosedMsg: "Bu anket zaten kapandı 🙈",
+    draftLostMsg: "Taslak kaybolmuş — lütfen yeniden başla 🙈"
   }
 };
 const L = (lang) => TG_L[TG_LANGS.includes(lang) ? lang : "uk"];
@@ -1066,8 +1069,9 @@ async function dailyReminder(env) {
   const day = dayKey();
   const [rows, done, langs] = await Promise.all([
     env.DB.prepare(
-      "SELECT chat_id FROM tg_sub WHERE off = 0" +
-      " UNION SELECT chat_id FROM tg_daily UNION SELECT chat_id FROM tg_quiz LIMIT 300"
+      "SELECT chat_id FROM (SELECT chat_id FROM tg_sub WHERE off = 0 LIMIT 300)" +
+      " UNION SELECT chat_id FROM (SELECT chat_id FROM tg_daily LIMIT 300)" +
+      " UNION SELECT chat_id FROM (SELECT chat_id FROM tg_quiz LIMIT 300)"
     ).all(),
     env.DB.prepare("SELECT chat_id FROM tg_daily WHERE day = ? AND won = 1").bind(day).all(),
     tgLangMap(env)
@@ -1095,8 +1099,9 @@ async function nyeAnnounce(env) {
   if (!env.TG_BOT_TOKEN || dayKey() !== "2026-12-31") return 0;
   const [rows, langs] = await Promise.all([
     env.DB.prepare(
-      "SELECT chat_id FROM tg_sub WHERE off = 0" +
-      " UNION SELECT chat_id FROM tg_daily UNION SELECT chat_id FROM tg_quiz LIMIT 300"
+      "SELECT chat_id FROM (SELECT chat_id FROM tg_sub WHERE off = 0 LIMIT 300)" +
+      " UNION SELECT chat_id FROM (SELECT chat_id FROM tg_daily LIMIT 300)" +
+      " UNION SELECT chat_id FROM (SELECT chat_id FROM tg_quiz LIMIT 300)"
     ).all(),
     tgLangMap(env)
   ]);
@@ -1773,6 +1778,9 @@ async function tgPollVote(env, cq, pid, idx) {
   const t = L((await tgLangGet(env, chatId)) || "uk");
   const poll = await env.DB.prepare("SELECT * FROM tg_poll WHERE id = ?").bind(pid).first();
   if (!poll) return;
+  let opts = [];
+  try { opts = JSON.parse(poll.opts || "[]"); } catch (e) { opts = []; }
+  if (!Number.isInteger(idx) || idx < 0 || idx >= opts.length) return;
   if (poll.closed) {
     await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: t.pollClosedMsg });
     return;
@@ -1829,13 +1837,13 @@ async function tgDraftGet(env, chatId) {
   return d;
 }
 
-async function tgDraftPut(env, chatId, cat, body, stage, photo) {
+async function tgDraftPut(env, chatId, cat, body, stage, photo, clearPhoto) {
   const ph = photo === undefined ? null : photo;
   await env.DB.prepare(
     "INSERT INTO tg_draft (chat_id, cat, body, stage, updated, photo) VALUES (?, ?, ?, ?, ?, ?)" +
     " ON CONFLICT(chat_id) DO UPDATE SET cat = excluded.cat, body = excluded.body," +
     " stage = excluded.stage, updated = excluded.updated," +
-    " photo = COALESCE(excluded.photo, tg_draft.photo)"
+    " photo = " + (clearPhoto ? "NULL" : "COALESCE(excluded.photo, tg_draft.photo)")
   ).bind(chatId, cat, body, stage, now(), ph).run();
 }
 
@@ -1878,7 +1886,7 @@ async function tgFinalize(env, from, chatId, cat, body, email, ownerExtra, lang 
 async function tgRateSite(env, chatId, mid, n, cqId) {
   const t = L((await tgLangGet(env, chatId)) || "uk");
   const stars = "⭐".repeat(n);
-  await tgDraftPut(env, chatId, "rating", String(n), 3);
+  await tgDraftPut(env, chatId, "rating", String(n), 3, null, true);
   await tgCall(env, "editMessageReplyMarkup", {
     chat_id: chatId, message_id: mid,
     reply_markup: { inline_keyboard: [[{ text: t.yourRate.replace("{stars}", stars).replace("{n}", String(n)), callback_data: "noop" }]] }
@@ -1956,7 +1964,11 @@ async function handleFbFormCallback(env, cq) {
   }
   /* Голос в опитуванні */
   const pv = data.match(/^pv:(\d+):(\d)$/);
-  if (pv) { await tgPollVote(env, cq, Number(pv[1]), Number(pv[2])); return; }
+  if (pv) {
+    if (tooMany("tgpv:" + chatId, 20, 60)) return;
+    await tgPollVote(env, cq, Number(pv[1]), Number(pv[2]));
+    return;
+  }
   /* «💬 Відповісти» у «Моїх відгуках» — відкрити діалог із розробником */
   const th = data.match(/^th:(\d+)$/);
   if (th) {
@@ -1982,7 +1994,7 @@ async function handleFbFormCallback(env, cq) {
   }
   const fc = data.match(/^fc:(bug|idea|thanks|question)$/);
   if (fc) {
-    await tgDraftPut(env, chatId, fc[1], "", 1);
+    await tgDraftPut(env, chatId, fc[1], "", 1, null, true);
     await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: t.chosen });
     await tgCall(env, "sendMessage", { chat_id: chatId, text: t.writeBody });
     return;
@@ -1991,6 +2003,9 @@ async function handleFbFormCallback(env, cq) {
     const d = await tgDraftGet(env, chatId);
     if (d && d.stage === 2) {
       await tgFinalize(env, cq.from || {}, chatId, d.cat, d.body, "", "", lang, d.photo);
+    } else {
+      await tgCall(env, "answerCallbackQuery", { callback_query_id: cq.id, text: t.draftLostMsg, show_alert: true });
+      await tgStartMenu(env, chatId);
     }
   }
 }
@@ -2597,7 +2612,7 @@ async function handle2(request, env, ctx) {
     const args = [];
     if (q) { where.push("title LIKE ?"); args.push(`%${q.replace(/[%_]/g, "")}%`); }
     if (author) { where.push("handle = ?"); args.push(author); }
-    const limit = Math.max(1, Math.min(50, Number(url.searchParams.get("limit")) || 24));
+    const limit = Math.max(1, Math.min(50, Math.floor(Number(url.searchParams.get("limit")) || 24)));
     const rows = await env.DB.prepare(
       `SELECT code, name, title, created, hits FROM task ${where.length ? "WHERE " + where.join(" AND ") : ""}
        ORDER BY created DESC LIMIT ${limit}`
@@ -2655,7 +2670,7 @@ async function handle2(request, env, ctx) {
     if (!isAdmin(env, handle)) return withCors(json({ ok: false, code: "auth" }, 401));
     if (tooMany(ip, 120, 60)) return withCors(json({ ok: false, code: "slow" }, 429));
     await ensureSchema(env);
-    const limit = Math.max(1, Math.min(100, Number(url.searchParams.get("limit")) || 50));
+    const limit = Math.max(1, Math.min(100, Math.floor(Number(url.searchParams.get("limit")) || 50)));
     const offset = Math.max(0, Math.floor(Number(url.searchParams.get("offset")) || 0));
     const where = url.searchParams.get("unread") === "1" ? " WHERE is_read = 0" : "";
     const [rows, stats] = await Promise.all([
@@ -2787,9 +2802,16 @@ export default {
     try {
       return await handle2(request, env, ctx);
     } catch (err) {
-      if (err instanceof TooBig) return json({ ok: false, code: "big" }, 413);
+      const cors = {};
+      const origin = request.headers.get("origin");
+      if (allowsOrigin(env, origin)) {
+        cors["access-control-allow-origin"] = origin;
+        cors["access-control-allow-credentials"] = "true";
+        cors["vary"] = "Origin";
+      }
+      if (err instanceof TooBig) return json({ ok: false, code: "big" }, 413, cors);
       console.error("worker error:", err && err.message);
-      return json({ ok: false, code: "server" }, 500);
+      return json({ ok: false, code: "server" }, 500, cors);
     }
   },
 
