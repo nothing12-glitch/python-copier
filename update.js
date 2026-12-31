@@ -3,10 +3,24 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.220";
+  const VERSION = "26.12.221";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.221": {
+      uk: [
+        "🎆 З Новим Роком! Це останнє оновлення 2026 року. Дякую, що вчилися, грали й ламали Python разом — після свят повернемось із новими фішками!",
+        "📮 Черга відгуків більше не тримає таймер, коли вона порожня — так закрито останній пункт цьогорічного аудиту"
+      ],
+      en: [
+        "🎆 Happy New Year! This is the last update of 2026. Thank you for learning, playing and breaking Python together — new features come after the holidays!",
+        "📮 The feedback queue no longer keeps a timer running while it is empty — closing the last item of this year's audit"
+      ],
+      tr: [
+        "🎆 Yeni Yılınız kutlu olsun! Bu, 2026'nın son güncellemesi. Birlikte öğrenip Python'u bozduğunuz için teşekkürler — tatilden sonra yeni özelliklerle dönüyoruz!",
+        "📮 Geri bildirim kuyruğu boşken artık zamanlayıcı çalıştırmıyor — bu yılın denetimindeki son madde de kapandı"
+      ]
+    },
     "26.12.220": {
       uk: [
         "🧠 Досягнення: старий запис статистики без нових полів більше не ламає трекінг — недостаючі поля доповнюються автоматично",

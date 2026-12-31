@@ -66,6 +66,19 @@
     const list = qRead().filter((x) => Date.now() - (x.at || 0) < 30 * 864e5);
     list.push(item);
     qWrite(list);
+    armTimer();
+  }
+
+  /* 26.12.221: таймер прокидався щохвилини й читав сховище навіть на
+     порожній черзі — тепер він живе, лише поки в черзі є що відправляти */
+  let qTimer = 0;
+  function armTimer() {
+    if (qRead().length) {
+      if (!qTimer) qTimer = setInterval(() => { if (qRead().length) flush(); else armTimer(); }, 60000);
+    } else if (qTimer) {
+      clearInterval(qTimer);
+      qTimer = 0;
+    }
   }
 
   let flushing = false;
@@ -91,6 +104,7 @@
       if (!left.length) say(t("feedback.sent"));
     } finally {
       flushing = false;
+      armTimer();
     }
   }
 
@@ -413,7 +427,7 @@
       if (location.hash === "#feedback") onEnter();
     });
     if (location.hash === "#feedback") onEnter();
-    setInterval(() => { if (qRead().length) flush(); }, 60000);
+    armTimer();
   }
 
   document.addEventListener("DOMContentLoaded", init);
