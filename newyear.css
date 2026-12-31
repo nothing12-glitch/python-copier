@@ -123,3 +123,38 @@ body.reduce-motion .ny-core { opacity: .9; }
   .ny-sway { animation: none; }
   .ny-hat { filter: none; }
 }
+
+/* ---------- велике привітання 26.12.222 ---------- */
+.ny-greet {
+  position: fixed; inset: 0; z-index: 99997;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2.4vmin; padding: 4vmin; text-align: center;
+  background: radial-gradient(120% 90% at 50% 18%, rgba(34, 20, 78, .94), rgba(5, 3, 15, .97));
+  animation: nyGreetIn .4s ease-out both;
+}
+.ny-greet > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ny-g-year, .ny-g-title, .ny-g-sub, .ny-g-note, .ny-g-btn { position: relative; }
+.ny-g-year {
+  font-size: clamp(88px, 22vw, 280px); font-weight: 900; line-height: .95;
+  background: linear-gradient(115deg, #ffd76a, #ff6ec7 35%, #7c5cff 65%, #4ad9ff);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 42px rgba(124, 92, 255, .55));
+  animation: nyGreetPop 1s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+.ny-g-title {
+  font-size: clamp(28px, 8vw, 76px); font-weight: 900; color: #fff;
+  text-shadow: 0 0 18px rgba(255, 215, 106, .8), 0 0 60px rgba(255, 110, 199, .5);
+  animation: nyGreetPop 1s .2s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+.ny-g-sub { font-size: clamp(15px, 3vw, 26px); color: #e8e2ff; max-width: 30ch; animation: nyGreetFade 1.2s .5s both; }
+.ny-g-note { font-size: clamp(13px, 2.4vw, 20px); color: #a89cd8; max-width: 34ch; animation: nyGreetFade 1.2s .8s both; }
+.ny-g-btn { margin-top: 2vmin; min-width: 160px; animation: nyGreetFade 1.2s 1.1s both; }
+@keyframes nyGreetIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nyGreetPop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes nyGreetFade { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ny-greet, .ny-g-year, .ny-g-title, .ny-g-sub, .ny-g-note, .ny-g-btn { animation: none; }
+}
+/* «Менше анімацій» у застунку — теж статично (ny-static вмикає refresh) */
+body.ny-static .ny-greet, body.ny-static .ny-g-year, body.ny-static .ny-g-title,
+body.ny-static .ny-g-sub, body.ny-static .ny-g-note, body.ny-static .ny-g-btn { animation: none; }

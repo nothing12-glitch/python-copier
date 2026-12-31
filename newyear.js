@@ -345,6 +345,8 @@
     widget.addEventListener("click", (e) => {
       const em = e.target.closest(".ny-cd-emoji");
       if (em) burstAt(e.clientX, e.clientY);
+      /* 26.12.222: 🎉 відліку після Нового року відновлює велике привітання */
+      if (em && Date.now() >= TARGET) showGreet();
     });
     if (!langBound) {
       langBound = true;
@@ -414,6 +416,112 @@
     if (!timer && Date.now() < CELEBRATE_UNTIL) timer = setInterval(renderCountdown, 1000);
   }
 
+  /* ---------- велике привітання (26.12.222) ---------- */
+  /* З 1 січня привітання розкривається на весь екран — великий рік,
+     подяка і власний салют на canvas. Раз на сезон (app.nyGreet.<рік>),
+     потім відновлюється кліком по 🎉 на відліку. */
+  const GYEAR = new Date(TARGET).getFullYear();
+  let greetEl = null, greetRaf = 0, greetLate = 0;
+
+  function greetSeen() {
+    try { return localStorage.getItem("app.nyGreet." + GYEAR) === "1"; } catch (e) { return true; }
+  }
+
+  function greetWants() {
+    const now = Date.now();
+    return now >= TARGET && now < CELEBRATE_UNTIL && inSeason(new Date(now)) && !greetSeen();
+  }
+
+  function greetFx() {
+    const cv = greetEl.querySelector("#nyGreetFx");
+    if (!cv || !snowWant()) return; /* сніг вимкнено — привітання статичне */
+    const g = cv.getContext("2d");
+    if (!g) return;
+    const FW = cv.width = cv.clientWidth || innerWidth;
+    const FH = cv.height = cv.clientHeight || innerHeight;
+    const FXC = ["#ffd76a", "#ff6ec7", "#7c5cff", "#4ad9ff", "#6bff8e", "#ff4a5e"];
+    const rockets = [], parts = [];
+    let last = 0, since = 1e9;
+    function tick(now) {
+      greetRaf = requestAnimationFrame(tick);
+      if (document.hidden) return;
+      if (now - last < 33) return; /* 30 к/с — як сніжок */
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      g.clearRect(0, 0, FW, FH);
+      since += dt * 1000;
+      if (since > 700) {
+        since = 0;
+        rockets.push({
+          x: FW * (0.15 + Math.random() * 0.7), y: FH + 6,
+          vy: -(FH * (0.9 + Math.random() * 0.4)), ty: FH * (0.12 + Math.random() * 0.3),
+          c: FXC[(Math.random() * FXC.length) | 0]
+        });
+      }
+      g.globalCompositeOperation = "lighter";
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.y += r.vy * dt;
+        g.fillStyle = r.c;
+        g.beginPath(); g.arc(r.x, r.y, 2.2, 0, 6.2832); g.fill();
+        if (r.y <= r.ty) {
+          rockets.splice(i, 1);
+          const n = COARSE ? 40 : 70;
+          for (let k = 0; k < n; k++) {
+            const a = Math.random() * 6.2832, v = 90 + Math.random() * 320;
+            parts.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c: r.c, rr: 1 + Math.random() * 2 });
+          }
+        }
+      }
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+        p.life -= dt * 1.1;
+        if (p.life <= 0) { parts.splice(i, 1); continue; }
+        p.vy += 260 * dt;
+        p.vx *= Math.pow(0.35, dt); p.vy *= Math.pow(0.35, dt);
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        g.globalAlpha = Math.max(0, p.life);
+        g.fillStyle = p.c;
+        g.beginPath(); g.arc(p.x, p.y, p.rr * p.life + 0.4, 0, 6.2832); g.fill();
+      }
+      g.globalAlpha = 1;
+      g.globalCompositeOperation = "source-over";
+    }
+    greetRaf = requestAnimationFrame(tick);
+  }
+
+  function showGreet() {
+    if (greetEl || !inSeason()) return;
+    const y = GYEAR, p = y - 1;
+    greetEl = document.createElement("div");
+    greetEl.id = "nyGreet";
+    greetEl.className = "ny-greet";
+    greetEl.innerHTML =
+      '<canvas id="nyGreetFx" aria-hidden="true"></canvas>' +
+      '<div class="ny-g-year">' + y + "</div>" +
+      '<div class="ny-g-title"></div>' +
+      '<div class="ny-g-sub"></div>' +
+      '<div class="ny-g-note"></div>' +
+      '<button type="button" class="btn contained ny-g-btn" id="nyGreetBtn"></button>';
+    greetEl.querySelector(".ny-g-title").textContent = t("ny.greetTitle", { y });
+    greetEl.querySelector(".ny-g-sub").textContent = t("ny.greetSub", { p });
+    greetEl.querySelector(".ny-g-note").textContent = t("ny.greetNote");
+    greetEl.querySelector("#nyGreetBtn").textContent = t("ny.greetBtn");
+    function onKey(ev) { if (ev.key === "Escape") closeGreet(); }
+    function closeGreet() {
+      cancelAnimationFrame(greetRaf);
+      greetRaf = 0;
+      try { localStorage.setItem("app.nyGreet." + GYEAR, "1"); } catch (e) { /* приватний режим — не запам'ятаємо */ }
+      document.removeEventListener("keydown", onKey);
+      greetEl.remove();
+      greetEl = null;
+    }
+    greetEl.querySelector("#nyGreetBtn").addEventListener("click", closeGreet);
+    document.addEventListener("keydown", onKey);
+    document.body.appendChild(greetEl);
+    greetFx();
+  }
+
   /* ---------- ініціалізація ---------- */
 
   function refresh() {
@@ -425,6 +533,9 @@
   function init() {
     refresh();
     applyCountdown();
+    /* 26.12.222: велике привітання — раз на сезон, коли сплеш уже згас */
+    clearTimeout(greetLate);
+    greetLate = setTimeout(() => { if (greetWants()) showGreet(); }, 1600);
     /* Людина може перемкнути reduceMotion у налаштуваннях — реагуємо одразу */
     document.addEventListener("settingschange", refresh);
     /* Навігація перебудовується при зміні мови — шапочки можуть зникнути,
@@ -434,5 +545,5 @@
     console.info("[newyear.js] ready, season:", inSeason());
   }
 
-  global.NewYear = { init, refresh, inSeason, TARGET };
+  global.NewYear = { init, refresh, inSeason, TARGET, greet: showGreet };
 })(window);

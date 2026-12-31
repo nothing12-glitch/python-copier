@@ -3,10 +3,24 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.221";
+  const VERSION = "26.12.222";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.222": {
+      uk: [
+        "🎇 Ще одна передсвяткова фішка: велике привітання з Новим Роком просто в застосунку — розкриється 1 січня з власним салютіком на весь екран",
+        "🎉 Після свят привітання не губиться: клік по 🎉 на відліку знову його відкриває; «Ура!» або Escape — закривають"
+      ],
+      en: [
+        "🎇 One more pre-holiday treat: a full-screen New Year greeting inside the app — it unfurls on Jan 1 with its own fireworks",
+        "🎉 After the holidays it never gets lost: clicking the 🎉 on the countdown reopens it; «Cheers!» or Escape close it"
+      ],
+      tr: [
+        "🎇 Bir tatil sürprizi daha: uygulamanın içinde tam ekran Yeni Yıl kutlaması — 1 Ocak'ta kendi havai fişekleriyle açılacak",
+        "🎉 Tatilden sonra kaybolmaz: geri sayımdaki 🎉 simgesine tıklayınca yeniden açılır; «Şerefe!» veya Escape kapatır"
+      ]
+    },
     "26.12.221": {
       uk: [
         "🎆 З Новим Роком! Це останнє оновлення 2026 року. Дякую, що вчилися, грали й ламали Python разом — після свят повернемось із новими фішками!",
