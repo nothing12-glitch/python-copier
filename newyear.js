@@ -421,7 +421,7 @@
      подяка і власний салют на canvas. Раз на сезон (app.nyGreet.<рік>),
      потім відновлюється кліком по 🎉 на відліку. */
   const GYEAR = new Date(TARGET).getFullYear();
-  let greetEl = null, greetRaf = 0, greetLate = 0;
+  let greetEl = null, greetRaf = 0, greetLate = 0, greetWake = 0;
 
   function greetSeen() {
     try { return localStorage.getItem("app.nyGreet." + GYEAR) === "1"; } catch (e) { return true; }
@@ -490,6 +490,11 @@
     greetRaf = requestAnimationFrame(tick);
   }
 
+  /* 26.12.223: вкладка, відкрита ще до півночі, теж дочекується свята */
+  function onGreetVisible() {
+    if (!document.hidden && greetWants()) showGreet();
+  }
+
   function showGreet() {
     if (greetEl || !inSeason()) return;
     const y = GYEAR, p = y - 1;
@@ -536,6 +541,14 @@
     /* 26.12.222: велике привітання — раз на сезон, коли сплеш уже згас */
     clearTimeout(greetLate);
     greetLate = setTimeout(() => { if (greetWants()) showGreet(); }, 1600);
+    /* 26.12.223: прокинутися точно після півночі, якщо вкладка живе з вечора,
+       і ще раз перевірити, коли вкладки повертається на передній план */
+    const gNow = Date.now();
+    if (gNow < TARGET && inSeason()) {
+      clearTimeout(greetWake);
+      greetWake = setTimeout(() => { if (greetWants()) showGreet(); }, TARGET - gNow + 1700);
+    }
+    document.addEventListener("visibilitychange", onGreetVisible);
     /* Людина може перемкнути reduceMotion у налаштуваннях — реагуємо одразу */
     document.addEventListener("settingschange", refresh);
     /* Навігація перебудовується при зміні мови — шапочки можуть зникнути,
