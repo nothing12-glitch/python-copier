@@ -3,10 +3,21 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.223";
+  const VERSION = "26.12.224";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.224": {
+      uk: [
+        "🎁 Посередині з'явилась кнопка-подарунок «Відкрий мене» — натисни, й новорічне привітання розкриється знову, скільки завгодно разів"
+      ],
+      en: [
+        "🎁 A gift button «Open me» now sits in the middle — tap it and the New Year greeting unfurls again, as many times as you like"
+      ],
+      tr: [
+        "🎁 Ortada bir «Beni aç» hediye düğmesi belirdi — dokun, Yeni Yıl kutlaması istediğin kadar yeniden açılsın"
+      ]
+    },
     "26.12.223": {
       uk: [
         "🕛 Вкладка, відкрита ще з 31 грудня, тепер сама дочекається півночі й розкриє новорічне привітання — а повернення на вкладку ще раз перевірить"

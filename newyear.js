@@ -421,7 +421,7 @@
      подяка і власний салют на canvas. Раз на сезон (app.nyGreet.<рік>),
      потім відновлюється кліком по 🎉 на відліку. */
   const GYEAR = new Date(TARGET).getFullYear();
-  let greetEl = null, greetRaf = 0, greetLate = 0, greetWake = 0;
+  let greetEl = null, greetRaf = 0, greetLate = 0, greetWake = 0, teaserEl = null;
 
   function greetSeen() {
     try { return localStorage.getItem("app.nyGreet." + GYEAR) === "1"; } catch (e) { return true; }
@@ -491,12 +491,41 @@
   }
 
   /* 26.12.223: вкладка, відкрита ще до півночі, теж дочекується свята */
+  function greetWindow() {
+    const now = Date.now();
+    return now >= TARGET && now < CELEBRATE_UNTIL && inSeason(new Date(now));
+  }
+
+  /* 26.12.224: кнопка-«подарунок» посередині екрана — розкриває привітання
+     вручну, навіть якщо автопоказ уже був (або вкладка чекала півночі) */
+  function buildTeaser() {
+    if (teaserEl || !greetWindow()) return;
+    teaserEl = document.createElement("button");
+    teaserEl.type = "button";
+    teaserEl.id = "nyGreetTeaser";
+    teaserEl.className = "ny-greet-teaser";
+    teaserEl.innerHTML = '<span class="ny-gift">🎁</span><span class="ny-g-teaser-txt"></span>';
+    teaserEl.querySelector(".ny-g-teaser-txt").textContent = t("ny.greetOpen");
+    teaserEl.addEventListener("click", () => {
+      hideTeaser();
+      showGreet();
+    });
+    document.body.appendChild(teaserEl);
+  }
+
+  function hideTeaser() {
+    if (teaserEl) { teaserEl.remove(); teaserEl = null; }
+  }
+
   function onGreetVisible() {
-    if (!document.hidden && greetWants()) showGreet();
+    if (document.hidden) return;
+    if (greetWants()) showGreet();
+    else buildTeaser();
   }
 
   function showGreet() {
     if (greetEl || !inSeason()) return;
+    hideTeaser();
     const y = GYEAR, p = y - 1;
     greetEl = document.createElement("div");
     greetEl.id = "nyGreet";
@@ -520,6 +549,7 @@
       document.removeEventListener("keydown", onKey);
       greetEl.remove();
       greetEl = null;
+      if (greetWindow()) buildTeaser();
     }
     greetEl.querySelector("#nyGreetBtn").addEventListener("click", closeGreet);
     document.addEventListener("keydown", onKey);
@@ -540,15 +570,17 @@
     applyCountdown();
     /* 26.12.222: велике привітання — раз на сезон, коли сплеш уже згас */
     clearTimeout(greetLate);
-    greetLate = setTimeout(() => { if (greetWants()) showGreet(); }, 1600);
+    greetLate = setTimeout(() => { if (greetWants()) showGreet(); else buildTeaser(); }, 1600);
     /* 26.12.223: прокинутися точно після півночі, якщо вкладка живе з вечора,
        і ще раз перевірити, коли вкладки повертається на передній план */
     const gNow = Date.now();
     if (gNow < TARGET && inSeason()) {
       clearTimeout(greetWake);
-      greetWake = setTimeout(() => { if (greetWants()) showGreet(); }, TARGET - gNow + 1700);
+      greetWake = setTimeout(() => { if (greetWants()) showGreet(); else buildTeaser(); }, TARGET - gNow + 1700);
     }
     document.addEventListener("visibilitychange", onGreetVisible);
+    /* 26.12.224: уже бачив привітання — лишаємо кнопку-подарунок по центру */
+    if (greetSeen()) buildTeaser();
     /* Людина може перемкнути reduceMotion у налаштуваннях — реагуємо одразу */
     document.addEventListener("settingschange", refresh);
     /* Навігація перебудовується при зміні мови — шапочки можуть зникнути,
