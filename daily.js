@@ -964,19 +964,19 @@
     applySortUI();
     const nyeFill = $("#nyeFill");
     if (nyeFill) {
-      const s0 = Date.parse("2026-12-22T00:00:00");
-      const s1 = Date.parse("2026-12-31T23:59:59");
+      const s0 = Date.parse("2026-12-22T00:00:00+02:00");
+      const s1 = Date.parse("2026-12-31T23:59:59+02:00");
       const pct = Math.max(0, Math.min(100, Math.round(((Date.now() - s0) / (s1 - s0)) * 100)));
       nyeFill.style.width = pct + "%";
       const nyeTxt = $("#nyeSeason");
       if (nyeTxt) nyeTxt.textContent = t("nye.season", { p: pct });
     }
     const nyeEl = $("#nyeBanner");
-    if (nyeEl && Date.now() >= Date.parse("2027-01-01T00:00:00")) nyeEl.remove();
+    if (nyeEl && Date.now() >= ((global.NewYear && global.NewYear.TARGET) || Date.parse("2027-01-01T00:00:00+02:00"))) nyeEl.remove();
     const nyeCountEl = $("#nyeCount");
     if (nyeCountEl) {
       const tickNye = () => {
-        const ms = Date.parse("2027-01-01T00:00:00") - Date.now();
+        const ms = ((global.NewYear && global.NewYear.TARGET) || Date.parse("2027-01-01T00:00:00+02:00")) - Date.now();
         if (ms <= 0) { clearInterval(nyeTimer); nyeCountEl.remove(); return; }
         const d = Math.floor(ms / 864e5);
         const h = Math.floor(ms / 36e5) % 24;

@@ -9,7 +9,9 @@
 
   /* Ціль — 1 січня 2027, 00:00 за київським часом (UTC+2) */
   const TARGET = Date.parse("2027-01-01T00:00:00+02:00");
-  const CELEBRATE_UNTIL = Date.parse("2027-01-07T00:00:00+02:00");
+  /* 26.12.220: сезон триває весь 7-те включно (inSeason), тож і відлік
+     ховаємо лише з настанням 8 січня, а не опівночі сьомого */
+  const CELEBRATE_UNTIL = Date.parse("2027-01-08T00:00:00+02:00");
 
   const COLORS = ["#ff5d5d", "#ffd166", "#6ee76e", "#5db8ff", "#d0a3ff", "#ff9de2"];
 
@@ -208,7 +210,7 @@
   let sparks = []; /* короткі частинки «вибуху» — маленька родзинка до відліку */
 
   function burstAt(x, y) {
-    if (!canvas || motionOff()) return;
+    if (!canvas || !snowWant()) return; /* canvas існує лише коли сніг увімкнено; motionOff блокував би вибух і в примусовому режимі */
     for (let i = 0; i < 16; i++) {
       const a = Math.random() * Math.PI * 2, v = 90 + Math.random() * 170;
       sparks.push({
@@ -288,7 +290,16 @@
     ctx.globalAlpha = 1;
   }
 
-  function snowWant() { return inSeason() && !motionOff(); }
+  /* 26.12.218: «Сніжок» у налаштуваннях — auto (поважаємо менше анімацій),
+     on (сніг попри системне prefers-reduced-motion) або off */
+  function snowWant() {
+    if (!inSeason()) return false;
+    let mode = "auto";
+    try { mode = (global.Settings && global.Settings.get("snow")) || "auto"; } catch (e) { /* ще не ініціалізовані */ }
+    if (mode === "off") return false;
+    if (mode === "on") return true;
+    return !motionOff();
+  }
 
   /* Поки видимий сплеш-екран (z-index 99999), сніжок має бути поверх нього */
   function snowZ() {
@@ -423,5 +434,5 @@
     console.info("[newyear.js] ready, season:", inSeason());
   }
 
-  global.NewYear = { init, refresh, inSeason };
+  global.NewYear = { init, refresh, inSeason, TARGET };
 })(window);

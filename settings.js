@@ -7,7 +7,7 @@
     /* null = «людина ще не обирала»: тоді скло вмикається саме там, де
        пристрій Apple (iPhone, iPad), і лишається вимкненим на решті.
        Явні true/false поважаємо завжди. */
-    glass: null, reduceMotion: false, compact: false, fontSize: 14,
+    glass: null, reduceMotion: false, snow: "auto", compact: false, fontSize: 14,
     perf: "auto",
     deviceForm: "auto",
     mobileOs: "auto",
@@ -157,6 +157,8 @@
       { id: "bgAnimate", type: "switch", label: "set.bgAnimate" },
       { id: "glass", type: "switch", label: "set.glass", hideIf: () => !isGlassDevice() },
       { id: "reduceMotion", type: "switch", label: "set.reduceMotion" },
+      { id: "snow", type: "select", label: "set.snow", options: [
+        ["auto", "set.snowAuto"], ["on", "set.snowAlways"], ["off", "set.snowOff"]] },
       { id: "perf", type: "select", label: "set.perf", options: [
         ["auto", "set.perfAuto"], ["full", "set.perfFull"], ["light", "set.perfLight"] ] },
       { id: "deviceForm", type: "select", label: "set.deviceForm", options: [

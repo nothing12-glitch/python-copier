@@ -335,7 +335,15 @@
 
   /* ---------- Статистика ---------- */
   function getStats() {
-    try { return JSON.parse(localStorage.getItem(STATS_KEY)) || defaultStats(); }
+    /* 26.12.220: запис старішої форми (без нового масиву) раніше ламав
+       перший bumpStat і вимикав увесь трекінг досягнень до чищення сховища */
+    try {
+      const raw = JSON.parse(localStorage.getItem(STATS_KEY));
+      if (!raw || typeof raw !== "object") return defaultStats();
+      const s = Object.assign(defaultStats(), raw);
+      if (!s.records || typeof s.records !== "object") s.records = {};
+      return s;
+    }
     catch { return defaultStats(); }
   }
 

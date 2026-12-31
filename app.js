@@ -505,6 +505,9 @@
       const view = document.getElementById("view-profile");
       if (view && view.classList.contains("active")) { try { renderProfile(); } catch (e) {} }
     });
+    /* 26.12.220: onboarding сіяв profilechange, якого ніхто не слухав —
+       нік у шапці тепер оновлюється одразу після збереження імені */
+    document.addEventListener("profilechange", () => { try { renderProfile(); } catch (e) {} });
   }
 
   function bindProfileEdit() {

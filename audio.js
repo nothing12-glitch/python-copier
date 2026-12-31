@@ -404,7 +404,12 @@
   document.addEventListener("settingschange", (e) => {
     const k = e.detail && e.detail.key, v = e.detail && e.detail.value;
     if (k === "music") { if (v) { showPanel(true); resumeMusic(); } else { showPanel(false); pauseMusic(); } }
-    else if (k === "musicTrack") { playTrack(Number(v)); if (!musicOn()) showPanel(false); }
+    /* 26.12.220: вибір треку при вимкненій музиці раніше мовчки починав
+       грати; тепер запам'ятовуємо трек, а граємо лише якщо музика увімкнена */
+    else if (k === "musicTrack") {
+      if (musicOn()) playTrack(Number(v)); else cur = Number(v);
+      if (!musicOn()) showPanel(false);
+    }
     else if (k === "sfxVolume") setSfxVolume(v);
     else if (k === "musicVolume") setMusicVolume(v);
     else if (k === "*") {

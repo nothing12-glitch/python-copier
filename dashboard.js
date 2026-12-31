@@ -30,7 +30,7 @@
     { id: "glossary", ico: "menu_book", route: "glossary", key: "g", name: { uk: "Словник", en: "Glossary", tr: "Sözlük" } },
     { id: "exam", ico: "workspace_premium", route: "exam", key: "x", name: { uk: "Іспит", en: "Exam", tr: "Sınav" } },
     { id: "games", ico: "sports_esports", route: "games", key: "m", name: { uk: "Ігри", en: "Games", tr: "Oyunlar" } },
-    { id: "contest", ico: "timer", route: "tools", key: "c", name: { uk: "Змаг", en: "Contest", tr: "Yarışma" } },
+    { id: "contest", ico: "timer", route: "tasks", key: "c", name: { uk: "Змаг", en: "Contest", tr: "Yarışma" } },
     { id: "turtle", ico: "pets", route: "turtle", key: "u", name: { uk: "Черепашка", en: "Turtle", tr: "Kaplumbağa" } },
     { id: "maker", ico: "construction", route: "constructor", key: "k", name: { uk: "Конструктор", en: "Constructor", tr: "Kurucu" } },
     { id: "season", ico: "military_tech", route: "season", key: "z", name: { uk: "Сезон", en: "Season", tr: "Sezon" } }

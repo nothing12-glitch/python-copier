@@ -8,7 +8,7 @@
     installed: { uk: "Застосунок встановлено!", en: "App installed!", tr: "Uygulama kuruldu!" },
     manualInstall: {
       uk: "Натисни «⋮» або «Поділитися» → «Встановити застосунок»",
-      en: "Click «» or «Share» → «Install app»",
+      en: "Click «⋮» or «Share» → «Install app»",
       tr: "«⋮» veya «Paylaş» → «Uygulamayı yükle»"
     }
   };

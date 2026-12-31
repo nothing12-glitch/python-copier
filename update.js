@@ -3,10 +3,61 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.217";
+  const VERSION = "26.12.220";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.220": {
+      uk: [
+        "🧠 Досягнення: старий запис статистики без нових полів більше не ламає трекінг — недостаючі поля доповнюються автоматично",
+        "🎵 Вибір трека в налаштуваннях не вмикає музику, якщо вона вимкнена",
+        "🎄 Святочний відлік тепер живе весь 7 січня (раніше зникав опівночі сьомого), а обидва відліки на сайті рахують до київської півночі",
+        "👤 Ім'я в шапці оновлюється одразу після збереження ніка під час першого запуску"
+      ],
+      en: [
+        "🧠 Achievements: a stats record from an older version no longer breaks tracking — missing fields are filled in automatically",
+        "🎵 Picking a track in settings no longer starts music when it is off",
+        "🎄 The holiday countdown now lasts through all of Jan 7 (it used to vanish at midnight) and both on-site tickers count down to midnight in Kyiv",
+        "👤 The header name updates immediately after saving a nickname in onboarding"
+      ],
+      tr: [
+        "🧠 Başarımlar: eski sürümden kalan istatistik kaydı artık takibi bozmuyor — eksik alanlar otomatik tamamlanıyor",
+        "🎵 Ayarlarda parça seçmek, müzik kapalıysa artık çalmaya başlamıyor",
+        "🎄 Tatil geri sayımı artık 7 Ocak'ın tamamında görünüyor (eskiden gece yarısı kayboluyordu) ve sitedeki iki sayaç da Kiev gece yarısına sayıyor",
+        "👤 Takma ad kaydedildikten sonra üst başlıktaki isim anında güncelleniyor"
+      ]
+    },
+    "26.12.219": {
+      uk: [
+        "🩹 Виправлено: іспити та турніри нараховували досвід лише один раз на сезон — ключ нарахування збирався з неіснуючого поля й навічно блокував подальші нарахування",
+        "🧭 Картка «Змаг» на панелі тепер веде туди, де турнір насправді живе, а не в Інструменти",
+        "❓ Джерело досвіду «Вікторина» більше не показує службовий код замість назви"
+      ],
+      en: [
+        "🩹 Fixed: exams and contests awarded XP only once per season — the dedupe key was built from a field that never exists, silently blocking every later award",
+        "🧭 The Contest card on the dashboard now opens Tasks, where the contest actually lives, instead of Tools",
+        "❓ The Quiz XP source row shows a real name instead of a raw key"
+      ],
+      tr: [
+        "🩹 Düzeltildi: sınavlar ve yarışmalar sezonda yalnızca bir kez XP veriyordu — tekilleştirme anahtarı hiç var olmayan bir alandan kuruluyordu ve sonraki tüm kazanımları sessizce engelliyordu",
+        "🧭 Panodaki Yarışma kartı artık yarışmanın gerçekten bulunduğu Görevler sekmesini açıyor, Araçlar değil",
+        "❓ Bilgi yarışması XP satırında artık ham anahtar değil gerçek isim görünüyor"
+      ]
+    },
+    "26.12.218": {
+      uk: [
+        "❄️ Нове налаштування «Сніжок на свята»: Авто / Увімкнено / Вимкнено. Раніше сніг зникав, якщо в системі вимкнено анімації; тепер його можна увімкнути всупереч",
+        "✨ Іскри-вибух по 🎄 працюють і в примусовому режимі снігу"
+      ],
+      en: [
+        "❄️ New «Holiday snow» setting: Auto / Always on / Off. Previously snow hid whenever the system had animations disabled; now you can force it on",
+        "✨ The 🎄 sparkle burst works in forced snow mode too"
+      ],
+      tr: [
+        "❄️ Yeni «Bayram karı» ayarı: Otomatik / Her zaman / Kapalı. Önceden sistem animasyonları kapalıyken kar kayboluyordu; artık zorla açılabilir",
+        "✨ 🎄 kıvılcım patlaması zorlanmış kar modunda da çalışıyor"
+      ]
+    },
     "26.12.217": {
       uk: ["🔍 Глобальний пошук: індекс будується один раз і кешується, доки не зміниться мова. Раніше сотні карток перебудовувалися на кожен натиснутий символ."],
       en: ["🔍 Global search: the index is built once and cached until the language changes. Previously hundreds of entries were rebuilt on every keystroke."],
