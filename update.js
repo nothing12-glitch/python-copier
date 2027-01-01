@@ -3,10 +3,27 @@
    Запис у LOG — це і є опис змін: він сам потрапляє у вікно «Що нового»
    й у повну історію оновлень у розділі «Допомога». */
 (function (global) {
-  const VERSION = "26.12.224";
+  const VERSION = "26.12.225";
   const KEY_SEEN = "app.versionSeen";
 
   const LOG = {
+    "26.12.225": {
+      uk: [
+        "🧹 Прибрано кнопку-подарунок: привітання з'являється саме опівночі, а повторно його можна відкрити кліком по святковому відліку 🎉",
+        "☁️ Хмара більше не ганяє порожні сейви у фоні: службові ключі синхронізації не потрапляють у відбиток сховища",
+        "📦 У вікні відновлення копії режим «Перезаписати все» показує справжню кількість записів"
+      ],
+      en: [
+        "🧹 The gift button is gone: the greeting shows by itself at midnight, and you can reopen it anytime by clicking the 🎉 countdown",
+        "☁️ The cloud stops firing empty background saves: sync bookkeeping keys no longer count as storage changes",
+        "📦 In the restore dialog, the «Overwrite everything» mode now reports the real entry count"
+      ],
+      tr: [
+        "🧹 Hediye düğmesi kaldırıldı: kutlama gece yarısı kendiliğinden görünüyor, istediğin zaman 🎉 geri sayımına tıklayıp yeniden açabilirsin",
+        "☁️ Bulut artık arkada boş kayıt göndermiyor: senkronizasyon yardımcı anahtarları depo değişikliği sayılmıyor",
+        "📦 “Hepsinin üstüne yaz” modu, geri yükleme penceresinde artık gerçek kayıt sayısını gösteriyor"
+      ]
+    },
     "26.12.224": {
       uk: [
         "🎁 Посередині з'явилась кнопка-подарунок «Відкрий мене» — натисни, й новорічне привітання розкриється знову, скільки завгодно разів"

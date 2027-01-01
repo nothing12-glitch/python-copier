@@ -251,7 +251,9 @@
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i) || "";
-        if (k.indexOf("app.") !== 0) continue;
+        /* 26.12.225: HIDE-ключі (pending/edited/...) пише сам тік — у відбитку
+           вони створюють вічну «зміну» і безкінечні фонові пуші */
+        if (k.indexOf("app.") !== 0 || HIDE.indexOf(k) >= 0) continue;
         const v = localStorage.getItem(k) || "";
         /* не склеюємо значення цілком (багатомегабайтові копії на кожен тік):
            довжина + краї + вибірка раз на ~4 КБ ловить майже будь-яку зміну */

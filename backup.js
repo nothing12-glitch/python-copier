@@ -173,7 +173,7 @@
         '<label><input type="radio" name="bkmode" value="merge" checked><span>' +
           escapeHtml(t("set.backupModeMerge", { n: plan.fresh, skip: plan.existing })) + "</span></label>" +
         '<label><input type="radio" name="bkmode" value="overwrite"><span>' +
-          escapeHtml(t("set.backupModeOverwrite", { n: plan.existing })) + "</span></label>" +
+          escapeHtml(t("set.backupModeOverwrite", { n: plan.names.length })) + "</span></label>" +
       "</div>" +
       '<p class="bk-warn">' + escapeHtml(t("set.backupWarn")) + "</p>" +
       '<div class="bk-actions">' +
